@@ -265,3 +265,8 @@
 - [x] Criar campo de sub-status "em_negociacao" no banco de dados
 - [x] Aplicar sub-status automaticamente quando proposta sair de "Nova"
 - [x] Mostrar badge de sub-status no card do Kanban
+
+## Cores individuais no menu lateral
+- [x] Identificar cores das bolinhas da logo (rosa, amarelo, verde, azul, roxo)
+- [x] Atribuir cor única para cada opção do menu
+- [x] Aplicar cor no hover e estado selecionado

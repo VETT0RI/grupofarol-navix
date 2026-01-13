@@ -42,17 +42,57 @@ import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { trpc } from "@/lib/trpc";
 
+// Cores baseadas nas bolinhas da logo do Grupo Farol
+const MENU_COLORS = {
+  rosa: {
+    hover: "hover:bg-pink-100 dark:hover:bg-pink-900/30",
+    active: "bg-pink-100 dark:bg-pink-900/30",
+    text: "text-pink-600 dark:text-pink-400",
+    icon: "text-pink-500 dark:text-pink-400"
+  },
+  amarelo: {
+    hover: "hover:bg-amber-100 dark:hover:bg-amber-900/30",
+    active: "bg-amber-100 dark:bg-amber-900/30",
+    text: "text-amber-600 dark:text-amber-400",
+    icon: "text-amber-500 dark:text-amber-400"
+  },
+  verde: {
+    hover: "hover:bg-emerald-100 dark:hover:bg-emerald-900/30",
+    active: "bg-emerald-100 dark:bg-emerald-900/30",
+    text: "text-emerald-600 dark:text-emerald-400",
+    icon: "text-emerald-500 dark:text-emerald-400"
+  },
+  azul: {
+    hover: "hover:bg-blue-100 dark:hover:bg-blue-900/30",
+    active: "bg-blue-100 dark:bg-blue-900/30",
+    text: "text-blue-600 dark:text-blue-400",
+    icon: "text-blue-500 dark:text-blue-400"
+  },
+  roxo: {
+    hover: "hover:bg-purple-100 dark:hover:bg-purple-900/30",
+    active: "bg-purple-100 dark:bg-purple-900/30",
+    text: "text-purple-600 dark:text-purple-400",
+    icon: "text-purple-500 dark:text-purple-400"
+  },
+  cinza: {
+    hover: "hover:bg-gray-100 dark:hover:bg-gray-800/50",
+    active: "bg-gray-100 dark:bg-gray-800/50",
+    text: "text-gray-600 dark:text-gray-400",
+    icon: "text-gray-500 dark:text-gray-400"
+  }
+};
+
 const menuItems = [
-  { icon: Kanban, label: "Propostas", path: "/" },
-  { icon: Inbox, label: "Outros emails", path: "/outros-emails" },
-  { icon: Users, label: "Influenciadores", path: "/influenciadores" },
-  { icon: FileText, label: "Templates", path: "/templates" },
-  { icon: Trash2, label: "Lixeira", path: "/lixeira" },
+  { icon: Kanban, label: "Propostas", path: "/", color: MENU_COLORS.rosa },
+  { icon: Inbox, label: "Outros emails", path: "/outros-emails", color: MENU_COLORS.amarelo },
+  { icon: Users, label: "Influenciadores", path: "/influenciadores", color: MENU_COLORS.verde },
+  { icon: FileText, label: "Templates", path: "/templates", color: MENU_COLORS.azul },
+  { icon: Trash2, label: "Lixeira", path: "/lixeira", color: MENU_COLORS.cinza },
 ];
 
 const adminMenuItems = [
-  { icon: UserCog, label: "Usuários", path: "/usuarios" },
-  { icon: Mail, label: "Configurações de email", path: "/email-config" },
+  { icon: UserCog, label: "Usuários", path: "/usuarios", color: MENU_COLORS.roxo },
+  { icon: Mail, label: "Configurações de email", path: "/email-config", color: MENU_COLORS.rosa },
 ];
 
 const SIDEBAR_WIDTH_KEY = "sidebar-width";
@@ -72,7 +112,13 @@ function getRoleBadge(role: string) {
 }
 
 // Componente para renderizar itens do menu com badge de contagem
-type MenuItemType = { icon: React.ComponentType<{ className?: string }>; label: string; path: string };
+type MenuColorType = {
+  hover: string;
+  active: string;
+  text: string;
+  icon: string;
+};
+type MenuItemType = { icon: React.ComponentType<{ className?: string }>; label: string; path: string; color: MenuColorType };
 
 function MenuItemsWithBadge({ 
   menuItems, 
@@ -106,20 +152,17 @@ function MenuItemsWithBadge({
     <SidebarMenu className="px-2 py-1">
       {menuItems.map(item => {
         const isActive = location === item.path;
+        const { color } = item;
         
         // Determinar qual badge mostrar
         let badgeCount = 0;
-        let badgeStyle = "";
         
         if (item.path === '/' && totalNewProposals > 0) {
           badgeCount = totalNewProposals;
-          badgeStyle = "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
         } else if (item.path === '/outros-emails' && otherEmailsCount && otherEmailsCount.count > 0) {
           badgeCount = otherEmailsCount.count;
-          badgeStyle = "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400";
         } else if (item.path === '/lixeira' && deletedCount > 0) {
           badgeCount = deletedCount;
-          badgeStyle = "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
         }
         
         const showBadge = badgeCount > 0;
@@ -130,17 +173,17 @@ function MenuItemsWithBadge({
               isActive={isActive}
               onClick={() => setLocation(item.path)}
               tooltip={item.label}
-              className={`h-10 transition-all font-normal`}
+              className={`h-10 transition-all font-normal rounded-lg ${color.hover} ${isActive ? `${color.active} ${color.text}` : ''}`}
             >
               <item.icon
-                className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
+                className={`h-4 w-4 ${isActive ? color.icon : ''}`}
               />
               <span className="flex items-center gap-2">
                 {item.label}
                 {showBadge && !isCollapsed && (
                   <Badge 
                     variant="secondary" 
-                    className={`h-5 min-w-5 px-1.5 text-xs ${badgeStyle}`}
+                    className={`h-5 min-w-5 px-1.5 text-xs ${color.active} ${color.text}`}
                   >
                     {badgeCount}
                   </Badge>
