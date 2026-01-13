@@ -1,4 +1,4 @@
-import { eq, and, desc, sql, inArray, notInArray } from "drizzle-orm";
+import { eq, and, desc, sql, inArray, notInArray, isNull, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   users, InsertUser, User,
@@ -556,16 +556,62 @@ export async function getOtherEmails(): Promise<Proposal[]> {
   if (!db) return [];
 
   // Buscar propostas arquivadas que não são propostas comerciais ou parcerias
+  // Excluir emails que foram soft deleted
   const result = await db
     .select()
     .from(proposals)
     .where(
       and(
         eq(proposals.status, 'arquivada'),
-        inArray(proposals.classification, ['spam', 'fa', 'teste', 'outros'])
+        inArray(proposals.classification, ['spam', 'fa', 'teste', 'outros']),
+        isNull(proposals.deletedAt)
       )
     )
     .orderBy(desc(proposals.receivedAt));
 
   return result;
+}
+
+// Soft delete de proposta/email
+export async function softDeleteProposal(proposalId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(proposals)
+    .set({ deletedAt: new Date() })
+    .where(eq(proposals.id, proposalId));
+}
+
+// Excluir permanentemente emails arquivados com mais de X dias
+export async function deleteOldArchivedEmails(daysOld: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+
+  const cutoffDate = new Date();
+  cutoffDate.setDate(cutoffDate.getDate() - daysOld);
+
+  // Buscar emails arquivados antigos que não são propostas comerciais
+  const oldEmails = await db
+    .select({ id: proposals.id })
+    .from(proposals)
+    .where(
+      and(
+        eq(proposals.status, 'arquivada'),
+        inArray(proposals.classification, ['spam', 'fa', 'teste', 'outros']),
+        lt(proposals.receivedAt, cutoffDate),
+        isNull(proposals.deletedAt)
+      )
+    );
+
+  if (oldEmails.length === 0) return 0;
+
+  // Soft delete em lote
+  const ids = oldEmails.map(e => e.id);
+  await db
+    .update(proposals)
+    .set({ deletedAt: new Date() })
+    .where(inArray(proposals.id, ids));
+
+  return ids.length;
 }

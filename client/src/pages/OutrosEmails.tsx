@@ -29,6 +29,8 @@ import {
   MessageSquare,
   Sparkles,
   Filter,
+  Trash2,
+  Clock,
 } from "lucide-react";
 
 type ProposalEmail = {
@@ -66,6 +68,24 @@ export default function OutrosEmails() {
       toast.error(`Erro ao converter: ${error.message}`);
     },
   });
+
+  const deleteEmailMutation = trpc.proposal.deleteEmail.useMutation({
+    onSuccess: () => {
+      toast.success("Email excluído com sucesso!");
+      refetch();
+      setIsDetailOpen(false);
+    },
+    onError: (error: { message: string }) => {
+      toast.error(`Erro ao excluir: ${error.message}`);
+    },
+  });
+
+  const handleDeleteEmail = (emailId: number, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (confirm("Tem certeza que deseja excluir este email? Esta ação não pode ser desfeita.")) {
+      deleteEmailMutation.mutate({ proposalId: emailId });
+    }
+  };
 
   const getClassificationLabel = (classification: string) => {
     const labels: Record<string, string> = {
@@ -134,6 +154,10 @@ export default function OutrosEmails() {
             <p className="text-gray-500 dark:text-gray-400 mt-1">
               Emails que não foram classificados como propostas comerciais
             </p>
+            <div className="flex items-center gap-2 mt-2 text-sm text-amber-600 dark:text-amber-400">
+              <Clock className="h-4 w-4" />
+              <span>Emails nesta lista são excluídos automaticamente após 60 dias</span>
+            </div>
           </div>
         </div>
 
@@ -233,18 +257,30 @@ export default function OutrosEmails() {
                         </div>
                       )}
                     </div>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleConvertToProposal(email.id);
-                      }}
-                      disabled={convertToProposalMutation.isPending}
-                    >
-                      <ArrowRight className="h-4 w-4 mr-1" />
-                      É proposta
-                    </Button>
+                    <div className="flex flex-col gap-2">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleConvertToProposal(email.id);
+                        }}
+                        disabled={convertToProposalMutation.isPending}
+                      >
+                        <ArrowRight className="h-4 w-4 mr-1" />
+                        É proposta
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                        onClick={(e) => handleDeleteEmail(email.id, e)}
+                        disabled={deleteEmailMutation.isPending}
+                      >
+                        <Trash2 className="h-4 w-4 mr-1" />
+                        Excluir
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -344,17 +380,28 @@ export default function OutrosEmails() {
                   </div>
                 </div>
 
-                <div className="flex justify-end gap-2 pt-4 border-t">
-                  <Button variant="outline" onClick={() => setIsDetailOpen(false)}>
-                    Fechar
-                  </Button>
+                <div className="flex justify-between gap-2 pt-4 border-t">
                   <Button
-                    onClick={() => handleConvertToProposal(selectedEmail.id)}
-                    disabled={convertToProposalMutation.isPending}
+                    variant="ghost"
+                    className="text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                    onClick={() => handleDeleteEmail(selectedEmail.id)}
+                    disabled={deleteEmailMutation.isPending}
                   >
-                    <ArrowRight className="h-4 w-4 mr-2" />
-                    Converter em Proposta
+                    <Trash2 className="h-4 w-4 mr-2" />
+                    Excluir email
                   </Button>
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={() => setIsDetailOpen(false)}>
+                      Fechar
+                    </Button>
+                    <Button
+                      onClick={() => handleConvertToProposal(selectedEmail.id)}
+                      disabled={convertToProposalMutation.isPending}
+                    >
+                      <ArrowRight className="h-4 w-4 mr-2" />
+                      Converter em proposta
+                    </Button>
+                  </div>
                 </div>
               </div>
             )}

@@ -138,3 +138,9 @@
 
 ## Melhoria no resumo de IA
 - [x] Atualizar prompt da IA para gerar resumo mesmo para emails que não são propostas (ex: "fã acalorado", "solicitação pessoal")
+
+## Exclusão de emails em Outros Emails
+- [x] Adicionar endpoint para excluir email permanentemente
+- [x] Adicionar botão de excluir no frontend
+- [x] Implementar exclusão automática de emails com mais de 60 dias
+- [x] Exibir aviso informando que emails serão excluídos após 60 dias

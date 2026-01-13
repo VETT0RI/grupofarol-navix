@@ -498,6 +498,40 @@ const proposalRouter = router({
 
       return { success: true };
     }),
+
+  // Excluir email permanentemente (soft delete)
+  deleteEmail: protectedProcedure
+    .input(z.object({ proposalId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.proposalId);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Email não encontrado' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      // Soft delete - marcar como excluído
+      await db.softDeleteProposal(input.proposalId);
+
+      return { success: true };
+    }),
+
+  // Limpar emails antigos (mais de 60 dias) - pode ser chamado por cron job
+  cleanupOldEmails: protectedProcedure.mutation(async ({ ctx }) => {
+    // Apenas admin pode executar limpeza
+    if (ctx.user.role !== 'admin') {
+      throw new TRPCError({ code: 'FORBIDDEN', message: 'Apenas administradores podem executar limpeza' });
+    }
+
+    const deletedCount = await db.deleteOldArchivedEmails(60);
+    return { success: true, deletedCount };
+  }),
 });
 
 // ============================================

@@ -107,6 +107,7 @@ export const proposals = mysqlTable("proposals", {
   receivedAt: timestamp("receivedAt").defaultNow().notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  deletedAt: timestamp("deletedAt"), // Soft delete para emails excluídos
 });
 
 export type Proposal = typeof proposals.$inferSelect;
