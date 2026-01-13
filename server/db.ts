@@ -1,4 +1,4 @@
-import { eq, and, inArray, desc, sql } from "drizzle-orm";
+import { eq, and, desc, sql, inArray, notInArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   users, InsertUser, User,
@@ -340,6 +340,28 @@ export async function getProposalStats() {
     .groupBy(proposals.status);
 
   return stats;
+}
+
+export async function getProposalBySenderAndInfluencer(senderEmail: string, influencerId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  // Buscar proposta mais recente do mesmo remetente para o mesmo influenciador
+  // que não esteja fechada, recusada ou arquivada
+  const result = await db
+    .select()
+    .from(proposals)
+    .where(
+      and(
+        eq(proposals.senderEmail, senderEmail),
+        eq(proposals.influencerId, influencerId),
+        notInArray(proposals.status, ['fechada', 'recusada', 'arquivada'])
+      )
+    )
+    .orderBy(desc(proposals.receivedAt))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
 }
 
 // ============================================

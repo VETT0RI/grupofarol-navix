@@ -1,0 +1,1 @@
+ALTER TABLE `proposals` MODIFY COLUMN `status` enum('nova','em_analise','aguardando_resposta','nova_resposta','proposta_enviada','em_negociacao','fechada','recusada','arquivada') NOT NULL DEFAULT 'nova';

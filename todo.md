@@ -85,3 +85,18 @@
 ## Bug Fixes
 - [x] Corrigir erro de acessibilidade: DialogContent requer DialogTitle
 - [x] Corrigir erro de acessibilidade DialogTitle em outros componentes
+
+## Melhorias no Kanban e Card
+- [x] Remover exibição de valores null no card
+- [x] Alterar texto "Adicionar nota interna" para "Adicionar nota"
+- [x] Implementar drag-and-drop para mover cards entre colunas
+- [x] Adicionar status "Aguardando resposta" (automático ao enviar email)
+- [x] Adicionar status "Nova resposta" (automático ao receber resposta)
+- [x] Atualizar lógica de mudança de status automática
+
+## Integração Mailgun - Envio de Emails
+- [x] Instalar pacote mailgun.js e form-data
+- [x] Criar módulo de serviço do Mailgun (server/mailgun.ts)
+- [x] Integrar envio real de emails no endpoint sendReply
+- [x] Adicionar testes unitários para validação do Mailgun
+- [x] Testar envio de email com sucesso

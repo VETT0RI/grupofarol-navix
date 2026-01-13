@@ -89,6 +89,8 @@ export const proposals = mysqlTable("proposals", {
   status: mysqlEnum("status", [
     "nova",
     "em_analise",
+    "aguardando_resposta",
+    "nova_resposta",
     "proposta_enviada",
     "em_negociacao",
     "fechada",

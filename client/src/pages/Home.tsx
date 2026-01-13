@@ -42,11 +42,13 @@ import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 
-type ProposalStatus = "nova" | "em_analise" | "proposta_enviada" | "em_negociacao" | "fechada" | "recusada" | "arquivada";
+type ProposalStatus = "nova" | "em_analise" | "aguardando_resposta" | "nova_resposta" | "proposta_enviada" | "em_negociacao" | "fechada" | "recusada" | "arquivada";
 
 const STATUS_CONFIG: Record<ProposalStatus, { label: string; color: string }> = {
   nova: { label: "Nova", color: "status-nova" },
   em_analise: { label: "Em análise", color: "status-em_analise" },
+  aguardando_resposta: { label: "Aguardando resposta", color: "status-aguardando_resposta" },
+  nova_resposta: { label: "Nova resposta", color: "status-nova_resposta" },
   proposta_enviada: { label: "Proposta enviada", color: "status-proposta_enviada" },
   em_negociacao: { label: "Em negociação", color: "status-em_negociacao" },
   fechada: { label: "Fechada", color: "status-fechada" },
@@ -64,7 +66,9 @@ const CLASSIFICATION_LABELS: Record<string, string> = {
 
 const KANBAN_COLUMNS: ProposalStatus[] = [
   "nova",
+  "nova_resposta",
   "em_analise",
+  "aguardando_resposta",
   "proposta_enviada",
   "em_negociacao",
   "fechada",
@@ -134,7 +138,9 @@ export default function Home() {
   const proposalsByStatus = useMemo(() => {
     const grouped: Record<ProposalStatus, typeof filteredProposals> = {
       nova: [],
+      nova_resposta: [],
       em_analise: [],
+      aguardando_resposta: [],
       proposta_enviada: [],
       em_negociacao: [],
       fechada: [],
@@ -153,7 +159,7 @@ export default function Home() {
   }, [filteredProposals]);
 
   const handleStatusChange = (proposalId: number, newStatus: ProposalStatus) => {
-    updateStatus.mutate({ id: proposalId, status: newStatus });
+    updateStatus.mutate({ id: proposalId, status: newStatus as any });
   };
 
   const handleAddNote = () => {
@@ -227,7 +233,25 @@ export default function Home() {
           <ScrollArea className="w-full">
             <div className="flex gap-4 pb-4 min-w-max">
               {KANBAN_COLUMNS.map(status => (
-                <div key={status} className="w-[300px] shrink-0">
+                <div 
+                  key={status} 
+                  className="w-[300px] shrink-0"
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    e.currentTarget.classList.add('bg-muted/50');
+                  }}
+                  onDragLeave={(e) => {
+                    e.currentTarget.classList.remove('bg-muted/50');
+                  }}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    e.currentTarget.classList.remove('bg-muted/50');
+                    const proposalId = parseInt(e.dataTransfer.getData('proposalId'));
+                    if (proposalId) {
+                      handleStatusChange(proposalId, status);
+                    }
+                  }}
+                >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
                       <span className={`status-badge ${STATUS_CONFIG[status].color}`}>
@@ -239,16 +263,24 @@ export default function Home() {
                     </div>
                   </div>
                   
-                  <div className="kanban-column space-y-3">
+                  <div className="kanban-column space-y-3 min-h-[200px] rounded-lg transition-colors">
                     {proposalsByStatus[status].length === 0 ? (
                       <div className="text-center py-8 text-muted-foreground text-sm">
-                        Nenhuma proposta
+                        Arraste propostas aqui
                       </div>
                     ) : (
                       proposalsByStatus[status].map(proposal => (
                         <Card 
                           key={proposal.id} 
-                          className="kanban-card"
+                          className="kanban-card cursor-grab active:cursor-grabbing"
+                          draggable
+                          onDragStart={(e) => {
+                            e.dataTransfer.setData('proposalId', proposal.id.toString());
+                            e.currentTarget.classList.add('opacity-50');
+                          }}
+                          onDragEnd={(e) => {
+                            e.currentTarget.classList.remove('opacity-50');
+                          }}
                           onClick={() => {
                             setSelectedProposal(proposal.id);
                             setActiveTab("details");
@@ -262,7 +294,7 @@ export default function Home() {
                                   {proposal.subject || "(Sem assunto)"}
                                 </p>
                                 <p className="text-xs text-muted-foreground truncate mt-0.5">
-                                  {proposal.senderName || proposal.senderEmail}
+                                  {(proposal.senderName && proposal.senderName !== 'null') ? proposal.senderName : proposal.senderEmail}
                                 </p>
                               </div>
                               {proposal.classification && (
@@ -284,7 +316,7 @@ export default function Home() {
 
                             {/* Meta info */}
                             <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                              {proposal.brandName && (
+                              {proposal.brandName && proposal.brandName !== 'null' && (
                                 <div className="flex items-center gap-1">
                                   <Building2 className="h-3 w-3" />
                                   <span className="truncate max-w-[80px]">{proposal.brandName}</span>
@@ -392,13 +424,13 @@ export default function Home() {
                             <Mail className="h-4 w-4 text-muted-foreground" />
                             <span>{proposalDetails.senderEmail}</span>
                           </div>
-                          {proposalDetails.senderName && (
+                          {proposalDetails.senderName && proposalDetails.senderName !== 'null' && (
                             <div className="flex items-center gap-2">
                               <User className="h-4 w-4 text-muted-foreground" />
                               <span>{proposalDetails.senderName}</span>
                             </div>
                           )}
-                          {proposalDetails.brandName && (
+                          {proposalDetails.brandName && proposalDetails.brandName !== 'null' && (
                             <div className="flex items-center gap-2">
                               <Building2 className="h-4 w-4 text-muted-foreground" />
                               <span>{proposalDetails.brandName}</span>
@@ -419,12 +451,12 @@ export default function Home() {
                           <CardContent>
                             <p className="text-sm">{proposalDetails.aiSummary}</p>
                             <div className="flex flex-wrap gap-2 mt-3">
-                              {proposalDetails.proposedValue && (
+                              {proposalDetails.proposedValue && proposalDetails.proposedValue !== 'null' && (
                                 <Badge variant="secondary">
                                   Valor: {proposalDetails.proposedValue}
                                 </Badge>
                               )}
-                              {proposalDetails.campaignType && (
+                              {proposalDetails.campaignType && proposalDetails.campaignType !== 'null' && (
                                 <Badge variant="secondary">
                                   Tipo: {proposalDetails.campaignType}
                                 </Badge>
@@ -457,7 +489,7 @@ export default function Home() {
                         <CardHeader className="pb-3">
                           <CardTitle className="text-sm font-medium flex items-center gap-2">
                             <MessageSquarePlus className="h-4 w-4" />
-                            Adicionar nota interna
+                            Adicionar nota
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-3">

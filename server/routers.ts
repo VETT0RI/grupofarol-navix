@@ -6,6 +6,7 @@ import { z } from "zod";
 import { TRPCError } from "@trpc/server";
 import * as db from "./db";
 import { invokeLLM } from "./_core/llm";
+import { sendEmail, isMailgunConfigured } from "./mailgun";
 
 // ============================================
 // MIDDLEWARE FOR ROLE-BASED ACCESS
@@ -345,10 +346,50 @@ const proposalRouter = router({
         description: `Email enviado para ${proposal.senderEmail}: "${input.subject}"`
       });
 
-      // TODO: Integrar com Mailgun para envio real do email
-      // Por enquanto, apenas registramos no histórico
+      // Mudar status automaticamente para 'aguardando_resposta'
+      if (proposal.status !== 'fechada' && proposal.status !== 'recusada' && proposal.status !== 'arquivada') {
+        await db.updateProposal(input.proposalId, { status: 'aguardando_resposta' });
+        await db.createProposalInteraction({
+          proposalId: input.proposalId,
+          userId: ctx.user.id,
+          type: 'status_change',
+          description: 'Status alterado automaticamente para "Aguardando resposta"',
+          metadata: { from: proposal.status, to: 'aguardando_resposta', automatic: true }
+        });
+      }
 
-      return { success: true, message: 'Resposta registrada. Integração com envio real pendente.' };
+      // Enviar email via Mailgun se configurado
+      let emailSent = false;
+      let emailError = '';
+      
+      if (isMailgunConfigured()) {
+        const influencer = await db.getInfluencerById(proposal.influencerId);
+        const fromName = influencer?.name || 'Equipe';
+        
+        const result = await sendEmail({
+          from: `${fromName} <${emailConfig.inboundEmail}>`,
+          to: proposal.senderEmail,
+          subject: input.subject,
+          text: input.bodyText,
+          html: input.bodyHtml || `<p>${input.bodyText.replace(/\n/g, '<br>')}</p>`,
+        });
+        
+        emailSent = result.success;
+        if (!result.success) {
+          emailError = result.error || 'Erro desconhecido';
+          console.error('[sendReply] Erro ao enviar email:', emailError);
+        }
+      } else {
+        console.warn('[sendReply] Mailgun não configurado. Email não enviado.');
+      }
+
+      if (emailSent) {
+        return { success: true, message: 'Email enviado com sucesso!' };
+      } else if (isMailgunConfigured()) {
+        return { success: false, message: `Erro ao enviar email: ${emailError}. A mensagem foi registrada no histórico.` };
+      } else {
+        return { success: true, message: 'Resposta registrada. Configure o Mailgun para envio real de emails.' };
+      }
     }),
 });
 
@@ -569,7 +610,7 @@ Retorne APENAS o JSON, sem markdown ou texto adicional.`
 // ============================================
 
 const webhookRouter = router({
-  // Este endpoint será chamado pelo SendGrid
+  // Este endpoint será chamado pelo Mailgun
   inboundEmail: publicProcedure
     .input(z.object({
       to: z.string(),
@@ -599,6 +640,48 @@ const webhookRouter = router({
       const senderName = fromMatch ? fromMatch[1].trim() : undefined;
       const senderEmail = fromMatch ? fromMatch[2] : input.from;
 
+      // Verificar se é uma resposta a uma proposta existente (mesmo remetente e influenciador)
+      const existingProposal = await db.getProposalBySenderAndInfluencer(senderEmail, influencer.id);
+      
+      if (existingProposal) {
+        // É uma resposta a uma proposta existente
+        console.log("[Webhook] Found existing proposal, treating as reply:", existingProposal.id);
+        
+        // Registrar a mensagem recebida
+        await db.createEmailMessage({
+          proposalId: existingProposal.id,
+          direction: 'inbound',
+          fromEmail: senderEmail,
+          fromName: senderName,
+          toEmail: toEmail,
+          subject: input.subject,
+          bodyText: input.text,
+          bodyHtml: input.html,
+          sentAt: new Date()
+        });
+        
+        // Mudar status para 'nova_resposta' se estava aguardando
+        if (existingProposal.status === 'aguardando_resposta' || existingProposal.status === 'em_analise' || existingProposal.status === 'proposta_enviada' || existingProposal.status === 'em_negociacao') {
+          await db.updateProposal(existingProposal.id, { status: 'nova_resposta' });
+          await db.createProposalInteraction({
+            proposalId: existingProposal.id,
+            type: 'status_change',
+            description: 'Nova resposta recebida - status alterado automaticamente',
+            metadata: { from: existingProposal.status, to: 'nova_resposta', automatic: true }
+          });
+        }
+        
+        // Registrar interação
+        await db.createProposalInteraction({
+          proposalId: existingProposal.id,
+          type: 'email_received',
+          description: `Nova resposta recebida de ${senderEmail}: "${input.subject || '(Sem assunto)'}"`
+        });
+        
+        return { success: true, proposalId: existingProposal.id, isReply: true };
+      }
+
+      // É um novo email - criar nova proposta
       // Classificar com IA
       const aiResult = await classifyEmailWithAI(
         input.subject || "(Sem assunto)",
@@ -634,6 +717,19 @@ const webhookRouter = router({
         assignedToId,
         receivedAt: new Date()
       });
+      
+      // Registrar a mensagem inicial
+      await db.createEmailMessage({
+        proposalId,
+        direction: 'inbound',
+        fromEmail: senderEmail,
+        fromName: senderName,
+        toEmail: toEmail,
+        subject: input.subject,
+        bodyText: input.text,
+        bodyHtml: input.html,
+        sentAt: new Date()
+      });
 
       // Registrar interação inicial
       await db.createProposalInteraction({
@@ -644,7 +740,7 @@ const webhookRouter = router({
       });
 
       console.log("[Webhook] Created proposal:", proposalId);
-      return { success: true, proposalId };
+      return { success: true, proposalId, isReply: false };
     }),
 });
 
