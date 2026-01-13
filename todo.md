@@ -149,3 +149,6 @@
 - [x] Configurar cron job para limpeza automática de emails antigos (execução diária)
 - [x] Adicionar endpoint para contar emails em Outros Emails
 - [x] Adicionar badge com contador no menu Outros Emails no DashboardLayout
+
+## Melhoria UX - Modal de confirmação
+- [x] Substituir confirm() nativo por modal de confirmação próprio do site na página Outros Emails

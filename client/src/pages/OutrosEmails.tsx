@@ -10,7 +10,19 @@ import {
   DialogContent,
   DialogHeader,
   DialogTitle,
+  DialogDescription,
+  DialogFooter,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Select,
   SelectContent,
@@ -53,6 +65,8 @@ export default function OutrosEmails() {
   const [selectedClassification, setSelectedClassification] = useState<string>("all");
   const [selectedEmail, setSelectedEmail] = useState<ProposalEmail | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
+  const [emailToDelete, setEmailToDelete] = useState<number | null>(null);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   // Buscar emails que não são propostas (arquivados com classificação não comercial)
   const { data: emails, isLoading, refetch } = trpc.proposal.listOtherEmails.useQuery();
@@ -82,8 +96,15 @@ export default function OutrosEmails() {
 
   const handleDeleteEmail = (emailId: number, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
-    if (confirm("Tem certeza que deseja excluir este email? Esta ação não pode ser desfeita.")) {
-      deleteEmailMutation.mutate({ proposalId: emailId });
+    setEmailToDelete(emailId);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = () => {
+    if (emailToDelete) {
+      deleteEmailMutation.mutate({ proposalId: emailToDelete });
+      setIsDeleteDialogOpen(false);
+      setEmailToDelete(null);
     }
   };
 
@@ -407,6 +428,29 @@ export default function OutrosEmails() {
             )}
           </DialogContent>
         </Dialog>
+
+        {/* Modal de confirmação de exclusão */}
+        <AlertDialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>Excluir email</AlertDialogTitle>
+              <AlertDialogDescription>
+                Tem certeza que deseja excluir este email? Esta ação não pode ser desfeita.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel onClick={() => setEmailToDelete(null)}>
+                Cancelar
+              </AlertDialogCancel>
+              <AlertDialogAction
+                onClick={confirmDelete}
+                className="bg-red-500 hover:bg-red-600 text-white"
+              >
+                Excluir
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );
