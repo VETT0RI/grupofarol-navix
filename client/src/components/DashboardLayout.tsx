@@ -162,7 +162,7 @@ function Logo({ className = "" }: { className?: string }) {
     <img 
       src={theme === 'dark' ? "/logo-grupofarol-dark.png" : "/logo-grupofarol-light.png"} 
       alt="Grupo Farol" 
-      className={`h-8 w-auto shrink-0 ${className}`}
+      className={`h-8 w-auto shrink-0 transition-transform duration-300 ease-out hover:scale-110 cursor-pointer ${className}`}
     />
   );
 }
