@@ -4,7 +4,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -67,21 +66,16 @@ function getRoleBadge(role: string) {
   }
 }
 
-// Logo component that works in both themes
-function Logo({ collapsed = false }: { collapsed?: boolean }) {
+// Logo component that switches based on theme
+function Logo({ className = "" }: { className?: string }) {
+  const { theme } = useTheme();
+  
   return (
-    <div className="flex items-center gap-2 min-w-0">
-      <img 
-        src="/logo-grupofarol.avif" 
-        alt="Grupo Farol" 
-        className="h-8 w-auto shrink-0"
-      />
-      {!collapsed && (
-        <span className="font-semibold tracking-tight truncate">
-          Propostas
-        </span>
-      )}
-    </div>
+    <img 
+      src={theme === 'dark' ? "/logo-grupofarol-dark.png" : "/logo-grupofarol-light.png"} 
+      alt="Grupo Farol" 
+      className={`h-8 w-auto shrink-0 ${className}`}
+    />
   );
 }
 
@@ -109,15 +103,12 @@ export default function DashboardLayout({
     return (
       <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-background to-muted">
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full">
-          <div className="flex flex-col items-center gap-4">
+          <div className="flex flex-col items-center gap-6">
             <img 
-              src="/logo-grupofarol.avif" 
+              src={theme === 'dark' ? "/logo-grupofarol-dark.png" : "/logo-grupofarol-light.png"} 
               alt="Grupo Farol" 
-              className="h-16 w-auto"
+              className="h-12 w-auto"
             />
-            <h1 className="text-2xl font-semibold tracking-tight text-center">
-              Farol Propostas
-            </h1>
             <p className="text-sm text-muted-foreground text-center max-w-sm">
               Plataforma de gestão de propostas comerciais para influenciadores. Faça login para continuar.
             </p>
@@ -246,9 +237,7 @@ function DashboardLayoutContent({
               >
                 <PanelLeft className="h-4 w-4 text-muted-foreground" />
               </button>
-              {!isCollapsed ? (
-                <Logo collapsed={false} />
-              ) : null}
+              {!isCollapsed && <Logo />}
             </div>
           </SidebarHeader>
 
@@ -376,16 +365,7 @@ function DashboardLayoutContent({
             <div className="flex items-center gap-2">
               <SidebarTrigger className="h-9 w-9 rounded-lg bg-background" />
               <div className="flex items-center gap-3">
-                <img 
-                  src="/logo-grupofarol.avif" 
-                  alt="Grupo Farol" 
-                  className="h-6 w-auto"
-                />
-                <div className="flex flex-col gap-1">
-                  <span className="tracking-tight text-foreground">
-                    {activeMenuItem?.label ?? "Menu"}
-                  </span>
-                </div>
+                <Logo className="h-6" />
               </div>
             </div>
             <button

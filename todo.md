@@ -56,3 +56,8 @@
 - [x] Adicionar logo oficial do Grupo Farol
 - [x] Atualizar paleta de cores baseada no site grupofarol.com
 - [x] Implementar alternância entre tema claro e escuro
+
+## Ajustes de Logo
+- [x] Remover título "Propostas" ao lado da logo
+- [x] Criar versão da logo com texto preto para tema claro
+- [x] Alternar entre logos conforme o tema ativo
