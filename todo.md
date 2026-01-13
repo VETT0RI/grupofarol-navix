@@ -241,3 +241,11 @@
 - [x] Identificar causa da duplicação - processador de fila executando duas vezes
 - [x] Corrigir o problema - adicionado status 'processing' e função claimEmailForProcessing
 - [x] Limpar dados duplicados da proposta #000004
+
+## Bug - Respostas de email criando nova proposta em vez de vincular à existente
+- [x] Investigar lógica de threading no webhook
+- [x] Verificar headers In-Reply-To e References - PROBLEMA: não estavam sendo passados do Mailgun
+- [x] Corrigir detecção de respostas - adicionado 3 estratégias de busca:
+  - 1. In-Reply-To header
+  - 2. References header (todos os IDs)
+  - 3. Fallback por subject "Re:" + mesmo remetente

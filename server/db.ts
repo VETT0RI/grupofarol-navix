@@ -570,6 +570,34 @@ export async function getProposalByMessageId(messageId: string): Promise<Proposa
   return result.length > 0 ? result[0].proposal : undefined;
 }
 
+// Buscar proposta pelo subject original e remetente (fallback para threading)
+export async function getProposalBySubjectAndSender(
+  originalSubject: string, 
+  senderEmail: string, 
+  influencerId: number
+): Promise<Proposal | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  // Buscar proposta com mesmo assunto (ou similar) do mesmo remetente para o mesmo influenciador
+  // Isso é um fallback quando os headers de threading não estão presentes
+  const result = await db
+    .select()
+    .from(proposals)
+    .where(
+      and(
+        eq(proposals.senderEmail, senderEmail),
+        eq(proposals.influencerId, influencerId),
+        eq(proposals.subject, originalSubject),
+        isNull(proposals.deletedAt)
+      )
+    )
+    .orderBy(desc(proposals.receivedAt))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : undefined;
+}
+
 // Buscar emails que não são propostas (arquivados com classificação não comercial)
 export async function getOtherEmails(): Promise<Proposal[]> {
   const db = await getDb();

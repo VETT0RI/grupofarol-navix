@@ -1,0 +1,43 @@
+{
+  "query": "SELECT p.id, p.proposalNumber, p.subject, p.senderEmail, em.id as msgId, em.direction, em.messageId, em.inReplyTo, em.references as refs\nFROM proposals p \nLEFT JOIN email_messages em ON p.id = em.proposalId \nORDER BY p.id, em.createdAt;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT p.id, p.proposalNumber, p.subject, p.senderEmail, em.id as msgId, em.direction, em.messageId, em.inReplyTo, em.references as refs\nFROM proposals p \nLEFT JOIN email_messages em ON p.id = em.proposalId \nORDER BY p.id, em.createdAt;",
+  "rows": [
+    {
+      "id": "120001",
+      "proposalNumber": "1",
+      "subject": "Proposta comercial",
+      "senderEmail": "julio@vettori.dev",
+      "msgId": "60028",
+      "direction": "inbound",
+      "messageId": "<CAGxojOdXoe3hC-Q5L7ir_TQXfnLzscDmxriNYbMjU3ey7NZXaA@mail.gmail.com>",
+      "inReplyTo": "NULL",
+      "refs": "NULL"
+    },
+    {
+      "id": "120001",
+      "proposalNumber": "1",
+      "subject": "Proposta comercial",
+      "senderEmail": "julio@vettori.dev",
+      "msgId": "60029",
+      "direction": "outbound",
+      "messageId": "<1768344950097.bfc0x29it7u@recriarepossivel.com.br>",
+      "inReplyTo": "<CAGxojOdXoe3hC-Q5L7ir_TQXfnLzscDmxriNYbMjU3ey7NZXaA@mail.gmail.com>",
+      "refs": "<CAGxojOdXoe3hC-Q5L7ir_TQXfnLzscDmxriNYbMjU3ey7NZXaA@mail.gmail.com>"
+    },
+    {
+      "id": "120002",
+      "proposalNumber": "2",
+      "subject": "Re: Proposta comercial",
+      "senderEmail": "julio@vettori.dev",
+      "msgId": "60030",
+      "direction": "inbound",
+      "messageId": "<CAGxojOdpytHteWFJTKYVR8EEYotNoJyBb_D0PssYx8_rq=x6cg@mail.gmail.com>",
+      "inReplyTo": "NULL",
+      "refs": "NULL"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tproposalNumber\tsubject\tsenderEmail\tmsgId\tdirection\tmessageId\tinReplyTo\trefs\n120001\t1\tProposta comercial\tjulio@vettori.dev\t60028\tinbound\t<CAGxojOdXoe3hC-Q5L7ir_TQXfnLzscDmxriNYbMjU3ey7NZXaA@mail.gmail.com>\tNULL\tNULL\n120001\t1\tProposta comercial\tjulio@vettori.dev\t60029\toutbound\t<1768344950097.bfc0x29it7u@recriarepossivel.com.br>\t<CAGxojOdXoe3hC-Q5L7ir_TQXfnLzscDmxriNYbMjU3ey7NZXaA@mail.gmail.com>\t<CAGxojOdXoe3hC-Q5L7ir_TQXfnLzscDmxriNYbMjU3ey7NZXaA@mail.gmail.com>\n120002\t2\tRe: Proposta comercial\tjulio@vettori.dev\t60030\tinbound\t<CAGxojOdpytHteWFJTKYVR8EEYotNoJyBb_D0PssYx8_rq=x6cg@mail.gmail.com>\tNULL\tNULL\n",
+  "stderr": "",
+  "execution_time_ms": 57
+}

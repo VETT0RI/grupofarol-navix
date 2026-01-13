@@ -62,10 +62,17 @@ async function startServer() {
         'stripped-text': strippedText,
         'attachment-count': attachmentCount,
         'Message-Id': messageId,
+        'In-Reply-To': inReplyTo,
+        'References': references,
         timestamp,
         token,
         signature
       } = req.body;
+      
+      // Log threading headers for debugging
+      if (inReplyTo || references) {
+        console.log('[Webhook] Threading headers detected:', { inReplyTo, references });
+      }
       
       // Process attachments if any
       const files = req.files as Express.Multer.File[] || [];
@@ -114,7 +121,9 @@ async function startServer() {
         attachments: parseInt(attachmentCount) || 0,
         envelope: JSON.stringify({ from: sender, to: recipient }),
         attachmentData: attachmentData.length > 0 ? JSON.stringify(attachmentData) : undefined,
-        'Message-Id': messageId || undefined
+        'Message-Id': messageId || undefined,
+        'In-Reply-To': inReplyTo || undefined,
+        'References': references || undefined
       });
       
       // Mailgun expects a 200 response to confirm receipt

@@ -1011,18 +1011,50 @@ const webhookRouter = router({
       const senderEmail = fromMatch ? fromMatch[2] : input.from;
 
       // Verificar se é uma resposta a uma proposta existente
-      // Primeiro, verificar por threading (In-Reply-To ou References)
+      // Estratégia de busca em múltiplos níveis:
+      // 1. Primeiro, verificar por threading (In-Reply-To ou References)
+      // 2. Se não encontrar, buscar por subject (Re: ...) e mesmo remetente
       let existingProposal = null;
       
-      if (input['In-Reply-To'] || input['References']) {
-        // Buscar proposta pelo messageId referenciado
-        const referencedMessageId = input['In-Reply-To'] || 
-          (input['References'] ? input['References'].split(/\s+/)[0] : null);
+      console.log("[Webhook] Checking threading headers:", { 
+        inReplyTo: input['In-Reply-To'], 
+        references: input['References'],
+        subject: input.subject 
+      });
+      
+      // Estratégia 1: Buscar por In-Reply-To
+      if (input['In-Reply-To']) {
+        existingProposal = await db.getProposalByMessageId(input['In-Reply-To']);
+        if (existingProposal) {
+          console.log("[Webhook] Found proposal by In-Reply-To:", existingProposal.id);
+        }
+      }
+      
+      // Estratégia 2: Buscar em todos os References
+      if (!existingProposal && input['References']) {
+        const referenceIds = input['References'].split(/\s+/).filter((id: string) => id.trim());
+        console.log("[Webhook] Checking References:", referenceIds);
         
-        if (referencedMessageId) {
-          existingProposal = await db.getProposalByMessageId(referencedMessageId);
+        for (const refId of referenceIds) {
+          existingProposal = await db.getProposalByMessageId(refId);
           if (existingProposal) {
-            console.log("[Webhook] Found proposal by threading (In-Reply-To/References):", existingProposal.id);
+            console.log("[Webhook] Found proposal by References:", existingProposal.id, "(ref:", refId, ")");
+            break;
+          }
+        }
+      }
+      
+      // Estratégia 3: Buscar por subject "Re:" e mesmo remetente
+      if (!existingProposal && input.subject) {
+        const subjectMatch = input.subject.match(/^(?:Re:|RE:|Res:|RES:|Fwd:|FWD:|Enc:|ENC:)\s*(.+)$/i);
+        if (subjectMatch) {
+          const originalSubject = subjectMatch[1].trim();
+          console.log("[Webhook] Checking by subject pattern:", originalSubject, "from:", senderEmail);
+          
+          // Buscar proposta com mesmo assunto original e mesmo remetente
+          existingProposal = await db.getProposalBySubjectAndSender(originalSubject, senderEmail, influencer.id);
+          if (existingProposal) {
+            console.log("[Webhook] Found proposal by subject/sender match:", existingProposal.id);
           }
         }
       }
