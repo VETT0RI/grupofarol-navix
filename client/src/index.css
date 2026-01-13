@@ -273,4 +273,24 @@
   .classification-outros {
     @apply bg-gray-100 text-gray-600 dark:bg-gray-800/50 dark:text-gray-400;
   }
+  
+  /* Form field error styles */
+  .field-error {
+    @apply border-red-500 focus:border-red-500 focus:ring-red-500;
+  }
+  
+  .field-error-message {
+    @apply text-red-500 text-xs mt-1;
+  }
+  
+  /* Shake animation for error fields */
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); }
+    20%, 40%, 60%, 80% { transform: translateX(4px); }
+  }
+  
+  .animate-shake {
+    animation: shake 0.5s ease-in-out;
+  }
 }

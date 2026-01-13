@@ -42,7 +42,7 @@ import {
   UserMinus,
   Search
 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
 export default function Influenciadores() {
@@ -67,6 +67,10 @@ export default function Influenciadores() {
     notes: "",
   });
 
+  // Estado para erros de validação dos campos
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const [shakeFields, setShakeFields] = useState<Record<string, boolean>>({});
+
   const { data: influencers, isLoading, refetch } = trpc.influencer.list.useQuery();
   const { data: users } = trpc.user.list.useQuery(undefined, {
     enabled: isAdminOrDiretor,
@@ -84,7 +88,17 @@ export default function Influenciadores() {
       refetch();
     },
     onError: (error) => {
-      toast.error(error.message);
+      // Verificar se é erro de email duplicado
+      if (error.message.includes("Já existe um influenciador")) {
+        setFieldErrors(prev => ({ ...prev, email: error.message }));
+        triggerShake('email');
+      } else if (error.message.includes("email")) {
+        setFieldErrors(prev => ({ ...prev, email: error.message }));
+        triggerShake('email');
+      } else {
+        // Erro genérico, mostrar toast
+        toast.error(error.message);
+      }
     },
   });
 
@@ -132,14 +146,70 @@ export default function Influenciadores() {
       category: "",
       notes: "",
     });
+    setFieldErrors({});
+    setShakeFields({});
+  };
+
+  // Função para validar email
+  const isValidEmail = (email: string) => {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  };
+
+  // Função para disparar animação de shake
+  const triggerShake = (field: string) => {
+    setShakeFields(prev => ({ ...prev, [field]: true }));
+    setTimeout(() => {
+      setShakeFields(prev => ({ ...prev, [field]: false }));
+    }, 500);
+  };
+
+  // Função para validar formulário antes de enviar
+  const validateForm = (): boolean => {
+    const errors: Record<string, string> = {};
+    
+    if (!formData.name.trim()) {
+      errors.name = "O nome é obrigatório";
+    }
+    
+    if (!formData.email.trim()) {
+      errors.email = "O email é obrigatório";
+    } else if (!isValidEmail(formData.email)) {
+      errors.email = "Digite um email válido";
+    }
+    
+    if (formData.inboundEmail && !isValidEmail(formData.inboundEmail)) {
+      errors.inboundEmail = "Digite um email válido para receber propostas";
+    }
+    
+    setFieldErrors(errors);
+    
+    // Disparar shake em todos os campos com erro
+    Object.keys(errors).forEach(field => {
+      triggerShake(field);
+    });
+    
+    return Object.keys(errors).length === 0;
+  };
+
+  // Limpar erro do campo quando o usuário começar a digitar
+  const clearFieldError = (field: string) => {
+    if (fieldErrors[field]) {
+      setFieldErrors(prev => {
+        const newErrors = { ...prev };
+        delete newErrors[field];
+        return newErrors;
+      });
+    }
   };
 
   const handleCreate = () => {
+    if (!validateForm()) return;
     createInfluencer.mutate(formData);
   };
 
   const handleUpdate = () => {
     if (!selectedInfluencer) return;
+    if (!validateForm()) return;
     updateInfluencer.mutate({ id: selectedInfluencer, ...formData });
   };
 
@@ -217,34 +287,49 @@ export default function Influenciadores() {
                   <div className="space-y-4 py-4">
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="name">Nome *</Label>
+                        <Label htmlFor="name" className={fieldErrors.name ? "text-red-500" : ""}>Nome *</Label>
                         <Input
                           id="name"
                           value={formData.name}
-                          onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                          onChange={(e) => {
+                            setFormData({ ...formData, name: e.target.value });
+                            clearFieldError('name');
+                          }}
                           placeholder="Nome do influenciador"
+                          className={`${fieldErrors.name ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.name ? 'animate-shake' : ''}`}
                         />
+                        {fieldErrors.name && <p className="text-red-500 text-xs">{fieldErrors.name}</p>}
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="email">Email *</Label>
+                        <Label htmlFor="email" className={fieldErrors.email ? "text-red-500" : ""}>Email *</Label>
                         <Input
                           id="email"
                           type="email"
                           value={formData.email}
-                          onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                          onChange={(e) => {
+                            setFormData({ ...formData, email: e.target.value });
+                            clearFieldError('email');
+                          }}
                           placeholder="email@exemplo.com"
+                          className={`${fieldErrors.email ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.email ? 'animate-shake' : ''}`}
                         />
+                        {fieldErrors.email && <p className="text-red-500 text-xs">{fieldErrors.email}</p>}
                       </div>
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="inboundEmail">Email para receber propostas *</Label>
+                      <Label htmlFor="inboundEmail" className={fieldErrors.inboundEmail ? "text-red-500" : ""}>Email para receber propostas</Label>
                       <Input
                         id="inboundEmail"
                         type="email"
                         value={formData.inboundEmail}
-                        onChange={(e) => setFormData({ ...formData, inboundEmail: e.target.value })}
+                        onChange={(e) => {
+                          setFormData({ ...formData, inboundEmail: e.target.value });
+                          clearFieldError('inboundEmail');
+                        }}
                         placeholder="propostas.influenciador@seudominio.com.br"
+                        className={`${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                       />
+                      {fieldErrors.inboundEmail && <p className="text-red-500 text-xs">{fieldErrors.inboundEmail}</p>}
                       <p className="text-xs text-muted-foreground">
                         Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
                       </p>
@@ -441,32 +526,47 @@ export default function Influenciadores() {
             <div className="space-y-4 py-4">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-name">Nome *</Label>
+                  <Label htmlFor="edit-name" className={fieldErrors.name ? "text-red-500" : ""}>Nome *</Label>
                   <Input
                     id="edit-name"
                     value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, name: e.target.value });
+                      clearFieldError('name');
+                    }}
+                    className={`${fieldErrors.name ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.name ? 'animate-shake' : ''}`}
                   />
+                  {fieldErrors.name && <p className="text-red-500 text-xs">{fieldErrors.name}</p>}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-email">Email *</Label>
+                  <Label htmlFor="edit-email" className={fieldErrors.email ? "text-red-500" : ""}>Email *</Label>
                   <Input
                     id="edit-email"
                     type="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setFormData({ ...formData, email: e.target.value });
+                      clearFieldError('email');
+                    }}
+                    className={`${fieldErrors.email ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.email ? 'animate-shake' : ''}`}
                   />
+                  {fieldErrors.email && <p className="text-red-500 text-xs">{fieldErrors.email}</p>}
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="edit-inboundEmail">Email para receber propostas *</Label>
+                <Label htmlFor="edit-inboundEmail" className={fieldErrors.inboundEmail ? "text-red-500" : ""}>Email para receber propostas</Label>
                 <Input
                   id="edit-inboundEmail"
                   type="email"
                   value={formData.inboundEmail}
-                  onChange={(e) => setFormData({ ...formData, inboundEmail: e.target.value })}
+                  onChange={(e) => {
+                    setFormData({ ...formData, inboundEmail: e.target.value });
+                    clearFieldError('inboundEmail');
+                  }}
                   placeholder="propostas.influenciador@seudominio.com.br"
+                  className={`${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                 />
+                {fieldErrors.inboundEmail && <p className="text-red-500 text-xs">{fieldErrors.inboundEmail}</p>}
                 <p className="text-xs text-muted-foreground">
                   Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
                 </p>

@@ -121,3 +121,9 @@
 - [x] Templates não substituem variáveis ({{nome_marca}}, {{nome_influenciador}}, etc.)
 - [x] Threading de email não está funcionando (emails chegam separados) - Corrigido: agora salva Message-ID dos emails recebidos
 - [x] Corrigir erro ao criar influenciador (email duplicado - adicionada validação e mensagem clara)
+
+## Melhoria UX - Validação de formulário
+- [x] Implementar validação visual nos campos do formulário de influenciador
+- [x] Campos com erro devem ficar vermelhos com animação de tremida
+- [x] Mostrar mensagem de erro específica abaixo do campo
+- [x] Remover uso de toast para erros de validação
