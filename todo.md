@@ -81,3 +81,6 @@
 - [x] Ocultar valor e tipo quando forem null
 - [x] Implementar função de resposta ao email pelo card
 - [x] Criar histórico de mensagens em formato timeline (data/hora + remetente + mensagem)
+
+## Bug Fixes
+- [x] Corrigir erro de acessibilidade: DialogContent requer DialogTitle
