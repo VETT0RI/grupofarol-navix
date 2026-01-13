@@ -241,7 +241,7 @@ const proposalRouter = router({
   updateStatus: protectedProcedure
     .input(z.object({
       id: z.number(),
-      status: z.enum(["nova", "em_analise", "proposta_enviada", "em_negociacao", "fechada", "recusada", "arquivada"])
+      status: z.enum(["nova", "em_analise", "aguardando_resposta", "nova_resposta", "proposta_enviada", "em_negociacao", "fechada", "recusada", "arquivada"])
     }))
     .mutation(async ({ input, ctx }) => {
       const proposal = await db.getProposalById(input.id);

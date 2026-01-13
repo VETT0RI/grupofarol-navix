@@ -100,3 +100,6 @@
 - [x] Integrar envio real de emails no endpoint sendReply
 - [x] Adicionar testes unitários para validação do Mailgun
 - [x] Testar envio de email com sucesso
+
+## Bug Fix - Status não reconhecidos
+- [x] Atualizar validação Zod no router para incluir os novos status (aguardando_resposta, nova_resposta)
