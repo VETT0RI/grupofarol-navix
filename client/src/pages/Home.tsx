@@ -347,37 +347,40 @@ export default function Home() {
                         >
                           <div className="space-y-3">
                             {/* Header */}
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0 flex-1">
-                                <div className="flex items-center gap-2">
-                                  {proposal.proposalNumber && (
-                                    <button
-                                      className="text-xs font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded hover:bg-muted/80 transition-colors flex items-center gap-1 group"
-                                      onClick={(e) => {
-                                        e.stopPropagation();
-                                        const num = `#${String(proposal.proposalNumber).padStart(6, '0')}`;
-                                        navigator.clipboard.writeText(num);
-                                        toast.success(`Número ${num} copiado!`);
-                                      }}
-                                      title="Clique para copiar"
-                                    >
-                                      #{String(proposal.proposalNumber).padStart(6, '0')}
-                                      <Copy className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    </button>
-                                  )}
-                                  <p className="font-medium text-sm truncate">
-                                    {proposal.subject || "(Sem assunto)"}
-                                  </p>
-                                </div>
+                            <div className="space-y-2">
+                              {/* Número e Classificação */}
+                              <div className="flex items-center justify-between gap-2">
+                                {proposal.proposalNumber && (
+                                  <button
+                                    className="text-xs font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded hover:bg-muted/80 transition-colors flex items-center gap-1 group shrink-0"
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      const num = `#${String(proposal.proposalNumber).padStart(6, '0')}`;
+                                      navigator.clipboard.writeText(num);
+                                      toast.success(`Número ${num} copiado!`);
+                                    }}
+                                    title="Clique para copiar"
+                                  >
+                                    #{String(proposal.proposalNumber).padStart(6, '0')}
+                                    <Copy className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                  </button>
+                                )}
+                                {proposal.classification && (
+                                  <span className={`status-badge classification-${proposal.classification} shrink-0`}>
+                                    {CLASSIFICATION_LABELS[proposal.classification]}
+                                  </span>
+                                )}
+                              </div>
+                              
+                              {/* Título e Remetente */}
+                              <div>
+                                <p className="font-medium text-sm line-clamp-2">
+                                  {proposal.subject || "(Sem assunto)"}
+                                </p>
                                 <p className="text-xs text-muted-foreground truncate mt-0.5">
                                   {(proposal.senderName && proposal.senderName !== 'null') ? proposal.senderName : proposal.senderEmail}
                                 </p>
                               </div>
-                              {proposal.classification && (
-                                <span className={`status-badge classification-${proposal.classification} shrink-0`}>
-                                  {CLASSIFICATION_LABELS[proposal.classification]}
-                                </span>
-                              )}
                             </div>
 
                             {/* AI Summary */}
