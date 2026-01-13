@@ -61,3 +61,7 @@
 - [x] Remover título "Propostas" ao lado da logo
 - [x] Criar versão da logo com texto preto para tema claro
 - [x] Alternar entre logos conforme o tema ativo
+
+## Migração para Mailgun
+- [x] Atualizar webhook backend para formato Mailgun
+- [x] Atualizar página de configurações com instruções do Mailgun

@@ -36,31 +36,56 @@ async function startServer() {
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   
-  // SendGrid Inbound Parse Webhook - receives form-urlencoded data
+  // Mailgun Inbound Routes Webhook - receives form-urlencoded or multipart data
   app.post('/api/webhook/inbound-email', express.urlencoded({ extended: true }), async (req, res) => {
     try {
-      console.log('[Webhook] Received inbound email');
-      const { to, from, subject, text, html, sender_ip, attachments, envelope } = req.body;
+      console.log('[Webhook] Received inbound email from Mailgun');
+      
+      // Mailgun sends data in a different format than SendGrid
+      // recipient = email address that received the message
+      // sender = email address of the sender
+      // from = formatted sender (Name <email>)
+      // subject = email subject
+      // body-plain = plain text body
+      // body-html = HTML body (if available)
+      // stripped-text = text without quoted parts
+      // attachment-count = number of attachments
+      const { 
+        recipient, 
+        sender, 
+        from, 
+        subject, 
+        'body-plain': bodyPlain, 
+        'body-html': bodyHtml,
+        'stripped-text': strippedText,
+        'attachment-count': attachmentCount,
+        'Message-Id': messageId,
+        timestamp,
+        token,
+        signature
+      } = req.body;
       
       // Import the webhook handler from routers
       const { appRouter } = await import('../routers');
       const caller = appRouter.createCaller({ user: null, req, res } as any);
       
       const result = await caller.webhook.inboundEmail({
-        to: to || '',
-        from: from || '',
+        to: recipient || '',
+        from: sender || from || '',
         subject: subject || '',
-        text: text || '',
-        html: html || '',
-        sender_ip: sender_ip || '',
-        attachments: parseInt(attachments) || 0,
-        envelope: envelope || ''
+        text: strippedText || bodyPlain || '',
+        html: bodyHtml || '',
+        sender_ip: '',
+        attachments: parseInt(attachmentCount) || 0,
+        envelope: JSON.stringify({ from: sender, to: recipient })
       });
       
-      res.json(result);
+      // Mailgun expects a 200 response to confirm receipt
+      res.status(200).json(result);
     } catch (error) {
       console.error('[Webhook] Error processing inbound email:', error);
-      res.status(500).json({ success: false, error: 'Internal server error' });
+      // Return 200 anyway to prevent Mailgun from retrying
+      res.status(200).json({ success: false, error: 'Internal server error' });
     }
   });
   // tRPC API
