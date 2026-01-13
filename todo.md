@@ -107,3 +107,7 @@
 
 ## Nova Categoria de Classificação
 - [x] Adicionar categoria "teste" às opções de classificação de propostas
+
+## Melhorias visuais e edição manual
+- [x] Restaurar efeito circular visual em volta da categoria
+- [x] Permitir edição manual da marca quando não identificada automaticamente

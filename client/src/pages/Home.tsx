@@ -35,7 +35,10 @@ import {
   Send,
   ArrowDownLeft,
   ArrowUpRight,
-  FileText
+  FileText,
+  Pencil,
+  Check,
+  X
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { format, formatDistanceToNow } from "date-fns";
@@ -84,6 +87,8 @@ export default function Home() {
   const [replySubject, setReplySubject] = useState("");
   const [replyBody, setReplyBody] = useState("");
   const [activeTab, setActiveTab] = useState("details");
+  const [isEditingBrand, setIsEditingBrand] = useState(false);
+  const [editBrandName, setEditBrandName] = useState("");
 
   const { data: proposals, isLoading, refetch } = trpc.proposal.list.useQuery();
   const { data: influencers } = trpc.influencer.list.useQuery();
@@ -116,6 +121,19 @@ export default function Home() {
       refetch();
       if (selectedProposal) refetchDetails();
       toast.success(result.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
+  });
+
+  const updateBrandName = trpc.proposal.updateBrandName.useMutation({
+    onSuccess: () => {
+      setIsEditingBrand(false);
+      setEditBrandName("");
+      refetch();
+      if (selectedProposal) refetchDetails();
+      toast.success("Marca atualizada com sucesso");
     },
     onError: (error) => {
       toast.error(error.message);
@@ -431,12 +449,66 @@ export default function Home() {
                               <span>{proposalDetails.senderName}</span>
                             </div>
                           )}
-                          {proposalDetails.brandName && proposalDetails.brandName !== 'null' && (
-                            <div className="flex items-center gap-2">
-                              <Building2 className="h-4 w-4 text-muted-foreground" />
-                              <span>{proposalDetails.brandName}</span>
-                            </div>
-                          )}
+                          <div className="flex items-center gap-2">
+                            <Building2 className="h-4 w-4 text-muted-foreground" />
+                            {isEditingBrand ? (
+                              <div className="flex items-center gap-2 flex-1">
+                                <Input
+                                  value={editBrandName}
+                                  onChange={(e) => setEditBrandName(e.target.value)}
+                                  placeholder="Nome da marca"
+                                  className="h-7 text-sm"
+                                  autoFocus
+                                />
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-7 w-7"
+                                  onClick={() => {
+                                    if (editBrandName.trim() && proposalDetails) {
+                                      updateBrandName.mutate({
+                                        id: proposalDetails.id,
+                                        brandName: editBrandName.trim()
+                                      });
+                                    }
+                                  }}
+                                  disabled={!editBrandName.trim() || updateBrandName.isPending}
+                                >
+                                  <Check className="h-4 w-4 text-green-600" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-7 w-7"
+                                  onClick={() => {
+                                    setIsEditingBrand(false);
+                                    setEditBrandName("");
+                                  }}
+                                >
+                                  <X className="h-4 w-4 text-red-600" />
+                                </Button>
+                              </div>
+                            ) : (
+                              <div className="flex items-center gap-2 flex-1">
+                                <span className={proposalDetails.brandName && proposalDetails.brandName !== 'null' ? '' : 'text-muted-foreground italic'}>
+                                  {proposalDetails.brandName && proposalDetails.brandName !== 'null' 
+                                    ? proposalDetails.brandName 
+                                    : 'Marca não identificada'}
+                                </span>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-6 w-6"
+                                  onClick={() => {
+                                    setEditBrandName(proposalDetails.brandName && proposalDetails.brandName !== 'null' ? proposalDetails.brandName : '');
+                                    setIsEditingBrand(true);
+                                  }}
+                                >
+                                  <Pencil className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            )}
+                          </div>
                         </CardContent>
                       </Card>
 

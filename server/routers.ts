@@ -293,6 +293,37 @@ const proposalRouter = router({
       return { success: true };
     }),
 
+  updateBrandName: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      brandName: z.string().min(1)
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.id);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      await db.updateProposal(input.id, { brandName: input.brandName });
+
+      await db.createProposalInteraction({
+        proposalId: input.id,
+        userId: ctx.user.id,
+        type: 'note_added',
+        description: `Marca atualizada para "${input.brandName}"`
+      });
+
+      return { success: true };
+    }),
+
   stats: adminOrDiretorProcedure.query(async () => {
     return await db.getProposalStats();
   }),
