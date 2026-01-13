@@ -71,6 +71,13 @@
       "when": 1768339641833,
       "tag": "0009_bizarre_vindicator",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1768342463064,
+      "tag": "0010_boring_professor_monster",
+      "breakpoints": true
     }
   ]
 }

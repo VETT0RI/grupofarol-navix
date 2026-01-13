@@ -221,3 +221,11 @@
 ## Feedback visual no refresh
 - [x] Adicionar skeleton loading ao clicar no botão de refresh
 - [x] Mostrar animação de carregamento nos cards durante atualização
+
+## Envio de email com delay (15 segundos)
+- [x] Criar tabela email_queue para fila de emails pendentes
+- [x] Criar endpoint para agendar envio de email
+- [x] Criar endpoint para cancelar email agendado
+- [x] Implementar UI de countdown com barra de progresso
+- [x] Adicionar botão de cancelar durante o countdown
+- [x] Criar job para processar fila e enviar emails após delay

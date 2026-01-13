@@ -1,0 +1,20 @@
+CREATE TABLE `email_queue` (
+	`id` int AUTO_INCREMENT NOT NULL,
+	`proposalId` int NOT NULL,
+	`toEmail` varchar(320) NOT NULL,
+	`fromEmail` varchar(320) NOT NULL,
+	`fromName` varchar(255),
+	`subject` varchar(500) NOT NULL,
+	`bodyText` text NOT NULL,
+	`bodyHtml` text,
+	`inReplyTo` varchar(255),
+	`references` text,
+	`attachments` text,
+	`status` enum('pending','sent','cancelled') NOT NULL DEFAULT 'pending',
+	`scheduledFor` timestamp NOT NULL,
+	`sentAt` timestamp,
+	`cancelledAt` timestamp,
+	`queuedByUserId` int NOT NULL,
+	`createdAt` timestamp NOT NULL DEFAULT (now()),
+	CONSTRAINT `email_queue_id` PRIMARY KEY(`id`)
+);

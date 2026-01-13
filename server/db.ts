@@ -9,7 +9,8 @@ import {
   responseTemplates, InsertResponseTemplate,
   emailConfigurations, InsertEmailConfiguration,
   emailMessages, InsertEmailMessage, EmailMessage,
-  emailAttachments, InsertEmailAttachment, EmailAttachment
+  emailAttachments, InsertEmailAttachment, EmailAttachment,
+  emailQueue, InsertEmailQueueItem, EmailQueueItem
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -833,4 +834,148 @@ export async function countAttachmentsByProposal(proposalId: number): Promise<nu
     .where(eq(emailAttachments.proposalId, proposalId));
 
   return result[0]?.count || 0;
+}
+
+// ============================================
+// EMAIL QUEUE HELPERS
+// ============================================
+
+// Adicionar email à fila
+export async function queueEmail(data: {
+  proposalId: number;
+  toEmail: string;
+  fromEmail: string;
+  fromName?: string;
+  subject: string;
+  bodyText: string;
+  bodyHtml?: string;
+  inReplyTo?: string;
+  references?: string;
+  attachments?: Array<{ fileName: string; fileUrl: string; fileType: string; fileSize: number }>;
+  queuedByUserId: number;
+  delaySeconds?: number;
+}): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const scheduledFor = new Date(Date.now() + (data.delaySeconds || 15) * 1000);
+
+  const result = await db.insert(emailQueue).values({
+    proposalId: data.proposalId,
+    toEmail: data.toEmail,
+    fromEmail: data.fromEmail,
+    fromName: data.fromName,
+    subject: data.subject,
+    bodyText: data.bodyText,
+    bodyHtml: data.bodyHtml,
+    inReplyTo: data.inReplyTo,
+    references: data.references,
+    attachments: data.attachments ? JSON.stringify(data.attachments) : null,
+    queuedByUserId: data.queuedByUserId,
+    scheduledFor,
+    status: 'pending'
+  });
+
+  return result[0].insertId;
+}
+
+// Cancelar email da fila
+export async function cancelQueuedEmail(queueId: number, userId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+
+  // Verificar se o email ainda está pendente e pertence ao usuário
+  const [item] = await db
+    .select()
+    .from(emailQueue)
+    .where(and(
+      eq(emailQueue.id, queueId),
+      eq(emailQueue.status, 'pending')
+    ))
+    .limit(1);
+
+  if (!item) return false;
+
+  // Cancelar o email
+  await db
+    .update(emailQueue)
+    .set({
+      status: 'cancelled',
+      cancelledAt: new Date()
+    })
+    .where(eq(emailQueue.id, queueId));
+
+  return true;
+}
+
+// Obter email da fila por ID
+export async function getQueuedEmail(queueId: number): Promise<EmailQueueItem | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  const [item] = await db
+    .select()
+    .from(emailQueue)
+    .where(eq(emailQueue.id, queueId))
+    .limit(1);
+
+  return item || null;
+}
+
+// Obter emails pendentes prontos para envio
+export async function getPendingEmailsToSend(): Promise<EmailQueueItem[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const now = new Date();
+
+  const items = await db
+    .select()
+    .from(emailQueue)
+    .where(and(
+      eq(emailQueue.status, 'pending'),
+      lt(emailQueue.scheduledFor, now)
+    ))
+    .orderBy(emailQueue.scheduledFor);
+
+  return items;
+}
+
+// Marcar email como enviado
+export async function markEmailAsSent(queueId: number, messageId?: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(emailQueue)
+    .set({
+      status: 'sent',
+      sentAt: new Date()
+    })
+    .where(eq(emailQueue.id, queueId));
+}
+
+// Obter status do email na fila
+export async function getEmailQueueStatus(queueId: number): Promise<{ status: string; scheduledFor: Date; secondsRemaining: number } | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  const [item] = await db
+    .select({
+      status: emailQueue.status,
+      scheduledFor: emailQueue.scheduledFor
+    })
+    .from(emailQueue)
+    .where(eq(emailQueue.id, queueId))
+    .limit(1);
+
+  if (!item) return null;
+
+  const secondsRemaining = Math.max(0, Math.floor((item.scheduledFor.getTime() - Date.now()) / 1000));
+
+  return {
+    status: item.status,
+    scheduledFor: item.scheduledFor,
+    secondsRemaining
+  };
 }

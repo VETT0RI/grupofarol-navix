@@ -106,6 +106,10 @@ export default function Home() {
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
+  
+  // Estados para envio com delay
+  const [pendingEmailQueue, setPendingEmailQueue] = useState<{ queueId: number; secondsRemaining: number } | null>(null);
+  const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null);
 
   const { data: proposals, isLoading, refetch, isFetching } = trpc.proposal.list.useQuery();
   const [isManualRefresh, setIsManualRefresh] = useState(false);
@@ -137,6 +141,53 @@ export default function Home() {
       setReplyBody("");
       refetch();
       if (selectedProposal) refetchDetails();
+      toast.success(result.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
+  });
+
+  // Mutation para agendar email com delay
+  const queueReply = trpc.proposal.queueReply.useMutation({
+    onSuccess: (result) => {
+      // Iniciar countdown
+      setPendingEmailQueue({ queueId: result.queueId, secondsRemaining: 15 });
+      
+      // Iniciar intervalo de countdown
+      const interval = setInterval(() => {
+        setPendingEmailQueue(prev => {
+          if (!prev || prev.secondsRemaining <= 1) {
+            clearInterval(interval);
+            setCountdownInterval(null);
+            // Email foi enviado
+            toast.success('Email enviado com sucesso!');
+            setReplyBody("");
+            setReplyAttachments([]);
+            refetch();
+            if (selectedProposal) refetchDetails();
+            return null;
+          }
+          return { ...prev, secondsRemaining: prev.secondsRemaining - 1 };
+        });
+      }, 1000);
+      
+      setCountdownInterval(interval);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
+  });
+
+  // Mutation para cancelar email agendado
+  const cancelQueuedEmail = trpc.proposal.cancelQueuedEmail.useMutation({
+    onSuccess: (result) => {
+      // Parar countdown
+      if (countdownInterval) {
+        clearInterval(countdownInterval);
+        setCountdownInterval(null);
+      }
+      setPendingEmailQueue(null);
       toast.success(result.message);
     },
     onError: (error) => {
@@ -274,15 +325,15 @@ export default function Home() {
       setIsUploadingAttachments(false);
     }
     
-    sendReply.mutate({
+    // Usar queueReply para agendar com delay de 15 segundos
+    queueReply.mutate({
       proposalId: selectedProposal,
       subject: threadSubject,
       bodyText: replyBody,
       attachments: attachmentUrls.length > 0 ? attachmentUrls : undefined
     });
     
-    // Clear attachments after sending
-    setReplyAttachments([]);
+    // Attachments serão limpos após o envio real (no onSuccess do countdown)
   };
   
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1136,18 +1187,63 @@ export default function Home() {
                             </div>
                           </div>
 
-                          <Button 
-                            onClick={handleSendReply}
-                            disabled={!replyBody.trim() || sendReply.isPending || isUploadingAttachments}
-                            className="w-full"
-                          >
-                            <Send className="h-4 w-4 mr-2" />
-                            {isUploadingAttachments ? "Enviando anexos..." : sendReply.isPending ? "Enviando..." : "Enviar resposta"}
-                          </Button>
+                          {pendingEmailQueue ? (
+                            // UI de countdown com opção de cancelar
+                            <div className="space-y-3">
+                              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4">
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-3">
+                                    <div className="relative">
+                                      <div className="w-12 h-12 rounded-full border-4 border-amber-500 flex items-center justify-center">
+                                        <span className="text-lg font-bold text-amber-500">
+                                          {pendingEmailQueue.secondsRemaining}
+                                        </span>
+                                      </div>
+                                      <div 
+                                        className="absolute inset-0 rounded-full border-4 border-amber-500/30"
+                                        style={{
+                                          clipPath: `polygon(50% 50%, 50% 0%, ${50 + 50 * Math.sin((pendingEmailQueue.secondsRemaining / 15) * 2 * Math.PI)}% ${50 - 50 * Math.cos((pendingEmailQueue.secondsRemaining / 15) * 2 * Math.PI)}%, 50% 50%)`
+                                        }}
+                                      />
+                                    </div>
+                                    <div>
+                                      <p className="font-medium text-amber-700 dark:text-amber-400">
+                                        Enviando em {pendingEmailQueue.secondsRemaining} segundos...
+                                      </p>
+                                      <p className="text-sm text-muted-foreground">
+                                        Clique em cancelar para desfazer
+                                      </p>
+                                    </div>
+                                  </div>
+                                  <Button
+                                    variant="destructive"
+                                    size="sm"
+                                    onClick={() => cancelQueuedEmail.mutate({ queueId: pendingEmailQueue.queueId })}
+                                    disabled={cancelQueuedEmail.isPending}
+                                  >
+                                    <X className="h-4 w-4 mr-1" />
+                                    {cancelQueuedEmail.isPending ? "Cancelando..." : "Cancelar"}
+                                  </Button>
+                                </div>
+                              </div>
+                            </div>
+                          ) : (
+                            // Botão normal de enviar
+                            <>
+                              <Button 
+                                onClick={handleSendReply}
+                                disabled={!replyBody.trim() || queueReply.isPending || isUploadingAttachments}
+                                className="w-full"
+                              >
+                                <Send className="h-4 w-4 mr-2" />
+                                {isUploadingAttachments ? "Enviando anexos..." : queueReply.isPending ? "Agendando..." : "Enviar resposta"}
+                              </Button>
 
-                          <p className="text-xs text-muted-foreground text-center">
-                            A resposta será registrada no histórico. Integração com envio real de email em desenvolvimento.
-                          </p>
+                              <p className="text-xs text-muted-foreground text-center">
+                                O email será enviado após 15 segundos. Você poderá cancelar durante esse período.
+                              </p>
+                            </>
+                          )}
                         </CardContent>
                       </Card>
                     </TabsContent>

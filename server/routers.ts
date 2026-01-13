@@ -648,6 +648,104 @@ const proposalRouter = router({
     const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
     return await db.getNewProposalIds(userInfluencerIds);
   }),
+
+  // Agendar envio de email (com delay de 15 segundos)
+  queueReply: protectedProcedure
+    .input(z.object({
+      proposalId: z.number(),
+      subject: z.string().min(1),
+      bodyText: z.string().min(1),
+      bodyHtml: z.string().optional(),
+      attachments: z.array(z.object({
+        fileName: z.string(),
+        fileUrl: z.string(),
+        fileType: z.string(),
+        fileSize: z.number()
+      })).optional()
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.proposalId);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      // Obter configuração de email do influenciador
+      const emailConfig = await db.getEmailConfigurationByInfluencer(proposal.influencerId);
+      if (!emailConfig) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Influenciador não possui email configurado' });
+      }
+
+      // Buscar último email da thread para threading
+      const lastEmail = await db.getLastEmailMessageByProposal(input.proposalId);
+      const inReplyTo = lastEmail?.messageId || undefined;
+      const references = lastEmail?.references 
+        ? `${lastEmail.references} ${lastEmail.messageId}` 
+        : lastEmail?.messageId || undefined;
+
+      // Obter nome do influenciador
+      const influencer = await db.getInfluencerById(proposal.influencerId);
+      const fromName = influencer?.name || 'Equipe';
+
+      // Adicionar à fila com delay de 15 segundos
+      const queueId = await db.queueEmail({
+        proposalId: input.proposalId,
+        toEmail: proposal.senderEmail,
+        fromEmail: emailConfig.inboundEmail,
+        fromName: fromName,
+        subject: input.subject,
+        bodyText: input.bodyText,
+        bodyHtml: input.bodyHtml,
+        inReplyTo: inReplyTo,
+        references: references,
+        attachments: input.attachments,
+        queuedByUserId: ctx.user.id,
+        delaySeconds: 15
+      });
+
+      return { 
+        success: true, 
+        queueId, 
+        message: 'Email agendado para envio em 15 segundos',
+        scheduledFor: new Date(Date.now() + 15 * 1000)
+      };
+    }),
+
+  // Cancelar email agendado
+  cancelQueuedEmail: protectedProcedure
+    .input(z.object({ queueId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const cancelled = await db.cancelQueuedEmail(input.queueId, ctx.user.id);
+      
+      if (!cancelled) {
+        throw new TRPCError({ 
+          code: 'BAD_REQUEST', 
+          message: 'Não foi possível cancelar o email. Ele pode já ter sido enviado ou cancelado.' 
+        });
+      }
+
+      return { success: true, message: 'Email cancelado com sucesso!' };
+    }),
+
+  // Verificar status do email na fila
+  getQueueStatus: protectedProcedure
+    .input(z.object({ queueId: z.number() }))
+    .query(async ({ input }) => {
+      const status = await db.getEmailQueueStatus(input.queueId);
+      
+      if (!status) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Email não encontrado na fila' });
+      }
+
+      return status;
+    }),
 });
 
 // ============================================

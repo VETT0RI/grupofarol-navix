@@ -243,3 +243,42 @@ export const emailAttachments = mysqlTable("email_attachments", {
 
 export type EmailAttachment = typeof emailAttachments.$inferSelect;
 export type InsertEmailAttachment = typeof emailAttachments.$inferInsert;
+
+// ============================================
+// EMAIL QUEUE - Delayed email sending with cancel option
+// ============================================
+export const emailQueue = mysqlTable("email_queue", {
+  id: int("id").autoincrement().primaryKey(),
+  proposalId: int("proposalId").notNull(),
+  
+  // Email content
+  toEmail: varchar("toEmail", { length: 320 }).notNull(),
+  fromEmail: varchar("fromEmail", { length: 320 }).notNull(),
+  fromName: varchar("fromName", { length: 255 }),
+  subject: varchar("subject", { length: 500 }).notNull(),
+  bodyText: text("bodyText").notNull(),
+  bodyHtml: text("bodyHtml"),
+  
+  // Threading headers
+  inReplyTo: varchar("inReplyTo", { length: 255 }),
+  references: text("references"),
+  
+  // Attachments (JSON array of {fileName, fileUrl, fileType, fileSize})
+  attachments: text("attachments"),
+  
+  // Queue status
+  status: mysqlEnum("status", ["pending", "sent", "cancelled"]).default("pending").notNull(),
+  
+  // Scheduling
+  scheduledFor: timestamp("scheduledFor").notNull(), // When to send
+  sentAt: timestamp("sentAt"), // When actually sent
+  cancelledAt: timestamp("cancelledAt"), // When cancelled
+  
+  // Who queued it
+  queuedByUserId: int("queuedByUserId").notNull(),
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type EmailQueueItem = typeof emailQueue.$inferSelect;
+export type InsertEmailQueueItem = typeof emailQueue.$inferInsert;

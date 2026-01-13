@@ -10,6 +10,7 @@ import { serveStatic, setupVite } from "./vite";
 import * as db from "../db";
 import multer from "multer";
 import { storagePut } from "../storage";
+import { startEmailQueueProcessor } from "../emailQueueProcessor";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -179,6 +180,9 @@ async function startServer() {
 
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
+    
+    // Iniciar processador de fila de emails
+    startEmailQueueProcessor();
   });
 
   // Cron job para limpeza automática de emails antigos (executa diariamente às 3h da manhã)
