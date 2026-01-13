@@ -32,7 +32,8 @@ import {
   Mail,
   Sun,
   Moon,
-  Inbox
+  Inbox,
+  Trash2
 } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -43,9 +44,10 @@ import { trpc } from "@/lib/trpc";
 
 const menuItems = [
   { icon: Kanban, label: "Propostas", path: "/" },
-  { icon: Inbox, label: "Outros Emails", path: "/outros-emails" },
+  { icon: Inbox, label: "Outros emails", path: "/outros-emails" },
   { icon: Users, label: "Influenciadores", path: "/influenciadores" },
   { icon: FileText, label: "Templates", path: "/templates" },
+  { icon: Trash2, label: "Lixeira", path: "/lixeira" },
 ];
 
 const adminMenuItems = [

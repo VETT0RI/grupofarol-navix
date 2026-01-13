@@ -536,6 +536,40 @@ const proposalRouter = router({
       return { success: true };
     }),
 
+  // Restaurar email excluído
+  restoreEmail: protectedProcedure
+    .input(z.object({ proposalId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getDeletedProposalById(input.proposalId);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Email não encontrado na lixeira' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      // Restaurar - remover marcação de excluído
+      await db.restoreProposal(input.proposalId);
+
+      return { success: true };
+    }),
+
+  // Listar emails excluídos (lixeira)
+  listDeleted: protectedProcedure.query(async ({ ctx }) => {
+    // Verificar permissão
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      return await db.getDeletedEmails();
+    } else {
+      const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+      return await db.getDeletedEmails(userInfluencerIds);
+    }
+  }),
+
   // Limpar emails antigos (mais de 60 dias) - pode ser chamado por cron job
   cleanupOldEmails: protectedProcedure.mutation(async ({ ctx }) => {
     // Apenas admin pode executar limpeza

@@ -1,4 +1,4 @@
-import { eq, and, desc, sql, inArray, notInArray, isNull, lt } from "drizzle-orm";
+import { eq, and, desc, sql, inArray, notInArray, isNull, isNotNull, lt } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { 
   users, InsertUser, User,
@@ -614,4 +614,87 @@ export async function deleteOldArchivedEmails(daysOld: number): Promise<number> 
     .where(inArray(proposals.id, ids));
 
   return ids.length;
+}
+
+// Buscar proposta excluída por ID
+export async function getDeletedProposalById(proposalId: number): Promise<Proposal | null> {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(proposals)
+    .where(
+      and(
+        eq(proposals.id, proposalId),
+        isNotNull(proposals.deletedAt)
+      )
+    )
+    .limit(1);
+
+  return result[0] || null;
+}
+
+// Restaurar proposta excluída
+export async function restoreProposal(proposalId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(proposals)
+    .set({ deletedAt: null })
+    .where(eq(proposals.id, proposalId));
+}
+
+// Listar emails excluídos (lixeira)
+export async function getDeletedEmails(influencerIds?: number[]): Promise<Array<{
+  id: number;
+  influencerId: number;
+  senderEmail: string;
+  senderName: string | null;
+  subject: string | null;
+  bodyText: string | null;
+  bodyHtml: string | null;
+  receivedAt: Date;
+  status: string;
+  classification: string | null;
+  brandName: string | null;
+  aiSummary: string | null;
+  notProposalReason: string | null;
+  deletedAt: Date | null;
+  influencerName: string;
+}>> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions = [isNotNull(proposals.deletedAt)];
+  
+  if (influencerIds && influencerIds.length > 0) {
+    conditions.push(inArray(proposals.influencerId, influencerIds));
+  }
+
+  const result = await db
+    .select({
+      id: proposals.id,
+      influencerId: proposals.influencerId,
+      senderEmail: proposals.senderEmail,
+      senderName: proposals.senderName,
+      subject: proposals.subject,
+      bodyText: proposals.bodyText,
+      bodyHtml: proposals.bodyHtml,
+      receivedAt: proposals.receivedAt,
+      status: proposals.status,
+      classification: proposals.classification,
+      brandName: proposals.brandName,
+      aiSummary: proposals.aiSummary,
+      notProposalReason: proposals.notProposalReason,
+      deletedAt: proposals.deletedAt,
+      influencerName: influencers.name,
+    })
+    .from(proposals)
+    .innerJoin(influencers, eq(proposals.influencerId, influencers.id))
+    .where(and(...conditions))
+    .orderBy(desc(proposals.deletedAt));
+
+  return result;
 }

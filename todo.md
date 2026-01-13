@@ -152,3 +152,10 @@
 
 ## Melhoria UX - Modal de confirmação
 - [x] Substituir confirm() nativo por modal de confirmação próprio do site na página Outros Emails
+
+## Melhorias UX - Exclusões e Lixeira
+- [x] Aplicar AlertDialog em exclusões de influenciadores (não há exclusão de influenciadores no sistema)
+- [x] Aplicar AlertDialog em exclusões de templates (já implementado)
+- [x] Implementar toast com opção de desfazer após exclusões
+- [x] Criar página de lixeira para emails excluídos
+- [x] Permitir restaurar emails da lixeira

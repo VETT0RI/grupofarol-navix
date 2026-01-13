@@ -83,11 +83,32 @@ export default function OutrosEmails() {
     },
   });
 
-  const deleteEmailMutation = trpc.proposal.deleteEmail.useMutation({
+  const restoreEmailMutation = trpc.proposal.restoreEmail.useMutation({
     onSuccess: () => {
-      toast.success("Email excluído com sucesso!");
+      toast.success("Email restaurado com sucesso!");
+      refetch();
+    },
+    onError: (error: { message: string }) => {
+      toast.error(`Erro ao restaurar: ${error.message}`);
+    },
+  });
+
+  const deleteEmailMutation = trpc.proposal.deleteEmail.useMutation({
+    onSuccess: (_, variables) => {
       refetch();
       setIsDetailOpen(false);
+      
+      // Toast com opção de desfazer
+      toast.success("Email excluído", {
+        description: "O email foi movido para a lixeira",
+        action: {
+          label: "Desfazer",
+          onClick: () => {
+            restoreEmailMutation.mutate({ proposalId: variables.proposalId });
+          },
+        },
+        duration: 8000, // 8 segundos para desfazer
+      });
     },
     onError: (error: { message: string }) => {
       toast.error(`Erro ao excluir: ${error.message}`);

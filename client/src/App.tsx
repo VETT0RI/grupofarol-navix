@@ -10,6 +10,7 @@ import Templates from "./pages/Templates";
 import Usuarios from "./pages/Usuarios";
 import EmailConfig from "./pages/EmailConfig";
 import OutrosEmails from "./pages/OutrosEmails";
+import Lixeira from "./pages/Lixeira";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path={"/usuarios"} component={Usuarios} />
       <Route path={"/email-config"} component={EmailConfig} />
       <Route path={"/outros-emails"} component={OutrosEmails} />
+      <Route path={"/lixeira"} component={Lixeira} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>
