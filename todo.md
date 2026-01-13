@@ -135,3 +135,6 @@
 - [x] Exibir: remetente, influenciador, resumo IA, motivo da classificação
 - [x] Adicionar botão para reclassificar como proposta
 - [x] Atualizar classificação de IA para identificar fãs e spam
+
+## Melhoria no resumo de IA
+- [x] Atualizar prompt da IA para gerar resumo mesmo para emails que não são propostas (ex: "fã acalorado", "solicitação pessoal")

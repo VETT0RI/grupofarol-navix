@@ -648,7 +648,11 @@ async function classifyEmailWithAI(subject: string, body: string): Promise<{
           content: `Você é um assistente especializado em classificar emails recebidos por influenciadores digitais.
 Analise o email e retorne um JSON com:
 - classification: "proposta_comercial" (propostas de marcas/empresas com intenção comercial clara), "spam" (propaganda indesejada, golpes, phishing), "fa" (mensagens de fãs, admiradores, pedidos de atenção), "parceria" (propostas de parceria entre influenciadores), "teste" (emails de teste do sistema), "outros" (emails que não se encaixam em nenhuma categoria)
-- summary: resumo em 1-2 frases do conteúdo
+- summary: OBRIGATÓRIO - resumo descritivo em 1-2 frases do conteúdo do email. SEMPRE gere um resumo, mesmo para spam, fãs ou outros. Exemplos:
+  - Para fãs: "Fã acalorado expressando admiração e pedindo atenção do influenciador"
+  - Para spam: "Email promocional oferecendo serviços de marketing digital"
+  - Para teste: "Email de teste do sistema para verificar funcionamento"
+  - Para outros: "Solicitação de informações sobre agenda de eventos"
 - confidence: confiança da classificação de 0 a 100
 - brandName: nome da marca/empresa (se identificável, apenas para propostas comerciais)
 - proposedValue: valor proposto (se mencionado)
@@ -656,6 +660,8 @@ Analise o email e retorne um JSON com:
 - notProposalReason: se NÃO for proposta_comercial, explique em 1 frase por que não é uma proposta comercial (ex: "É uma mensagem de fã pedindo atenção", "Parece ser spam promocional", "Email de teste do sistema")
 
 DICA: Emails de fãs geralmente têm linguagem emocional, elogios excessivos, pedidos de atenção ou interação pessoal. Propostas comerciais têm linguagem profissional, mencionam marcas, valores, campanhas ou parcerias de negócio.
+
+IMPORTANTE: O campo "summary" é obrigatório e deve SEMPRE conter uma descrição útil do email, independente da classificação.
 
 Retorne APENAS o JSON, sem markdown ou texto adicional.`
         },
