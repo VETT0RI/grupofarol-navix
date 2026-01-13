@@ -331,7 +331,7 @@ export default function Home() {
                                 <div className="flex items-center gap-2">
                                   {proposal.proposalNumber && (
                                     <span className="text-xs font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
-                                      #{String(proposal.proposalNumber).padStart(3, '0')}
+                                      #{String(proposal.proposalNumber).padStart(6, '0')}
                                     </span>
                                   )}
                                   <p className="font-medium text-sm truncate">
@@ -411,7 +411,7 @@ export default function Home() {
                 <Mail className="h-5 w-5" />
                 {proposalDetails?.proposalNumber && (
                   <span className="text-sm font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded">
-                    #{String(proposalDetails.proposalNumber).padStart(3, '0')}
+                    #{String(proposalDetails.proposalNumber).padStart(6, '0')}
                   </span>
                 )}
                 <span className="truncate">{proposalDetails?.subject || "Carregando..."}</span>
