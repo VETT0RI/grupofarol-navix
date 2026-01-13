@@ -95,7 +95,7 @@ export default function Home() {
   const updateStatus = trpc.proposal.updateStatus.useMutation({
     onSuccess: () => {
       refetch();
-      refetchDetails();
+      if (selectedProposal) refetchDetails();
     },
   });
 
@@ -103,7 +103,7 @@ export default function Home() {
     onSuccess: () => {
       setNewNote("");
       refetch();
-      refetchDetails();
+      if (selectedProposal) refetchDetails();
       toast.success("Nota adicionada com sucesso");
     },
   });
@@ -113,7 +113,7 @@ export default function Home() {
       setReplySubject("");
       setReplyBody("");
       refetch();
-      refetchDetails();
+      if (selectedProposal) refetchDetails();
       toast.success(result.message);
     },
     onError: (error) => {
