@@ -39,6 +39,7 @@ import { useLocation } from "wouter";
 import { DashboardLayoutSkeleton } from './DashboardLayoutSkeleton';
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
+import { trpc } from "@/lib/trpc";
 
 const menuItems = [
   { icon: Kanban, label: "Propostas", path: "/" },
@@ -66,6 +67,60 @@ function getRoleBadge(role: string) {
     default:
       return null;
   }
+}
+
+// Componente para renderizar itens do menu com badge de contagem
+type MenuItemType = { icon: React.ComponentType<{ className?: string }>; label: string; path: string };
+
+function MenuItemsWithBadge({ 
+  menuItems, 
+  location, 
+  setLocation,
+  isCollapsed
+}: { 
+  menuItems: MenuItemType[]; 
+  location: string; 
+  setLocation: (path: string) => void;
+  isCollapsed: boolean;
+}) {
+  const { data: otherEmailsCount } = trpc.proposal.countOtherEmails.useQuery(undefined, {
+    refetchInterval: 30000, // Atualiza a cada 30 segundos
+  });
+
+  return (
+    <SidebarMenu className="px-2 py-1">
+      {menuItems.map(item => {
+        const isActive = location === item.path;
+        const showBadge = item.path === '/outros-emails' && otherEmailsCount && otherEmailsCount.count > 0;
+        
+        return (
+          <SidebarMenuItem key={item.path}>
+            <SidebarMenuButton
+              isActive={isActive}
+              onClick={() => setLocation(item.path)}
+              tooltip={item.label}
+              className={`h-10 transition-all font-normal`}
+            >
+              <item.icon
+                className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
+              />
+              <span className="flex items-center gap-2">
+                {item.label}
+                {showBadge && !isCollapsed && (
+                  <Badge 
+                    variant="secondary" 
+                    className="h-5 min-w-5 px-1.5 text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                  >
+                    {otherEmailsCount.count}
+                  </Badge>
+                )}
+              </span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        );
+      })}
+    </SidebarMenu>
+  );
 }
 
 // Logo component that switches based on theme
@@ -244,26 +299,12 @@ function DashboardLayoutContent({
           </SidebarHeader>
 
           <SidebarContent className="gap-0">
-            <SidebarMenu className="px-2 py-1">
-              {menuItems.map(item => {
-                const isActive = location === item.path;
-                return (
-                  <SidebarMenuItem key={item.path}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      onClick={() => setLocation(item.path)}
-                      tooltip={item.label}
-                      className={`h-10 transition-all font-normal`}
-                    >
-                      <item.icon
-                        className={`h-4 w-4 ${isActive ? "text-primary" : ""}`}
-                      />
-                      <span>{item.label}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                );
-              })}
-            </SidebarMenu>
+            <MenuItemsWithBadge 
+              menuItems={menuItems} 
+              location={location} 
+              setLocation={setLocation} 
+              isCollapsed={isCollapsed}
+            />
             
             {isAdminOrDiretor && (
               <>

@@ -144,3 +144,8 @@
 - [x] Adicionar botão de excluir no frontend
 - [x] Implementar exclusão automática de emails com mais de 60 dias
 - [x] Exibir aviso informando que emails serão excluídos após 60 dias
+
+## Cron job e badge de contador
+- [x] Configurar cron job para limpeza automática de emails antigos (execução diária)
+- [x] Adicionar endpoint para contar emails em Outros Emails
+- [x] Adicionar badge com contador no menu Outros Emails no DashboardLayout

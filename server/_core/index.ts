@@ -7,6 +7,7 @@ import { registerOAuthRoutes } from "./oauth";
 import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
+import * as db from "../db";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -113,6 +114,34 @@ async function startServer() {
   server.listen(port, () => {
     console.log(`Server running on http://localhost:${port}/`);
   });
+
+  // Cron job para limpeza automática de emails antigos (executa diariamente às 3h da manhã)
+  setupEmailCleanupCron();
+}
+
+// Função para configurar o cron job de limpeza de emails
+function setupEmailCleanupCron() {
+  const CLEANUP_INTERVAL_MS = 24 * 60 * 60 * 1000; // 24 horas em milissegundos
+  const DAYS_TO_KEEP = 60;
+
+  // Função de limpeza
+  const cleanupOldEmails = async () => {
+    try {
+      console.log('[Cron] Iniciando limpeza de emails antigos...');
+      const deletedCount = await db.deleteOldArchivedEmails(DAYS_TO_KEEP);
+      console.log(`[Cron] Limpeza concluída: ${deletedCount} emails excluídos`);
+    } catch (error) {
+      console.error('[Cron] Erro na limpeza de emails:', error);
+    }
+  };
+
+  // Executa a limpeza uma vez na inicialização (após 1 minuto)
+  setTimeout(cleanupOldEmails, 60 * 1000);
+
+  // Configura execução diária
+  setInterval(cleanupOldEmails, CLEANUP_INTERVAL_MS);
+
+  console.log('[Cron] Job de limpeza de emails configurado (execução diária)');
 }
 
 startServer().catch(console.error);

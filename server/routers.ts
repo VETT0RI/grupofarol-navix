@@ -449,6 +449,20 @@ const proposalRouter = router({
       }
     }),
 
+  // Contar emails que não são propostas (para badge no menu)
+  countOtherEmails: protectedProcedure.query(async ({ ctx }) => {
+    const otherEmails = await db.getOtherEmails();
+    
+    // Filtrar por permissão do usuário
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      return { count: otherEmails.length };
+    }
+    
+    const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+    const filtered = otherEmails.filter(e => userInfluencerIds.includes(e.influencerId));
+    return { count: filtered.length };
+  }),
+
   // Listar emails que não são propostas (arquivados com classificação não comercial)
   listOtherEmails: protectedProcedure.query(async ({ ctx }) => {
     // Buscar propostas arquivadas que não são propostas comerciais ou parcerias
