@@ -31,7 +31,8 @@ import {
   UserCog,
   Mail,
   Sun,
-  Moon
+  Moon,
+  Inbox
 } from "lucide-react";
 import { CSSProperties, useEffect, useRef, useState } from "react";
 import { useLocation } from "wouter";
@@ -41,6 +42,7 @@ import { Badge } from "./ui/badge";
 
 const menuItems = [
   { icon: Kanban, label: "Propostas", path: "/" },
+  { icon: Inbox, label: "Outros Emails", path: "/outros-emails" },
   { icon: Users, label: "Influenciadores", path: "/influenciadores" },
   { icon: FileText, label: "Templates", path: "/templates" },
 ];

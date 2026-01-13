@@ -80,6 +80,7 @@ export const proposals = mysqlTable("proposals", {
   ]).default("proposta_comercial"),
   aiSummary: text("aiSummary"), // Resumo gerado pela IA
   aiConfidence: int("aiConfidence"), // Confiança da classificação (0-100)
+  notProposalReason: text("notProposalReason"), // Motivo de não ser proposta (para emails de fãs, spam, etc.)
   
   // Extracted data by AI
   brandName: varchar("brandName", { length: 255 }),

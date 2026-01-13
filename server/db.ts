@@ -533,3 +533,39 @@ export async function getLastEmailMessageByProposal(proposalId: number) {
 
   return results[0] || null;
 }
+
+// Buscar proposta pelo messageId de um email (para threading)
+export async function getProposalByMessageId(messageId: string): Promise<Proposal | undefined> {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  // Buscar o email com esse messageId e retornar a proposta associada
+  const result = await db
+    .select({ proposal: proposals })
+    .from(emailMessages)
+    .innerJoin(proposals, eq(emailMessages.proposalId, proposals.id))
+    .where(eq(emailMessages.messageId, messageId))
+    .limit(1);
+
+  return result.length > 0 ? result[0].proposal : undefined;
+}
+
+// Buscar emails que não são propostas (arquivados com classificação não comercial)
+export async function getOtherEmails(): Promise<Proposal[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Buscar propostas arquivadas que não são propostas comerciais ou parcerias
+  const result = await db
+    .select()
+    .from(proposals)
+    .where(
+      and(
+        eq(proposals.status, 'arquivada'),
+        inArray(proposals.classification, ['spam', 'fa', 'teste', 'outros'])
+      )
+    )
+    .orderBy(desc(proposals.receivedAt));
+
+  return result;
+}

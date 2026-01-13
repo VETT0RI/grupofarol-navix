@@ -9,6 +9,7 @@ import Influenciadores from "./pages/Influenciadores";
 import Templates from "./pages/Templates";
 import Usuarios from "./pages/Usuarios";
 import EmailConfig from "./pages/EmailConfig";
+import OutrosEmails from "./pages/OutrosEmails";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path={"/templates"} component={Templates} />
       <Route path={"/usuarios"} component={Usuarios} />
       <Route path={"/email-config"} component={EmailConfig} />
+      <Route path={"/outros-emails"} component={OutrosEmails} />
       <Route path={"/404"} component={NotFound} />
       <Route component={NotFound} />
     </Switch>

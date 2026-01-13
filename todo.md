@@ -127,3 +127,11 @@
 - [x] Campos com erro devem ficar vermelhos com animação de tremida
 - [x] Mostrar mensagem de erro específica abaixo do campo
 - [x] Remover uso de toast para erros de validação
+
+## Sistema de Threading e Separação de Não-Propostas
+- [x] Atualizar lógica de threading: usar Message-ID/References para identificar conversas
+- [x] Criar nova classificação para não-propostas (fa, spam, outros)
+- [x] Criar página "Outros Emails" para emails não classificados como proposta
+- [x] Exibir: remetente, influenciador, resumo IA, motivo da classificação
+- [x] Adicionar botão para reclassificar como proposta
+- [x] Atualizar classificação de IA para identificar fãs e spam

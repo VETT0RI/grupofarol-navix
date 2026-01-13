@@ -1,0 +1,18 @@
+{
+  "query": "SELECT p.id, p.subject, p.senderEmail, p.classification, p.status, \n       (SELECT COUNT(*) FROM email_messages WHERE proposalId = p.id) as email_count\nFROM proposals p WHERE p.id = 30001;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT p.id, p.subject, p.senderEmail, p.classification, p.status, \n       (SELECT COUNT(*) FROM email_messages WHERE proposalId = p.id) as email_count\nFROM proposals p WHERE p.id = 30001;",
+  "rows": [
+    {
+      "id": "30001",
+      "subject": "Proposta comercial",
+      "senderEmail": "julio@vettori.dev",
+      "classification": "proposta_comercial",
+      "status": "nova",
+      "email_count": "2"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tsubject\tsenderEmail\tclassification\tstatus\temail_count\n30001\tProposta comercial\tjulio@vettori.dev\tproposta_comercial\tnova\t2\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

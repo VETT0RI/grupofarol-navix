@@ -1,0 +1,28 @@
+{
+  "query": "SELECT id, influencerId, senderEmail, subject, classification, status, createdAt FROM proposals ORDER BY createdAt DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT id, influencerId, senderEmail, subject, classification, status, createdAt FROM proposals ORDER BY createdAt DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "30001",
+      "influencerId": "30002",
+      "senderEmail": "julio@vettori.dev",
+      "subject": "Proposta comercial",
+      "classification": "proposta_comercial",
+      "status": "nova",
+      "createdAt": "2026-01-13 19:08:49"
+    },
+    {
+      "id": "1",
+      "influencerId": "1",
+      "senderEmail": "julio@vettori.dev",
+      "subject": "Teste2",
+      "classification": "teste",
+      "status": "aguardando_resposta",
+      "createdAt": "2026-01-13 14:48:41"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tinfluencerId\tsenderEmail\tsubject\tclassification\tstatus\tcreatedAt\n30001\t30002\tjulio@vettori.dev\tProposta comercial\tproposta_comercial\tnova\t2026-01-13 19:08:49\n1\t1\tjulio@vettori.dev\tTeste2\tteste\taguardando_resposta\t2026-01-13 14:48:41\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

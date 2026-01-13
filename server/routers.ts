@@ -448,6 +448,56 @@ const proposalRouter = router({
         return { success: true, message: 'Resposta registrada. Configure o Mailgun para envio real de emails.' };
       }
     }),
+
+  // Listar emails que não são propostas (arquivados com classificação não comercial)
+  listOtherEmails: protectedProcedure.query(async ({ ctx }) => {
+    // Buscar propostas arquivadas que não são propostas comerciais ou parcerias
+    const otherEmails = await db.getOtherEmails();
+    
+    // Filtrar por permissão do usuário
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      return otherEmails;
+    }
+    
+    const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+    return otherEmails.filter(e => userInfluencerIds.includes(e.influencerId));
+  }),
+
+  // Converter email em proposta (mudar status e classificação)
+  convertToProposal: protectedProcedure
+    .input(z.object({ proposalId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.proposalId);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Email não encontrado' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      // Atualizar para proposta comercial e status nova
+      await db.updateProposal(input.proposalId, {
+        classification: 'proposta_comercial',
+        status: 'nova',
+        notProposalReason: null
+      });
+
+      // Registrar interação
+      await db.createProposalInteraction({
+        proposalId: input.proposalId,
+        userId: ctx.user.id,
+        type: 'classification_change',
+        description: `Email reclassificado manualmente como proposta comercial por ${ctx.user.name}`,
+        metadata: { from: proposal.classification, to: 'proposta_comercial', manual: true }
+      });
+
+      return { success: true };
+    }),
 });
 
 // ============================================
@@ -582,12 +632,13 @@ const emailConfigRouter = router({
 // ============================================
 
 async function classifyEmailWithAI(subject: string, body: string): Promise<{
-  classification: "proposta_comercial" | "spam" | "fa" | "parceria" | "outros";
+  classification: "proposta_comercial" | "spam" | "fa" | "parceria" | "teste" | "outros";
   summary: string;
   confidence: number;
   brandName?: string;
   proposedValue?: string;
   campaignType?: string;
+  notProposalReason?: string;
 }> {
   try {
     const response = await invokeLLM({
@@ -596,12 +647,15 @@ async function classifyEmailWithAI(subject: string, body: string): Promise<{
           role: "system",
           content: `Você é um assistente especializado em classificar emails recebidos por influenciadores digitais.
 Analise o email e retorne um JSON com:
-- classification: "proposta_comercial" (propostas de marcas/empresas), "spam" (propaganda indesejada), "fa" (mensagens de fãs), "parceria" (propostas de parceria entre influenciadores), "outros"
+- classification: "proposta_comercial" (propostas de marcas/empresas com intenção comercial clara), "spam" (propaganda indesejada, golpes, phishing), "fa" (mensagens de fãs, admiradores, pedidos de atenção), "parceria" (propostas de parceria entre influenciadores), "teste" (emails de teste do sistema), "outros" (emails que não se encaixam em nenhuma categoria)
 - summary: resumo em 1-2 frases do conteúdo
 - confidence: confiança da classificação de 0 a 100
-- brandName: nome da marca/empresa (se identificável)
+- brandName: nome da marca/empresa (se identificável, apenas para propostas comerciais)
 - proposedValue: valor proposto (se mencionado)
 - campaignType: tipo de campanha (se identificável)
+- notProposalReason: se NÃO for proposta_comercial, explique em 1 frase por que não é uma proposta comercial (ex: "É uma mensagem de fã pedindo atenção", "Parece ser spam promocional", "Email de teste do sistema")
+
+DICA: Emails de fãs geralmente têm linguagem emocional, elogios excessivos, pedidos de atenção ou interação pessoal. Propostas comerciais têm linguagem profissional, mencionam marcas, valores, campanhas ou parcerias de negócio.
 
 Retorne APENAS o JSON, sem markdown ou texto adicional.`
         },
@@ -620,13 +674,14 @@ Retorne APENAS o JSON, sem markdown ou texto adicional.`
             properties: {
               classification: { 
                 type: "string", 
-                enum: ["proposta_comercial", "spam", "fa", "parceria", "outros"]
+                enum: ["proposta_comercial", "spam", "fa", "parceria", "teste", "outros"]
               },
               summary: { type: "string" },
               confidence: { type: "integer" },
               brandName: { type: "string" },
               proposedValue: { type: "string" },
-              campaignType: { type: "string" }
+              campaignType: { type: "string" },
+              notProposalReason: { type: "string" }
             },
             required: ["classification", "summary", "confidence"],
             additionalProperties: false
@@ -700,8 +755,22 @@ const webhookRouter = router({
       const senderName = fromMatch ? fromMatch[1].trim() : undefined;
       const senderEmail = fromMatch ? fromMatch[2] : input.from;
 
-      // Verificar se é uma resposta a uma proposta existente (mesmo remetente e influenciador)
-      const existingProposal = await db.getProposalBySenderAndInfluencer(senderEmail, influencer.id);
+      // Verificar se é uma resposta a uma proposta existente
+      // Primeiro, verificar por threading (In-Reply-To ou References)
+      let existingProposal = null;
+      
+      if (input['In-Reply-To'] || input['References']) {
+        // Buscar proposta pelo messageId referenciado
+        const referencedMessageId = input['In-Reply-To'] || 
+          (input['References'] ? input['References'].split(/\s+/)[0] : null);
+        
+        if (referencedMessageId) {
+          existingProposal = await db.getProposalByMessageId(referencedMessageId);
+          if (existingProposal) {
+            console.log("[Webhook] Found proposal by threading (In-Reply-To/References):", existingProposal.id);
+          }
+        }
+      }
       
       if (existingProposal) {
         // É uma resposta a uma proposta existente
@@ -755,8 +824,9 @@ const webhookRouter = router({
       );
 
       // Determinar status inicial baseado na classificação
+      // Emails que não são propostas comerciais ou parcerias vão para "arquivada" (serão exibidos em "Outros Emails")
       let initialStatus: "nova" | "arquivada" = "nova";
-      if (aiResult.classification === "spam" || aiResult.classification === "fa") {
+      if (aiResult.classification === "spam" || aiResult.classification === "fa" || aiResult.classification === "teste" || aiResult.classification === "outros") {
         initialStatus = "arquivada";
       }
 
@@ -776,6 +846,7 @@ const webhookRouter = router({
         classification: aiResult.classification,
         aiSummary: aiResult.summary,
         aiConfidence: aiResult.confidence,
+        notProposalReason: aiResult.notProposalReason,
         brandName: aiResult.brandName,
         proposedValue: aiResult.proposedValue,
         campaignType: aiResult.campaignType,
