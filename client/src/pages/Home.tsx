@@ -107,7 +107,8 @@ export default function Home() {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [isDraggingFiles, setIsDraggingFiles] = useState(false);
 
-  const { data: proposals, isLoading, refetch } = trpc.proposal.list.useQuery();
+  const { data: proposals, isLoading, refetch, isFetching } = trpc.proposal.list.useQuery();
+  const [isManualRefresh, setIsManualRefresh] = useState(false);
   const { data: influencers } = trpc.influencer.list.useQuery();
   const { data: proposalDetails, refetch: refetchDetails } = trpc.proposal.getById.useQuery(
     { id: selectedProposal! },
@@ -415,8 +416,19 @@ export default function Home() {
                 ))}
               </SelectContent>
             </Select>
-            <Button variant="outline" size="icon" onClick={() => refetch()}>
-              <RefreshCw className="h-4 w-4" />
+            <Button 
+              variant="outline" 
+              size="icon" 
+              onClick={async () => {
+                setIsManualRefresh(true);
+                await refetch();
+                // Manter o estado de refresh por pelo menos 500ms para feedback visual
+                setTimeout(() => setIsManualRefresh(false), 500);
+                toast.success("Propostas atualizadas!");
+              }}
+              disabled={isFetching}
+            >
+              <RefreshCw className={`h-4 w-4 transition-transform ${isFetching || isManualRefresh ? 'animate-spin' : ''}`} />
             </Button>
           </div>
         </div>
@@ -433,6 +445,16 @@ export default function Home() {
             ))}
           </div>
         ) : (
+          <div className="relative">
+            {/* Overlay de loading durante refresh */}
+            {isManualRefresh && (
+              <div className="absolute inset-0 bg-background/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
+                <div className="flex flex-col items-center gap-2">
+                  <RefreshCw className="h-8 w-8 animate-spin text-primary" />
+                  <span className="text-sm text-muted-foreground">Atualizando propostas...</span>
+                </div>
+              </div>
+            )}
           <ScrollArea className="w-full">
             <div className="flex gap-4 pb-4 min-w-max">
               {KANBAN_COLUMNS.map(status => (
@@ -579,6 +601,7 @@ export default function Home() {
             </div>
             <ScrollBar orientation="horizontal" />
           </ScrollArea>
+          </div>
         )}
 
         {/* Proposal Detail Dialog */}

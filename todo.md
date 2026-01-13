@@ -217,3 +217,7 @@
 - [x] Usar assunto original com prefixo "Re:" automaticamente
 - [x] Remover campo de assunto personalizado na resposta
 - [x] Garantir que Message-ID original seja salvo e usado
+
+## Feedback visual no refresh
+- [x] Adicionar skeleton loading ao clicar no botão de refresh
+- [x] Mostrar animação de carregamento nos cards durante atualização
