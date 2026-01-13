@@ -174,3 +174,10 @@
 - [x] Exibir número da proposta nos cards do Kanban (ex: #001)
 - [x] Exibir número da proposta no modal de detalhes
 - [ ] Permitir busca por número da proposta (futuro)
+
+## Busca e cópia de número de proposta
+- [x] Adicionar campo de busca por número no header do Kanban
+- [x] Filtrar propostas pelo número digitado
+- [x] Adicionar botão de copiar número no card do Kanban
+- [x] Adicionar botão de copiar número no modal de detalhes
+- [x] Exibir toast de confirmação ao copiar

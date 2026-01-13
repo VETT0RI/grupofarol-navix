@@ -38,7 +38,9 @@ import {
   FileText,
   Pencil,
   Check,
-  X
+  X,
+  Search,
+  Copy
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { format, formatDistanceToNow } from "date-fns";
@@ -82,6 +84,7 @@ const KANBAN_COLUMNS: ProposalStatus[] = [
 export default function Home() {
   const [selectedProposal, setSelectedProposal] = useState<number | null>(null);
   const [filterInfluencer, setFilterInfluencer] = useState<string>("all");
+  const [searchNumber, setSearchNumber] = useState<string>("");
   const [showArchived, setShowArchived] = useState(false);
   const [newNote, setNewNote] = useState("");
   const [replySubject, setReplySubject] = useState("");
@@ -144,6 +147,15 @@ export default function Home() {
     if (!proposals) return [];
     
     return proposals.filter(p => {
+      // Filtro por número de proposta
+      if (searchNumber.trim()) {
+        const searchNum = searchNumber.replace(/^#/, '').replace(/^0+/, '');
+        const proposalNum = p.proposalNumber?.toString() || '';
+        if (!proposalNum.includes(searchNum) && !proposalNum.endsWith(searchNum)) {
+          return false;
+        }
+      }
+      
       if (filterInfluencer !== "all" && p.influencerId !== parseInt(filterInfluencer)) {
         return false;
       }
@@ -152,7 +164,7 @@ export default function Home() {
       }
       return true;
     });
-  }, [proposals, filterInfluencer, showArchived]);
+  }, [proposals, filterInfluencer, showArchived, searchNumber]);
 
   const proposalsByStatus = useMemo(() => {
     const grouped: Record<ProposalStatus, typeof filteredProposals> = {
@@ -236,6 +248,15 @@ export default function Home() {
             </p>
           </div>
           <div className="flex items-center gap-2">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar por número (#000001)"
+                value={searchNumber}
+                onChange={(e) => setSearchNumber(e.target.value)}
+                className="pl-9 w-[180px]"
+              />
+            </div>
             <Select value={filterInfluencer} onValueChange={setFilterInfluencer}>
               <SelectTrigger className="w-[200px]">
                 <Filter className="h-4 w-4 mr-2" />
@@ -330,9 +351,19 @@ export default function Home() {
                               <div className="min-w-0 flex-1">
                                 <div className="flex items-center gap-2">
                                   {proposal.proposalNumber && (
-                                    <span className="text-xs font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded">
+                                    <button
+                                      className="text-xs font-mono text-muted-foreground bg-muted px-1.5 py-0.5 rounded hover:bg-muted/80 transition-colors flex items-center gap-1 group"
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        const num = `#${String(proposal.proposalNumber).padStart(6, '0')}`;
+                                        navigator.clipboard.writeText(num);
+                                        toast.success(`Número ${num} copiado!`);
+                                      }}
+                                      title="Clique para copiar"
+                                    >
                                       #{String(proposal.proposalNumber).padStart(6, '0')}
-                                    </span>
+                                      <Copy className="h-3 w-3 opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    </button>
                                   )}
                                   <p className="font-medium text-sm truncate">
                                     {proposal.subject || "(Sem assunto)"}
@@ -410,9 +441,18 @@ export default function Home() {
               <DialogTitle className="flex items-center gap-2">
                 <Mail className="h-5 w-5" />
                 {proposalDetails?.proposalNumber && (
-                  <span className="text-sm font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded">
+                  <button
+                    className="text-sm font-mono text-muted-foreground bg-muted px-2 py-0.5 rounded hover:bg-muted/80 transition-colors flex items-center gap-1.5 group"
+                    onClick={() => {
+                      const num = `#${String(proposalDetails.proposalNumber).padStart(6, '0')}`;
+                      navigator.clipboard.writeText(num);
+                      toast.success(`Número ${num} copiado!`);
+                    }}
+                    title="Clique para copiar"
+                  >
                     #{String(proposalDetails.proposalNumber).padStart(6, '0')}
-                  </span>
+                    <Copy className="h-3.5 w-3.5 opacity-50 group-hover:opacity-100 transition-opacity" />
+                  </button>
                 )}
                 <span className="truncate">{proposalDetails?.subject || "Carregando..."}</span>
               </DialogTitle>
