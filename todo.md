@@ -195,3 +195,9 @@
 ## Melhorias de anexos
 - [x] Integrar envio de anexos via API do Mailgun
 - [x] Implementar pré-visualização de imagens no modal de detalhes
+
+## Lightbox e compressão de imagens
+- [x] Criar componente Lightbox para visualização ampliada de imagens
+- [x] Integrar lightbox na seção de anexos do modal
+- [x] Implementar compressão de imagens antes do upload (reduzir tamanho)
+- [x] Manter qualidade aceitável após compressão

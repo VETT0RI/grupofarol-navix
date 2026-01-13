@@ -46,8 +46,11 @@ import {
   File,
   Image,
   FileVideo,
-  FileAudio
+  FileAudio,
+  Maximize2
 } from "lucide-react";
+import { Lightbox } from "@/components/Lightbox";
+import { compressImage, isImage } from "@/lib/imageCompression";
 import { useState, useMemo } from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -100,6 +103,8 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState("details");
   const [isEditingBrand, setIsEditingBrand] = useState(false);
   const [editBrandName, setEditBrandName] = useState("");
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const { data: proposals, isLoading, refetch } = trpc.proposal.list.useQuery();
   const { data: influencers } = trpc.influencer.list.useQuery();
@@ -215,10 +220,29 @@ export default function Home() {
     if (replyAttachments.length > 0) {
       setIsUploadingAttachments(true);
       try {
-        // Upload each file to S3 via API
+        // Upload each file to S3 via API (with image compression)
         for (const file of replyAttachments) {
+          // Comprimir imagens antes do upload
+          let fileToUpload = file;
+          if (isImage(file)) {
+            try {
+              fileToUpload = await compressImage(file, {
+                maxWidth: 1920,
+                maxHeight: 1920,
+                quality: 0.8,
+                maxSizeMB: 2
+              });
+              if (fileToUpload.size < file.size) {
+                toast.info(`Imagem ${file.name} comprimida para ${(fileToUpload.size / 1024 / 1024).toFixed(1)}MB`);
+              }
+            } catch (compressError) {
+              console.warn('Falha ao comprimir imagem, usando original:', compressError);
+              fileToUpload = file;
+            }
+          }
+          
           const formData = new FormData();
-          formData.append('file', file);
+          formData.append('file', fileToUpload);
           
           const response = await fetch('/api/upload-attachment', {
             method: 'POST',
@@ -230,8 +254,8 @@ export default function Home() {
             attachmentUrls.push({
               fileName: file.name,
               fileUrl: result.url,
-              fileType: file.type,
-              fileSize: file.size
+              fileType: fileToUpload.type,
+              fileSize: fileToUpload.size
             });
           } else {
             throw new Error(`Falha ao enviar ${file.name}`);
@@ -700,13 +724,14 @@ export default function Home() {
                               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
                                 {proposalDetails.attachments
                                   .filter((att: any) => att.fileType?.startsWith('image/'))
-                                  .map((attachment: any) => (
-                                    <a
+                                  .map((attachment: any, index: number) => (
+                                    <button
                                       key={attachment.id}
-                                      href={attachment.fileUrl}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
-                                      className="relative aspect-square rounded-lg overflow-hidden border bg-muted/30 hover:ring-2 hover:ring-primary transition-all group"
+                                      onClick={() => {
+                                        setLightboxIndex(index);
+                                        setLightboxOpen(true);
+                                      }}
+                                      className="relative aspect-square rounded-lg overflow-hidden border bg-muted/30 hover:ring-2 hover:ring-primary transition-all group text-left"
                                     >
                                       <img
                                         src={attachment.fileUrl}
@@ -715,12 +740,12 @@ export default function Home() {
                                         loading="lazy"
                                       />
                                       <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
-                                        <Download className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                        <Maximize2 className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                                       </div>
                                       <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
                                         <p className="text-xs text-white truncate">{attachment.fileName}</p>
                                       </div>
-                                    </a>
+                                    </button>
                                   ))}
                               </div>
                             )}
@@ -1069,6 +1094,22 @@ export default function Home() {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Lightbox para visualização de imagens */}
+      {proposalDetails?.attachments && (
+        <Lightbox
+          images={proposalDetails.attachments
+            .filter((att: any) => att.fileType?.startsWith('image/'))
+            .map((att: any) => ({
+              url: att.fileUrl,
+              alt: att.fileName,
+              fileName: att.fileName
+            }))}
+          initialIndex={lightboxIndex}
+          isOpen={lightboxOpen}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </DashboardLayout>
   );
 }
