@@ -84,3 +84,4 @@
 
 ## Bug Fixes
 - [x] Corrigir erro de acessibilidade: DialogContent requer DialogTitle
+- [x] Corrigir erro de acessibilidade DialogTitle em outros componentes

@@ -329,14 +329,14 @@ export default function Home() {
         {/* Proposal Detail Dialog */}
         <Dialog open={!!selectedProposal} onOpenChange={(open) => !open && setSelectedProposal(null)}>
           <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2">
+                <Mail className="h-5 w-5" />
+                {proposalDetails?.subject || "Carregando..."}
+              </DialogTitle>
+            </DialogHeader>
             {proposalDetails && (
               <>
-                <DialogHeader>
-                  <DialogTitle className="flex items-center gap-2">
-                    <Mail className="h-5 w-5" />
-                    {proposalDetails.subject || "(Sem assunto)"}
-                  </DialogTitle>
-                </DialogHeader>
 
                 <div className="space-y-4 mt-4">
                   {/* Status and Classification */}
