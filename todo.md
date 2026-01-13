@@ -111,3 +111,8 @@
 ## Melhorias visuais e edição manual
 - [x] Restaurar efeito circular visual em volta da categoria
 - [x] Permitir edição manual da marca quando não identificada automaticamente
+
+## Melhorias no histórico de emails
+- [x] Incluir email original na thread ao responder (In-Reply-To e References headers)
+- [x] Ordenar mensagens do histórico com as mais recentes no topo
+- [x] Filtrar assinaturas de email antes de salvar no histórico (remover conteúdo após Atenciosamente, Att, Best regards, etc.)

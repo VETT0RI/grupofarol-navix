@@ -199,6 +199,11 @@ export const emailMessages = mysqlTable("email_messages", {
   bodyText: text("bodyText"),
   bodyHtml: text("bodyHtml"),
   
+  // Email threading
+  messageId: varchar("messageId", { length: 255 }), // Message-ID header for threading
+  inReplyTo: varchar("inReplyTo", { length: 255 }), // In-Reply-To header
+  references: text("references"), // References header (can be long)
+  
   // Who sent (for outbound)
   sentByUserId: int("sentByUserId"),
   

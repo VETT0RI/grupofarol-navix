@@ -7,6 +7,7 @@ import { TRPCError } from "@trpc/server";
 import * as db from "./db";
 import { invokeLLM } from "./_core/llm";
 import { sendEmail, isMailgunConfigured } from "./mailgun";
+import { cleanEmailContent } from "./emailUtils";
 
 // ============================================
 // MIDDLEWARE FOR ROLE-BASED ACCESS
@@ -355,6 +356,17 @@ const proposalRouter = router({
         throw new TRPCError({ code: 'BAD_REQUEST', message: 'Influenciador não possui email configurado' });
       }
 
+      // Buscar último email da thread para threading
+      const lastEmail = await db.getLastEmailMessageByProposal(input.proposalId);
+      const inReplyTo = lastEmail?.messageId || undefined;
+      const references = lastEmail?.references 
+        ? `${lastEmail.references} ${lastEmail.messageId}` 
+        : lastEmail?.messageId || undefined;
+
+      // Gerar um Message-ID para este email
+      const domain = process.env.MAILGUN_DOMAIN || 'farol.local';
+      const newMessageId = `<${Date.now()}.${Math.random().toString(36).substring(2)}@${domain}>`;
+
       // Registrar a mensagem enviada no histórico
       await db.createEmailMessage({
         proposalId: input.proposalId,
@@ -365,6 +377,9 @@ const proposalRouter = router({
         subject: input.subject,
         bodyText: input.bodyText,
         bodyHtml: input.bodyHtml || input.bodyText,
+        messageId: newMessageId,
+        inReplyTo: inReplyTo,
+        references: references,
         sentByUserId: ctx.user.id,
         sentAt: new Date()
       });
@@ -403,6 +418,8 @@ const proposalRouter = router({
           subject: input.subject,
           text: input.bodyText,
           html: input.bodyHtml || `<p>${input.bodyText.replace(/\n/g, '<br>')}</p>`,
+          inReplyTo: inReplyTo,
+          references: references,
         });
         
         emailSent = result.success;
@@ -678,6 +695,9 @@ const webhookRouter = router({
         // É uma resposta a uma proposta existente
         console.log("[Webhook] Found existing proposal, treating as reply:", existingProposal.id);
         
+        // Limpar assinatura do email
+        const cleanedContent = cleanEmailContent(input.text || '', input.html);
+        
         // Registrar a mensagem recebida
         await db.createEmailMessage({
           proposalId: existingProposal.id,
@@ -686,8 +706,8 @@ const webhookRouter = router({
           fromName: senderName,
           toEmail: toEmail,
           subject: input.subject,
-          bodyText: input.text,
-          bodyHtml: input.html,
+          bodyText: cleanedContent.bodyText,
+          bodyHtml: cleanedContent.bodyHtml,
           sentAt: new Date()
         });
         
@@ -749,6 +769,9 @@ const webhookRouter = router({
         receivedAt: new Date()
       });
       
+      // Limpar assinatura do email inicial
+      const cleanedInitialContent = cleanEmailContent(input.text || '', input.html);
+      
       // Registrar a mensagem inicial
       await db.createEmailMessage({
         proposalId,
@@ -757,8 +780,8 @@ const webhookRouter = router({
         fromName: senderName,
         toEmail: toEmail,
         subject: input.subject,
-        bodyText: input.text,
-        bodyHtml: input.html,
+        bodyText: cleanedInitialContent.bodyText,
+        bodyHtml: cleanedInitialContent.bodyHtml,
         sentAt: new Date()
       });
 

@@ -517,5 +517,19 @@ export async function getEmailMessagesByProposal(proposalId: number) {
     .from(emailMessages)
     .leftJoin(users, eq(emailMessages.sentByUserId, users.id))
     .where(eq(emailMessages.proposalId, proposalId))
-    .orderBy(emailMessages.sentAt);
+    .orderBy(desc(emailMessages.sentAt)); // Mais recentes primeiro
+}
+
+export async function getLastEmailMessageByProposal(proposalId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const results = await db
+    .select()
+    .from(emailMessages)
+    .where(eq(emailMessages.proposalId, proposalId))
+    .orderBy(desc(emailMessages.sentAt))
+    .limit(1);
+
+  return results[0] || null;
 }
