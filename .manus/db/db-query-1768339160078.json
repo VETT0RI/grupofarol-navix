@@ -1,0 +1,22 @@
+{
+  "query": "\nSELECT em.id, em.proposalId, em.direction, em.subject, em.bodyText, em.sentAt, em.createdAt\nFROM email_messages em\nWHERE em.proposalId = 30001\nORDER BY em.createdAt ASC;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute \nSELECT em.id, em.proposalId, em.direction, em.subject, em.bodyText, em.sentAt, em.createdAt\nFROM email_messages em\nWHERE em.proposalId = 30001\nORDER BY em.createdAt ASC;\n",
+  "rows": [
+    {
+      "id": "6",
+      "proposalId": "30001",
+      "direction": "inbound",
+      "subject": "Sou muito se fa",
+      "bodyText": "Cara, sou muito seu fa me da atenção aaaaaa",
+      "sentAt": "2026-01-13 19:13:08",
+      "createdAt": "2026-01-13 19:13:08"
+    }
+  ],
+  "messages": [
+    "5\t30001\tinbound\tProposta comercial\tOlá, uma proposta comercial da nestle.",
+    "\t2026-01-13 19:08:49\t2026-01-13 19:08:49"
+  ],
+  "stdout": "id\tproposalId\tdirection\tsubject\tbodyText\tsentAt\tcreatedAt\n5\t30001\tinbound\tProposta comercial\tOlá, uma proposta comercial da nestle.\n\t2026-01-13 19:08:49\t2026-01-13 19:08:49\n6\t30001\tinbound\tSou muito se fa\tCara, sou muito seu fa me da atenção aaaaaa\t2026-01-13 19:13:08\t2026-01-13 19:13:08\n",
+  "stderr": "",
+  "execution_time_ms": 58
+}

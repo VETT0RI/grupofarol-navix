@@ -686,8 +686,18 @@ export default function Home() {
                               </div>
                             </div>
 
-                            {/* Mensagens subsequentes */}
-                            {proposalDetails.emailHistory?.map((email: any) => (
+                            {/* Mensagens subsequentes (excluindo o email inicial que já é exibido acima) */}
+                            {proposalDetails.emailHistory
+                              ?.filter((email: any) => {
+                                // Filtrar o primeiro email inbound que é o mesmo da proposta
+                                const emailTime = new Date(email.sentAt).getTime();
+                                const proposalTime = new Date(proposalDetails.receivedAt).getTime();
+                                // Se for inbound e tiver o mesmo horário (com margem de 1 minuto), é o email inicial
+                                const isInitialEmail = email.direction === 'inbound' && 
+                                  Math.abs(emailTime - proposalTime) < 60000;
+                                return !isInitialEmail;
+                              })
+                              .map((email: any) => (
                               <div 
                                 key={email.id} 
                                 className={`flex items-start gap-3 p-3 rounded-lg border-l-4 ${

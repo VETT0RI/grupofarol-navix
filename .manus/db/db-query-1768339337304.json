@@ -1,0 +1,23 @@
+{
+  "query": "\nSELECT id, proposalNumber, subject, bodyText, receivedAt FROM proposals WHERE proposalNumber = 2;\n\nSELECT id, proposalId, direction, subject, bodyText, sentAt FROM email_messages WHERE proposalId = 30001 ORDER BY sentAt ASC;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute \nSELECT id, proposalNumber, subject, bodyText, receivedAt FROM proposals WHERE proposalNumber = 2;\n\nSELECT id, proposalId, direction, subject, bodyText, sentAt FROM email_messages WHERE proposalId = 30001 ORDER BY sentAt ASC;\n",
+  "rows": [
+    {
+      "id": "5",
+      "proposalNumber": "30001",
+      "subject": "inbound",
+      "bodyText": "Proposta comercial",
+      "receivedAt": "Olá, uma proposta comercial da nestle."
+    }
+  ],
+  "messages": [
+    "30001\t2\tProposta comercial\tOlá, uma proposta comercial da nestle.",
+    "Att,\t2026-01-13 19:08:49",
+    "id\tproposalId\tdirection\tsubject\tbodyText\tsentAt",
+    "\t2026-01-13 19:08:49",
+    "6\t30001\tinbound\tSou muito se fa\tCara, sou muito seu fa me da atenção aaaaaa\t2026-01-13 19:13:08"
+  ],
+  "stdout": "id\tproposalNumber\tsubject\tbodyText\treceivedAt\n30001\t2\tProposta comercial\tOlá, uma proposta comercial da nestle.\n\nAtt,\t2026-01-13 19:08:49\nid\tproposalId\tdirection\tsubject\tbodyText\tsentAt\n5\t30001\tinbound\tProposta comercial\tOlá, uma proposta comercial da nestle.\n\t2026-01-13 19:08:49\n6\t30001\tinbound\tSou muito se fa\tCara, sou muito seu fa me da atenção aaaaaa\t2026-01-13 19:13:08\n",
+  "stderr": "",
+  "execution_time_ms": 62
+}

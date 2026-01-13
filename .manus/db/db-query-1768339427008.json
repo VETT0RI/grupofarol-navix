@@ -1,0 +1,15 @@
+{
+  "query": "\nSELECT id, bodyText, bodyHtml FROM proposals WHERE id = 30001;\n",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute \nSELECT id, bodyText, bodyHtml FROM proposals WHERE id = 30001;\n",
+  "rows": [
+    {
+      "id": "30001",
+      "bodyText": "Olá, uma proposta comercial da nestle.",
+      "bodyHtml": "<div dir=\"ltr\">Olá, uma proposta comercial da nestle.<br><br>Att,</div>"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tbodyText\tbodyHtml\n30001\tOlá, uma proposta comercial da nestle.\t<div dir=\"ltr\">Olá, uma proposta comercial da nestle.<br><br>Att,</div>\n\n",
+  "stderr": "",
+  "execution_time_ms": 54
+}
