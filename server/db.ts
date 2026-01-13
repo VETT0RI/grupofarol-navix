@@ -529,7 +529,7 @@ export async function getEmailMessagesByProposal(proposalId: number) {
   const db = await getDb();
   if (!db) return [];
 
-  return await db
+  const messages = await db
     .select({
       message: emailMessages,
       sentByUser: users
@@ -538,6 +538,22 @@ export async function getEmailMessagesByProposal(proposalId: number) {
     .leftJoin(users, eq(emailMessages.sentByUserId, users.id))
     .where(eq(emailMessages.proposalId, proposalId))
     .orderBy(desc(emailMessages.sentAt)); // Mais recentes primeiro
+  
+  // Buscar anexos para cada mensagem
+  const messagesWithAttachments = await Promise.all(
+    messages.map(async (m) => {
+      const attachments = await db
+        .select()
+        .from(emailAttachments)
+        .where(eq(emailAttachments.emailMessageId, m.message.id));
+      return {
+        ...m,
+        attachments
+      };
+    })
+  );
+  
+  return messagesWithAttachments;
 }
 
 export async function getLastEmailMessageByProposal(proposalId: number) {

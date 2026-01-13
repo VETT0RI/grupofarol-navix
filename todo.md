@@ -249,3 +249,8 @@
   - 1. In-Reply-To header
   - 2. References header (todos os IDs)
   - 3. Fallback por subject "Re:" + mesmo remetente
+
+## Melhorias na tela de histórico de emails
+- [x] Adicionar botão "Ver anexos" ao lado de emails com anexos (abre modal específico)
+- [x] Remover truncamento do conteúdo para mostrar texto completo
+- [x] Corrigir ordenação por horário (mais recente no topo)

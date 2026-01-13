@@ -110,6 +110,9 @@ export default function Home() {
   // Estados para envio com delay
   const [pendingEmailQueue, setPendingEmailQueue] = useState<{ queueId: number; secondsRemaining: number } | null>(null);
   const [countdownInterval, setCountdownInterval] = useState<NodeJS.Timeout | null>(null);
+  
+  // Estado para modal de anexos por email
+  const [emailAttachmentsModal, setEmailAttachmentsModal] = useState<{ open: boolean; attachments: any[]; emailId: number | null }>({ open: false, attachments: [], emailId: null });
 
   const { data: proposals, isLoading, refetch, isFetching } = trpc.proposal.list.useQuery();
   const [isManualRefresh, setIsManualRefresh] = useState(false);
@@ -972,71 +975,61 @@ export default function Home() {
                         </CardHeader>
                         <CardContent>
                           <div className="space-y-4">
-                            {/* Email inicial (proposta recebida) */}
-                            <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-blue-500">
-                              <ArrowDownLeft className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                                  <Calendar className="h-3 w-3" />
-                                  <span>{formatDateTime(proposalDetails.receivedAt)}</span>
-                                </div>
-                                <p className="text-sm font-medium">
-                                  {proposalDetails.senderName || proposalDetails.senderEmail} diz:
-                                </p>
-                                <p className="text-sm text-muted-foreground mt-1 line-clamp-3">
-                                  {proposalDetails.bodyText?.substring(0, 200) || "(Sem conteúdo)"}
-                                  {(proposalDetails.bodyText?.length || 0) > 200 && "..."}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Mensagens subsequentes (excluindo o email inicial que já é exibido acima) */}
-                            {proposalDetails.emailHistory
-                              ?.filter((email: any) => {
-                                // Filtrar o primeiro email inbound que é o mesmo da proposta
-                                const emailTime = new Date(email.sentAt).getTime();
-                                const proposalTime = new Date(proposalDetails.receivedAt).getTime();
-                                // Se for inbound e tiver o mesmo horário (com margem de 1 minuto), é o email inicial
-                                const isInitialEmail = email.direction === 'inbound' && 
-                                  Math.abs(emailTime - proposalTime) < 60000;
-                                return !isInitialEmail;
-                              })
-                              .map((email: any) => (
-                              <div 
-                                key={email.id} 
-                                className={`flex items-start gap-3 p-3 rounded-lg border-l-4 ${
-                                  email.direction === 'inbound' 
-                                    ? 'bg-muted/30 border-blue-500' 
-                                    : 'bg-primary/5 border-primary'
-                                }`}
-                              >
-                                {email.direction === 'inbound' ? (
-                                  <ArrowDownLeft className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                                ) : (
-                                  <ArrowUpRight className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                                )}
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
-                                    <Calendar className="h-3 w-3" />
-                                    <span>{formatDateTime(email.sentAt)}</span>
+                            {/* Renderizar todos os emails ordenados por data (mais recente primeiro) */}
+                            {proposalDetails.emailHistory && proposalDetails.emailHistory.length > 0 ? (
+                              [...proposalDetails.emailHistory]
+                                .sort((a: any, b: any) => new Date(b.sentAt).getTime() - new Date(a.sentAt).getTime())
+                                .map((email: any) => (
+                                <div 
+                                  key={email.id} 
+                                  className={`flex items-start gap-3 p-3 rounded-lg border-l-4 ${
+                                    email.direction === 'inbound' 
+                                      ? 'bg-muted/30 border-blue-500' 
+                                      : 'bg-primary/5 border-primary'
+                                  }`}
+                                >
+                                  {email.direction === 'inbound' ? (
+                                    <ArrowDownLeft className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                                  ) : (
+                                    <ArrowUpRight className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                                  )}
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-2 mb-1">
+                                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                                        <Calendar className="h-3 w-3" />
+                                        <span>{formatDateTime(email.sentAt)}</span>
+                                      </div>
+                                      {email.attachments && email.attachments.length > 0 && (
+                                        <Button
+                                          variant="ghost"
+                                          size="sm"
+                                          className="h-6 px-2 text-xs gap-1"
+                                          onClick={() => setEmailAttachmentsModal({ 
+                                            open: true, 
+                                            attachments: email.attachments, 
+                                            emailId: email.id 
+                                          })}
+                                        >
+                                          <Paperclip className="h-3 w-3" />
+                                          {email.attachments.length} anexo{email.attachments.length > 1 ? 's' : ''}
+                                        </Button>
+                                      )}
+                                    </div>
+                                    <p className="text-sm font-medium">
+                                      {email.direction === 'inbound' 
+                                        ? `${email.fromName || email.fromEmail} diz:`
+                                        : `${email.sentByUser?.name || 'Equipe'} diz:`
+                                      }
+                                    </p>
+                                    <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
+                                      {email.bodyText || "(Sem conteúdo)"}
+                                    </p>
                                   </div>
-                                  <p className="text-sm font-medium">
-                                    {email.direction === 'inbound' 
-                                      ? `${email.fromName || email.fromEmail} diz:`
-                                      : `${email.sentByUser?.name || 'Equipe'} diz:`
-                                    }
-                                  </p>
-                                  <p className="text-sm text-muted-foreground mt-1">
-                                    {email.bodyText?.substring(0, 300) || "(Sem conteúdo)"}
-                                    {(email.bodyText?.length || 0) > 300 && "..."}
-                                  </p>
                                 </div>
-                              </div>
-                            ))}
-
-                            {(!proposalDetails.emailHistory || proposalDetails.emailHistory.length === 0) && (
+                              ))
+                            ) : (
                               <p className="text-sm text-muted-foreground text-center py-4">
-                                Nenhuma resposta enviada ainda
+                                Nenhum email no histórico
                               </p>
                             )}
                           </div>
@@ -1311,6 +1304,75 @@ export default function Home() {
           onClose={() => setLightboxOpen(false)}
         />
       )}
+
+      {/* Modal de anexos por email */}
+      <Dialog 
+        open={emailAttachmentsModal.open} 
+        onOpenChange={(open) => setEmailAttachmentsModal(prev => ({ ...prev, open }))}
+      >
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Paperclip className="h-5 w-5" />
+              Anexos do email
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3 max-h-[60vh] overflow-y-auto">
+            {emailAttachmentsModal.attachments.map((att: any) => {
+              const isImageFile = att.fileType?.startsWith('image/');
+              const isVideoFile = att.fileType?.startsWith('video/');
+              const isAudioFile = att.fileType?.startsWith('audio/');
+              
+              return (
+                <div key={att.id} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
+                  <div className="shrink-0">
+                    {isImageFile ? (
+                      <div className="w-16 h-16 rounded overflow-hidden bg-muted">
+                        <img 
+                          src={att.fileUrl} 
+                          alt={att.fileName}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : isVideoFile ? (
+                      <div className="w-12 h-12 rounded bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                        <FileVideo className="h-6 w-6 text-purple-600 dark:text-purple-400" />
+                      </div>
+                    ) : isAudioFile ? (
+                      <div className="w-12 h-12 rounded bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                        <FileAudio className="h-6 w-6 text-green-600 dark:text-green-400" />
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                        <File className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                      </div>
+                    )}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium truncate">{att.fileName}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {att.fileSize ? `${(att.fileSize / 1024).toFixed(1)} KB` : 'Tamanho desconhecido'}
+                    </p>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0"
+                    onClick={() => window.open(att.fileUrl, '_blank')}
+                  >
+                    <Download className="h-4 w-4" />
+                  </Button>
+                </div>
+              );
+            })}
+            {emailAttachmentsModal.attachments.length === 0 && (
+              <p className="text-sm text-muted-foreground text-center py-4">
+                Nenhum anexo encontrado
+              </p>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

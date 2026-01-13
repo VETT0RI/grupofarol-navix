@@ -244,7 +244,8 @@ const proposalRouter = router({
         })),
         emailHistory: emailHistory.map(e => ({
           ...e.message,
-          sentByUser: e.sentByUser
+          sentByUser: e.sentByUser,
+          attachments: e.attachments || []
         })),
         attachments
       };
