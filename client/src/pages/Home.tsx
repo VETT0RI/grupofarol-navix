@@ -695,10 +695,42 @@ export default function Home() {
                             </CardTitle>
                           </CardHeader>
                           <CardContent>
+                            {/* Image previews */}
+                            {proposalDetails.attachments.some((att: any) => att.fileType?.startsWith('image/')) && (
+                              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-4">
+                                {proposalDetails.attachments
+                                  .filter((att: any) => att.fileType?.startsWith('image/'))
+                                  .map((attachment: any) => (
+                                    <a
+                                      key={attachment.id}
+                                      href={attachment.fileUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="relative aspect-square rounded-lg overflow-hidden border bg-muted/30 hover:ring-2 hover:ring-primary transition-all group"
+                                    >
+                                      <img
+                                        src={attachment.fileUrl}
+                                        alt={attachment.fileName}
+                                        className="w-full h-full object-cover"
+                                        loading="lazy"
+                                      />
+                                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/40 transition-colors flex items-center justify-center">
+                                        <Download className="h-6 w-6 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
+                                      </div>
+                                      <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent p-2">
+                                        <p className="text-xs text-white truncate">{attachment.fileName}</p>
+                                      </div>
+                                    </a>
+                                  ))}
+                              </div>
+                            )}
+                            
+                            {/* Non-image files list */}
                             <div className="grid gap-2">
-                              {proposalDetails.attachments.map((attachment: any) => {
+                              {proposalDetails.attachments
+                                .filter((att: any) => !att.fileType?.startsWith('image/'))
+                                .map((attachment: any) => {
                                 const getFileIcon = (mimeType: string) => {
-                                  if (mimeType?.startsWith('image/')) return <Image className="h-4 w-4" />;
                                   if (mimeType?.startsWith('video/')) return <FileVideo className="h-4 w-4" />;
                                   if (mimeType?.startsWith('audio/')) return <FileAudio className="h-4 w-4" />;
                                   return <File className="h-4 w-4" />;

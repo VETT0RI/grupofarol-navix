@@ -190,4 +190,8 @@
 - [x] Exibir lista de anexos no modal de detalhes da proposta
 - [x] Permitir download de anexos recebidos
 - [x] Implementar upload de anexos ao responder email
-- [ ] Enviar anexos junto com a resposta via Mailgun (pendente integração)
+- [x] Enviar anexos junto com a resposta via Mailgun
+
+## Melhorias de anexos
+- [x] Integrar envio de anexos via API do Mailgun
+- [x] Implementar pré-visualização de imagens no modal de detalhes

@@ -445,6 +445,27 @@ const proposalRouter = router({
         const influencer = await db.getInfluencerById(proposal.influencerId);
         const fromName = influencer?.name || 'Equipe';
         
+        // Preparar anexos para envio
+        let mailgunAttachments: { filename: string; data: Buffer; contentType?: string }[] = [];
+        if (input.attachments && input.attachments.length > 0) {
+          // Baixar arquivos do S3 para enviar via Mailgun
+          for (const att of input.attachments) {
+            try {
+              const response = await fetch(att.fileUrl);
+              if (response.ok) {
+                const arrayBuffer = await response.arrayBuffer();
+                mailgunAttachments.push({
+                  filename: att.fileName,
+                  data: Buffer.from(arrayBuffer),
+                  contentType: att.fileType
+                });
+              }
+            } catch (err) {
+              console.error('[sendReply] Erro ao baixar anexo:', att.fileName, err);
+            }
+          }
+        }
+        
         const result = await sendEmail({
           from: `${fromName} <${emailConfig.inboundEmail}>`,
           to: proposal.senderEmail,
@@ -453,6 +474,7 @@ const proposalRouter = router({
           html: input.bodyHtml || `<p>${input.bodyText.replace(/\n/g, '<br>')}</p>`,
           inReplyTo: inReplyTo,
           references: references,
+          attachments: mailgunAttachments.length > 0 ? mailgunAttachments : undefined,
         });
         
         emailSent = result.success;

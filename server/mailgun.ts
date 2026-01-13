@@ -9,6 +9,12 @@ interface MailgunConfig {
   domain: string;
 }
 
+interface EmailAttachment {
+  filename: string;
+  data: Buffer | string;
+  contentType?: string;
+}
+
 interface SendEmailParams {
   from: string;
   to: string | string[];
@@ -18,6 +24,7 @@ interface SendEmailParams {
   replyTo?: string;
   inReplyTo?: string;
   references?: string;
+  attachments?: EmailAttachment[];
 }
 
 interface SendEmailResult {
@@ -93,6 +100,15 @@ export async function sendEmail(params: SendEmailParams): Promise<SendEmailResul
 
     if (params.references) {
       messageData['h:References'] = params.references;
+    }
+    
+    // Adicionar anexos se houver
+    if (params.attachments && params.attachments.length > 0) {
+      messageData.attachment = params.attachments.map(att => ({
+        filename: att.filename,
+        data: att.data,
+        contentType: att.contentType
+      }));
     }
 
     const result = await client.messages.create(domain, messageData);
