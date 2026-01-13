@@ -114,7 +114,9 @@ export default function Home() {
   // Estado para modal de anexos por email
   const [emailAttachmentsModal, setEmailAttachmentsModal] = useState<{ open: boolean; attachments: any[]; emailId: number | null }>({ open: false, attachments: [], emailId: null });
 
-  const { data: proposals, isLoading, refetch, isFetching } = trpc.proposal.list.useQuery();
+  const { data: proposals, isLoading, refetch, isFetching } = trpc.proposal.list.useQuery(undefined, {
+    refetchInterval: 10000, // Atualiza automaticamente a cada 10 segundos
+  });
   const [isManualRefresh, setIsManualRefresh] = useState(false);
   const { data: influencers } = trpc.influencer.list.useQuery();
   const { data: proposalDetails, refetch: refetchDetails } = trpc.proposal.getById.useQuery(

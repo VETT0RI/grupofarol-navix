@@ -254,3 +254,7 @@
 - [x] Adicionar botão "Ver anexos" ao lado de emails com anexos (abre modal específico)
 - [x] Remover truncamento do conteúdo para mostrar texto completo
 - [x] Corrigir ordenação por horário (mais recente no topo)
+
+## Melhorias de UX no Kanban
+- [x] Implementar polling automático para atualizar o Kanban quando chegar nova resposta (a cada 10 segundos)
+- [x] Aplicar efeito de animação (pulsação) em todos os badges de status
