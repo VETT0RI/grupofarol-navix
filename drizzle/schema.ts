@@ -177,3 +177,32 @@ export const emailConfigurations = mysqlTable("email_configurations", {
 
 export type EmailConfiguration = typeof emailConfigurations.$inferSelect;
 export type InsertEmailConfiguration = typeof emailConfigurations.$inferInsert;
+
+// ============================================
+// EMAIL MESSAGES - History of all email communications
+// ============================================
+export const emailMessages = mysqlTable("email_messages", {
+  id: int("id").autoincrement().primaryKey(),
+  proposalId: int("proposalId").notNull(),
+  
+  // Direction: inbound (received) or outbound (sent)
+  direction: mysqlEnum("direction", ["inbound", "outbound"]).notNull(),
+  
+  // Email data
+  fromEmail: varchar("fromEmail", { length: 320 }).notNull(),
+  fromName: varchar("fromName", { length: 255 }),
+  toEmail: varchar("toEmail", { length: 320 }).notNull(),
+  subject: varchar("subject", { length: 500 }),
+  bodyText: text("bodyText"),
+  bodyHtml: text("bodyHtml"),
+  
+  // Who sent (for outbound)
+  sentByUserId: int("sentByUserId"),
+  
+  // Timestamps
+  sentAt: timestamp("sentAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type EmailMessage = typeof emailMessages.$inferSelect;
+export type InsertEmailMessage = typeof emailMessages.$inferInsert;

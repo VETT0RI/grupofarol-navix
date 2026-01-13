@@ -15,6 +15,13 @@
       "when": 1768309042194,
       "tag": "0001_far_hex",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1768316054509,
+      "tag": "0002_omniscient_magma",
+      "breakpoints": true
     }
   ]
 }

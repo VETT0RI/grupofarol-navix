@@ -19,21 +19,28 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { 
   Mail, 
   Building2, 
   Calendar, 
-  ChevronRight,
   Sparkles,
   Filter,
   RefreshCw,
   MessageSquarePlus,
   Clock,
-  User
+  User,
+  Send,
+  ArrowDownLeft,
+  ArrowUpRight,
+  FileText
 } from "lucide-react";
 import { useState, useMemo } from "react";
-import { formatDistanceToNow } from "date-fns";
+import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { toast } from "sonner";
 
 type ProposalStatus = "nova" | "em_analise" | "proposta_enviada" | "em_negociacao" | "fechada" | "recusada" | "arquivada";
 
@@ -69,17 +76,22 @@ export default function Home() {
   const [filterInfluencer, setFilterInfluencer] = useState<string>("all");
   const [showArchived, setShowArchived] = useState(false);
   const [newNote, setNewNote] = useState("");
+  const [replySubject, setReplySubject] = useState("");
+  const [replyBody, setReplyBody] = useState("");
+  const [activeTab, setActiveTab] = useState("details");
 
   const { data: proposals, isLoading, refetch } = trpc.proposal.list.useQuery();
   const { data: influencers } = trpc.influencer.list.useQuery();
-  const { data: proposalDetails } = trpc.proposal.getById.useQuery(
+  const { data: proposalDetails, refetch: refetchDetails } = trpc.proposal.getById.useQuery(
     { id: selectedProposal! },
     { enabled: !!selectedProposal }
   );
+  const { data: templates } = trpc.template.list.useQuery();
 
   const updateStatus = trpc.proposal.updateStatus.useMutation({
     onSuccess: () => {
       refetch();
+      refetchDetails();
     },
   });
 
@@ -87,7 +99,22 @@ export default function Home() {
     onSuccess: () => {
       setNewNote("");
       refetch();
+      refetchDetails();
+      toast.success("Nota adicionada com sucesso");
     },
+  });
+
+  const sendReply = trpc.proposal.sendReply.useMutation({
+    onSuccess: (result) => {
+      setReplySubject("");
+      setReplyBody("");
+      refetch();
+      refetchDetails();
+      toast.success(result.message);
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
   });
 
   const filteredProposals = useMemo(() => {
@@ -132,6 +159,25 @@ export default function Home() {
   const handleAddNote = () => {
     if (!selectedProposal || !newNote.trim()) return;
     addNote.mutate({ id: selectedProposal, note: newNote });
+  };
+
+  const handleSendReply = () => {
+    if (!selectedProposal || !replySubject.trim() || !replyBody.trim()) return;
+    sendReply.mutate({
+      proposalId: selectedProposal,
+      subject: replySubject,
+      bodyText: replyBody
+    });
+  };
+
+  const handleUseTemplate = (template: any) => {
+    setReplySubject(template.subject);
+    setReplyBody(template.bodyText || template.bodyHtml?.replace(/<[^>]*>/g, '') || '');
+  };
+
+  const formatDateTime = (date: Date | string) => {
+    const d = new Date(date);
+    return format(d, "dd/MM/yyyy '|' HH:mm", { locale: ptBR });
   };
 
   return (
@@ -203,7 +249,10 @@ export default function Home() {
                         <Card 
                           key={proposal.id} 
                           className="kanban-card"
-                          onClick={() => setSelectedProposal(proposal.id)}
+                          onClick={() => {
+                            setSelectedProposal(proposal.id);
+                            setActiveTab("details");
+                          }}
                         >
                           <div className="space-y-3">
                             {/* Header */}
@@ -213,7 +262,7 @@ export default function Home() {
                                   {proposal.subject || "(Sem assunto)"}
                                 </p>
                                 <p className="text-xs text-muted-foreground truncate mt-0.5">
-                                  {proposal.senderEmail}
+                                  {proposal.senderName || proposal.senderEmail}
                                 </p>
                               </div>
                               {proposal.classification && (
@@ -279,7 +328,7 @@ export default function Home() {
 
         {/* Proposal Detail Dialog */}
         <Dialog open={!!selectedProposal} onOpenChange={(open) => !open && setSelectedProposal(null)}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
             {proposalDetails && (
               <>
                 <DialogHeader>
@@ -289,7 +338,7 @@ export default function Home() {
                   </DialogTitle>
                 </DialogHeader>
 
-                <div className="space-y-6 mt-4">
+                <div className="space-y-4 mt-4">
                   {/* Status and Classification */}
                   <div className="flex flex-wrap items-center gap-3">
                     <Select 
@@ -322,134 +371,305 @@ export default function Home() {
                     )}
                   </div>
 
-                  {/* Sender Info */}
-                  <Card>
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm font-medium">Remetente</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                        <span>{proposalDetails.senderEmail}</span>
-                      </div>
-                      {proposalDetails.senderName && (
-                        <div className="flex items-center gap-2">
-                          <User className="h-4 w-4 text-muted-foreground" />
-                          <span>{proposalDetails.senderName}</span>
-                        </div>
-                      )}
-                      {proposalDetails.brandName && (
-                        <div className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 text-muted-foreground" />
-                          <span>{proposalDetails.brandName}</span>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+                  {/* Tabs */}
+                  <Tabs value={activeTab} onValueChange={setActiveTab}>
+                    <TabsList className="grid w-full grid-cols-4">
+                      <TabsTrigger value="details">Detalhes</TabsTrigger>
+                      <TabsTrigger value="messages">Mensagens</TabsTrigger>
+                      <TabsTrigger value="reply">Responder</TabsTrigger>
+                      <TabsTrigger value="history">Histórico</TabsTrigger>
+                    </TabsList>
 
-                  {/* AI Summary */}
-                  {proposalDetails.aiSummary && (
-                    <Card className="border-primary/20 bg-primary/5">
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium flex items-center gap-2">
-                          <Sparkles className="h-4 w-4 text-primary" />
-                          Resumo da IA
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <p className="text-sm">{proposalDetails.aiSummary}</p>
-                        <div className="flex flex-wrap gap-2 mt-3">
-                          {proposalDetails.proposedValue && (
-                            <Badge variant="secondary">
-                              Valor: {proposalDetails.proposedValue}
-                            </Badge>
+                    {/* Details Tab */}
+                    <TabsContent value="details" className="space-y-4 mt-4">
+                      {/* Sender Info */}
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium">Remetente</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2 text-sm">
+                          <div className="flex items-center gap-2">
+                            <Mail className="h-4 w-4 text-muted-foreground" />
+                            <span>{proposalDetails.senderEmail}</span>
+                          </div>
+                          {proposalDetails.senderName && (
+                            <div className="flex items-center gap-2">
+                              <User className="h-4 w-4 text-muted-foreground" />
+                              <span>{proposalDetails.senderName}</span>
+                            </div>
                           )}
-                          {proposalDetails.campaignType && (
-                            <Badge variant="secondary">
-                              Tipo: {proposalDetails.campaignType}
-                            </Badge>
+                          {proposalDetails.brandName && (
+                            <div className="flex items-center gap-2">
+                              <Building2 className="h-4 w-4 text-muted-foreground" />
+                              <span>{proposalDetails.brandName}</span>
+                            </div>
                           )}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
+                        </CardContent>
+                      </Card>
 
-                  {/* Email Content */}
-                  <Card>
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm font-medium">Conteúdo do email</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="prose prose-sm max-w-none dark:prose-invert">
-                        {proposalDetails.bodyHtml ? (
-                          <div dangerouslySetInnerHTML={{ __html: proposalDetails.bodyHtml }} />
-                        ) : (
-                          <pre className="whitespace-pre-wrap text-sm font-sans">
-                            {proposalDetails.bodyText || "Sem conteúdo"}
-                          </pre>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                      {/* AI Summary */}
+                      {proposalDetails.aiSummary && (
+                        <Card className="border-primary/20 bg-primary/5">
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-sm font-medium flex items-center gap-2">
+                              <Sparkles className="h-4 w-4 text-primary" />
+                              Resumo da IA
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <p className="text-sm">{proposalDetails.aiSummary}</p>
+                            <div className="flex flex-wrap gap-2 mt-3">
+                              {proposalDetails.proposedValue && (
+                                <Badge variant="secondary">
+                                  Valor: {proposalDetails.proposedValue}
+                                </Badge>
+                              )}
+                              {proposalDetails.campaignType && (
+                                <Badge variant="secondary">
+                                  Tipo: {proposalDetails.campaignType}
+                                </Badge>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
 
-                  {/* Add Note */}
-                  <Card>
-                    <CardHeader className="pb-3">
-                      <CardTitle className="text-sm font-medium flex items-center gap-2">
-                        <MessageSquarePlus className="h-4 w-4" />
-                        Adicionar nota
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-3">
-                      <Textarea
-                        placeholder="Escreva uma nota sobre esta proposta..."
-                        value={newNote}
-                        onChange={(e) => setNewNote(e.target.value)}
-                        rows={3}
-                      />
-                      <Button 
-                        onClick={handleAddNote} 
-                        disabled={!newNote.trim() || addNote.isPending}
-                        size="sm"
-                      >
-                        Adicionar nota
-                      </Button>
-                    </CardContent>
-                  </Card>
+                      {/* Email Content */}
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium">Conteúdo do email</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="prose prose-sm max-w-none dark:prose-invert">
+                            {proposalDetails.bodyHtml ? (
+                              <div dangerouslySetInnerHTML={{ __html: proposalDetails.bodyHtml }} />
+                            ) : (
+                              <pre className="whitespace-pre-wrap text-sm font-sans">
+                                {proposalDetails.bodyText || "Sem conteúdo"}
+                              </pre>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
 
-                  {/* Interaction History */}
-                  {proposalDetails.interactions && proposalDetails.interactions.length > 0 && (
-                    <Card>
-                      <CardHeader className="pb-3">
-                        <CardTitle className="text-sm font-medium flex items-center gap-2">
-                          <Clock className="h-4 w-4" />
-                          Histórico
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent>
-                        <div className="space-y-3">
-                          {proposalDetails.interactions.map((interaction: any) => (
-                            <div 
-                              key={interaction.id} 
-                              className="flex items-start gap-3 text-sm border-l-2 border-muted pl-3 py-1"
-                            >
-                              <div className="flex-1">
-                                <p className="text-muted-foreground">
-                                  {interaction.description}
+                      {/* Add Note */}
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium flex items-center gap-2">
+                            <MessageSquarePlus className="h-4 w-4" />
+                            Adicionar nota interna
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-3">
+                          <Textarea
+                            placeholder="Escreva uma nota sobre esta proposta..."
+                            value={newNote}
+                            onChange={(e) => setNewNote(e.target.value)}
+                            rows={3}
+                          />
+                          <Button 
+                            onClick={handleAddNote} 
+                            disabled={!newNote.trim() || addNote.isPending}
+                            size="sm"
+                          >
+                            Adicionar nota
+                          </Button>
+                        </CardContent>
+                      </Card>
+                    </TabsContent>
+
+                    {/* Messages Tab - Email History */}
+                    <TabsContent value="messages" className="mt-4">
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium flex items-center gap-2">
+                            <Mail className="h-4 w-4" />
+                            Histórico de emails
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-4">
+                            {/* Email inicial (proposta recebida) */}
+                            <div className="flex items-start gap-3 p-3 bg-muted/30 rounded-lg border-l-4 border-blue-500">
+                              <ArrowDownLeft className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                                  <Calendar className="h-3 w-3" />
+                                  <span>{formatDateTime(proposalDetails.receivedAt)}</span>
+                                </div>
+                                <p className="text-sm font-medium">
+                                  {proposalDetails.senderName || proposalDetails.senderEmail} diz:
                                 </p>
-                                <p className="text-xs text-muted-foreground mt-1">
-                                  {interaction.user?.name || "Sistema"} • {formatDistanceToNow(new Date(interaction.createdAt), { 
-                                    addSuffix: true,
-                                    locale: ptBR 
-                                  })}
+                                <p className="text-sm text-muted-foreground mt-1 line-clamp-3">
+                                  {proposalDetails.bodyText?.substring(0, 200) || "(Sem conteúdo)"}
+                                  {(proposalDetails.bodyText?.length || 0) > 200 && "..."}
                                 </p>
                               </div>
                             </div>
-                          ))}
-                        </div>
-                      </CardContent>
-                    </Card>
-                  )}
+
+                            {/* Mensagens subsequentes */}
+                            {proposalDetails.emailHistory?.map((email: any) => (
+                              <div 
+                                key={email.id} 
+                                className={`flex items-start gap-3 p-3 rounded-lg border-l-4 ${
+                                  email.direction === 'inbound' 
+                                    ? 'bg-muted/30 border-blue-500' 
+                                    : 'bg-primary/5 border-primary'
+                                }`}
+                              >
+                                {email.direction === 'inbound' ? (
+                                  <ArrowDownLeft className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                                ) : (
+                                  <ArrowUpRight className="h-4 w-4 text-primary mt-0.5 shrink-0" />
+                                )}
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                                    <Calendar className="h-3 w-3" />
+                                    <span>{formatDateTime(email.sentAt)}</span>
+                                  </div>
+                                  <p className="text-sm font-medium">
+                                    {email.direction === 'inbound' 
+                                      ? `${email.fromName || email.fromEmail} diz:`
+                                      : `${email.sentByUser?.name || 'Equipe'} diz:`
+                                    }
+                                  </p>
+                                  <p className="text-sm text-muted-foreground mt-1">
+                                    {email.bodyText?.substring(0, 300) || "(Sem conteúdo)"}
+                                    {(email.bodyText?.length || 0) > 300 && "..."}
+                                  </p>
+                                </div>
+                              </div>
+                            ))}
+
+                            {(!proposalDetails.emailHistory || proposalDetails.emailHistory.length === 0) && (
+                              <p className="text-sm text-muted-foreground text-center py-4">
+                                Nenhuma resposta enviada ainda
+                              </p>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </TabsContent>
+
+                    {/* Reply Tab */}
+                    <TabsContent value="reply" className="mt-4">
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium flex items-center gap-2">
+                            <Send className="h-4 w-4" />
+                            Responder email
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                          {/* Templates */}
+                          {templates && templates.length > 0 && (
+                            <div className="space-y-2">
+                              <Label className="text-xs text-muted-foreground">Usar template</Label>
+                              <div className="flex flex-wrap gap-2">
+                                {templates.map((template: any) => (
+                                  <Button
+                                    key={template.id}
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={() => handleUseTemplate(template)}
+                                    className="text-xs"
+                                  >
+                                    <FileText className="h-3 w-3 mr-1" />
+                                    {template.name}
+                                  </Button>
+                                ))}
+                              </div>
+                            </div>
+                          )}
+
+                          <div className="space-y-2">
+                            <Label htmlFor="reply-to">Para</Label>
+                            <Input
+                              id="reply-to"
+                              value={proposalDetails.senderEmail}
+                              disabled
+                              className="bg-muted"
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="reply-subject">Assunto</Label>
+                            <Input
+                              id="reply-subject"
+                              value={replySubject}
+                              onChange={(e) => setReplySubject(e.target.value)}
+                              placeholder={`Re: ${proposalDetails.subject || ''}`}
+                            />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label htmlFor="reply-body">Mensagem</Label>
+                            <Textarea
+                              id="reply-body"
+                              value={replyBody}
+                              onChange={(e) => setReplyBody(e.target.value)}
+                              placeholder="Digite sua resposta..."
+                              rows={8}
+                            />
+                          </div>
+
+                          <Button 
+                            onClick={handleSendReply}
+                            disabled={!replySubject.trim() || !replyBody.trim() || sendReply.isPending}
+                            className="w-full"
+                          >
+                            <Send className="h-4 w-4 mr-2" />
+                            {sendReply.isPending ? "Enviando..." : "Enviar resposta"}
+                          </Button>
+
+                          <p className="text-xs text-muted-foreground text-center">
+                            A resposta será registrada no histórico. Integração com envio real de email em desenvolvimento.
+                          </p>
+                        </CardContent>
+                      </Card>
+                    </TabsContent>
+
+                    {/* History Tab */}
+                    <TabsContent value="history" className="mt-4">
+                      <Card>
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium flex items-center gap-2">
+                            <Clock className="h-4 w-4" />
+                            Histórico de ações
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="space-y-3">
+                            {proposalDetails.interactions && proposalDetails.interactions.length > 0 ? (
+                              proposalDetails.interactions.map((interaction: any) => (
+                                <div 
+                                  key={interaction.id} 
+                                  className="flex items-start gap-3 text-sm border-l-2 border-muted pl-3 py-1"
+                                >
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                                      <Calendar className="h-3 w-3" />
+                                      <span>{formatDateTime(interaction.createdAt)}</span>
+                                    </div>
+                                    <p className="text-sm">
+                                      {interaction.description}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground mt-1">
+                                      Por: {interaction.user?.name || "Sistema"}
+                                    </p>
+                                  </div>
+                                </div>
+                              ))
+                            ) : (
+                              <p className="text-sm text-muted-foreground text-center py-4">
+                                Nenhuma ação registrada ainda
+                              </p>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
+                    </TabsContent>
+                  </Tabs>
                 </div>
               </>
             )}

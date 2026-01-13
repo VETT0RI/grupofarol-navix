@@ -65,3 +65,19 @@
 ## Migração para Mailgun
 - [x] Atualizar webhook backend para formato Mailgun
 - [x] Atualizar página de configurações com instruções do Mailgun
+
+## Debug - Emails não chegando
+- [x] Verificar configuração do Mailgun (DNS, Routes)
+- [x] Verificar logs do servidor para erros no webhook
+- [x] Testar recebimento de emails
+
+## Correção - Vincular email ao influenciador
+- [x] Adicionar campo de email de recebimento no cadastro de influenciadores
+- [x] Criar configuração de email automaticamente ao cadastrar influenciador
+- [x] Testar fluxo completo de recebimento
+
+## Melhorias no Card de Proposta
+- [x] Ajustar exibição do remetente (remover null)
+- [x] Ocultar valor e tipo quando forem null
+- [x] Implementar função de resposta ao email pelo card
+- [x] Criar histórico de mensagens em formato timeline (data/hora + remetente + mensagem)

@@ -58,6 +58,7 @@ export default function Influenciadores() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    inboundEmail: "",
     instagramHandle: "",
     youtubeChannel: "",
     tiktokHandle: "",
@@ -123,6 +124,7 @@ export default function Influenciadores() {
     setFormData({
       name: "",
       email: "",
+      inboundEmail: "",
       instagramHandle: "",
       youtubeChannel: "",
       tiktokHandle: "",
@@ -146,6 +148,7 @@ export default function Influenciadores() {
     setFormData({
       name: influencer.name,
       email: influencer.email,
+      inboundEmail: influencer.inboundEmail || "",
       instagramHandle: influencer.instagramHandle || "",
       youtubeChannel: influencer.youtubeChannel || "",
       tiktokHandle: influencer.tiktokHandle || "",
@@ -232,6 +235,19 @@ export default function Influenciadores() {
                           placeholder="email@exemplo.com"
                         />
                       </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="inboundEmail">Email para receber propostas *</Label>
+                      <Input
+                        id="inboundEmail"
+                        type="email"
+                        value={formData.inboundEmail}
+                        onChange={(e) => setFormData({ ...formData, inboundEmail: e.target.value })}
+                        placeholder="propostas.influenciador@seudominio.com.br"
+                      />
+                      <p className="text-xs text-muted-foreground">
+                        Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
+                      </p>
                     </div>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
@@ -441,6 +457,19 @@ export default function Influenciadores() {
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   />
                 </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="edit-inboundEmail">Email para receber propostas *</Label>
+                <Input
+                  id="edit-inboundEmail"
+                  type="email"
+                  value={formData.inboundEmail}
+                  onChange={(e) => setFormData({ ...formData, inboundEmail: e.target.value })}
+                  placeholder="propostas.influenciador@seudominio.com.br"
+                />
+                <p className="text-xs text-muted-foreground">
+                  Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
+                </p>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">

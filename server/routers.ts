@@ -92,6 +92,7 @@ const influencerRouter = router({
     .input(z.object({
       name: z.string().min(1),
       email: z.string().email(),
+      inboundEmail: z.string().email().optional(),
       instagramHandle: z.string().optional(),
       youtubeChannel: z.string().optional(),
       tiktokHandle: z.string().optional(),
@@ -100,7 +101,18 @@ const influencerRouter = router({
       notes: z.string().optional(),
     }))
     .mutation(async ({ input }) => {
-      const id = await db.createInfluencer(input);
+      const { inboundEmail, ...influencerData } = input;
+      const id = await db.createInfluencer(influencerData);
+      
+      // Se foi fornecido um email de recebimento, criar a configuração automaticamente
+      if (inboundEmail) {
+        await db.createEmailConfiguration({
+          influencerId: id,
+          inboundEmail: inboundEmail,
+          isActive: true,
+        });
+      }
+      
       return { id };
     }),
 
@@ -109,6 +121,7 @@ const influencerRouter = router({
       id: z.number(),
       name: z.string().min(1).optional(),
       email: z.string().email().optional(),
+      inboundEmail: z.string().email().optional(),
       instagramHandle: z.string().optional(),
       youtubeChannel: z.string().optional(),
       tiktokHandle: z.string().optional(),
@@ -118,8 +131,23 @@ const influencerRouter = router({
       isActive: z.boolean().optional(),
     }))
     .mutation(async ({ input }) => {
-      const { id, ...data } = input;
+      const { id, inboundEmail, ...data } = input;
       await db.updateInfluencer(id, data);
+      
+      // Atualizar ou criar configuração de email se fornecido
+      if (inboundEmail !== undefined) {
+        const existing = await db.getEmailConfigurationByInfluencer(id);
+        if (existing) {
+          await db.updateEmailConfiguration(id, { inboundEmail, isActive: true });
+        } else if (inboundEmail) {
+          await db.createEmailConfiguration({
+            influencerId: id,
+            inboundEmail: inboundEmail,
+            isActive: true,
+          });
+        }
+      }
+      
       return { success: true };
     }),
 
@@ -193,6 +221,7 @@ const proposalRouter = router({
 
       const influencer = await db.getInfluencerById(proposal.influencerId);
       const interactions = await db.getProposalInteractions(input.id);
+      const emailHistory = await db.getEmailMessagesByProposal(input.id);
       
       return { 
         ...proposal, 
@@ -200,6 +229,10 @@ const proposalRouter = router({
         interactions: interactions.map(i => ({
           ...i.interaction,
           user: i.user
+        })),
+        emailHistory: emailHistory.map(e => ({
+          ...e.message,
+          sentByUser: e.sentByUser
         }))
       };
     }),
@@ -262,6 +295,61 @@ const proposalRouter = router({
   stats: adminOrDiretorProcedure.query(async () => {
     return await db.getProposalStats();
   }),
+
+  sendReply: protectedProcedure
+    .input(z.object({
+      proposalId: z.number(),
+      subject: z.string().min(1),
+      bodyText: z.string().min(1),
+      bodyHtml: z.string().optional()
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.proposalId);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      // Obter configuração de email do influenciador
+      const emailConfig = await db.getEmailConfigurationByInfluencer(proposal.influencerId);
+      if (!emailConfig) {
+        throw new TRPCError({ code: 'BAD_REQUEST', message: 'Influenciador não possui email configurado' });
+      }
+
+      // Registrar a mensagem enviada no histórico
+      await db.createEmailMessage({
+        proposalId: input.proposalId,
+        direction: 'outbound',
+        fromEmail: emailConfig.inboundEmail,
+        fromName: ctx.user.name || 'Equipe',
+        toEmail: proposal.senderEmail,
+        subject: input.subject,
+        bodyText: input.bodyText,
+        bodyHtml: input.bodyHtml || input.bodyText,
+        sentByUserId: ctx.user.id,
+        sentAt: new Date()
+      });
+
+      // Registrar interação
+      await db.createProposalInteraction({
+        proposalId: input.proposalId,
+        userId: ctx.user.id,
+        type: 'email_sent',
+        description: `Email enviado para ${proposal.senderEmail}: "${input.subject}"`
+      });
+
+      // TODO: Integrar com Mailgun para envio real do email
+      // Por enquanto, apenas registramos no histórico
+
+      return { success: true, message: 'Resposta registrada. Integração com envio real pendente.' };
+    }),
 });
 
 // ============================================

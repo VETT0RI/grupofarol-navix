@@ -7,7 +7,8 @@ import {
   proposals, InsertProposal, Proposal,
   proposalInteractions, InsertProposalInteraction,
   responseTemplates, InsertResponseTemplate,
-  emailConfigurations, InsertEmailConfiguration
+  emailConfigurations, InsertEmailConfiguration,
+  emailMessages, InsertEmailMessage, EmailMessage
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -156,7 +157,28 @@ export async function getAllInfluencers() {
   const db = await getDb();
   if (!db) return [];
 
-  return await db.select().from(influencers).where(eq(influencers.isActive, true)).orderBy(influencers.name);
+  const result = await db
+    .select({
+      id: influencers.id,
+      name: influencers.name,
+      email: influencers.email,
+      instagramHandle: influencers.instagramHandle,
+      youtubeChannel: influencers.youtubeChannel,
+      tiktokHandle: influencers.tiktokHandle,
+      followers: influencers.followers,
+      category: influencers.category,
+      notes: influencers.notes,
+      isActive: influencers.isActive,
+      createdAt: influencers.createdAt,
+      updatedAt: influencers.updatedAt,
+      inboundEmail: emailConfigurations.inboundEmail,
+    })
+    .from(influencers)
+    .leftJoin(emailConfigurations, eq(influencers.id, emailConfigurations.influencerId))
+    .where(eq(influencers.isActive, true))
+    .orderBy(influencers.name);
+  
+  return result;
 }
 
 export async function getInfluencersByUserId(userId: number) {
@@ -172,8 +194,23 @@ export async function getInfluencersByUserId(userId: number) {
 
   const influencerIds = assignments.map(a => a.influencerId);
   return await db
-    .select()
+    .select({
+      id: influencers.id,
+      name: influencers.name,
+      email: influencers.email,
+      instagramHandle: influencers.instagramHandle,
+      youtubeChannel: influencers.youtubeChannel,
+      tiktokHandle: influencers.tiktokHandle,
+      followers: influencers.followers,
+      category: influencers.category,
+      notes: influencers.notes,
+      isActive: influencers.isActive,
+      createdAt: influencers.createdAt,
+      updatedAt: influencers.updatedAt,
+      inboundEmail: emailConfigurations.inboundEmail,
+    })
     .from(influencers)
+    .leftJoin(emailConfigurations, eq(influencers.id, emailConfigurations.influencerId))
     .where(and(
       inArray(influencers.id, influencerIds),
       eq(influencers.isActive, true)
@@ -432,4 +469,31 @@ export async function getAllEmailConfigurations() {
     .from(emailConfigurations)
     .innerJoin(influencers, eq(emailConfigurations.influencerId, influencers.id))
     .where(eq(emailConfigurations.isActive, true));
+}
+
+// ============================================
+// EMAIL MESSAGES QUERIES
+// ============================================
+
+export async function createEmailMessage(data: InsertEmailMessage) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(emailMessages).values(data);
+  return result[0].insertId;
+}
+
+export async function getEmailMessagesByProposal(proposalId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select({
+      message: emailMessages,
+      sentByUser: users
+    })
+    .from(emailMessages)
+    .leftJoin(users, eq(emailMessages.sentByUserId, users.id))
+    .where(eq(emailMessages.proposalId, proposalId))
+    .orderBy(emailMessages.sentAt);
 }
