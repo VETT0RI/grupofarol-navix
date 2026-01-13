@@ -112,7 +112,8 @@ async function startServer() {
         sender_ip: '',
         attachments: parseInt(attachmentCount) || 0,
         envelope: JSON.stringify({ from: sender, to: recipient }),
-        attachmentData: attachmentData.length > 0 ? JSON.stringify(attachmentData) : undefined
+        attachmentData: attachmentData.length > 0 ? JSON.stringify(attachmentData) : undefined,
+        'Message-Id': messageId || undefined
       });
       
       // Mailgun expects a 200 response to confirm receipt

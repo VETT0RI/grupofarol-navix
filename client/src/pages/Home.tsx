@@ -97,7 +97,6 @@ export default function Home() {
   const [searchNumber, setSearchNumber] = useState<string>("");
   const [showArchived, setShowArchived] = useState(false);
   const [newNote, setNewNote] = useState("");
-  const [replySubject, setReplySubject] = useState("");
   const [replyBody, setReplyBody] = useState("");
   const [replyAttachments, setReplyAttachments] = useState<File[]>([]);
   const [isUploadingAttachments, setIsUploadingAttachments] = useState(false);
@@ -134,7 +133,6 @@ export default function Home() {
 
   const sendReply = trpc.proposal.sendReply.useMutation({
     onSuccess: (result) => {
-      setReplySubject("");
       setReplyBody("");
       refetch();
       if (selectedProposal) refetchDetails();
@@ -214,7 +212,11 @@ export default function Home() {
   };
 
   const handleSendReply = async () => {
-    if (!selectedProposal || !replySubject.trim() || !replyBody.trim()) return;
+    if (!selectedProposal || !replyBody.trim()) return;
+    
+    // Usar o assunto original com Re: para manter a thread
+    const originalSubject = proposalDetails?.subject || '';
+    const threadSubject = originalSubject.startsWith('Re:') ? originalSubject : `Re: ${originalSubject}`;
     
     // Upload attachments first if any
     let attachmentUrls: Array<{ fileName: string; fileUrl: string; fileType: string; fileSize: number }> = [];
@@ -273,7 +275,7 @@ export default function Home() {
     
     sendReply.mutate({
       proposalId: selectedProposal,
-      subject: replySubject,
+      subject: threadSubject,
       bodyText: replyBody,
       attachments: attachmentUrls.length > 0 ? attachmentUrls : undefined
     });
@@ -369,7 +371,7 @@ export default function Home() {
         .replace(/\{\{email_remetente\}\}/gi, proposalDetails.senderEmail);
     };
     
-    setReplySubject(replaceVariables(template.subject));
+    // O assunto é fixo (Re: assunto original) para manter a thread, então só atualizamos o corpo
     setReplyBody(replaceVariables(template.bodyText || template.bodyHtml?.replace(/<[^>]*>/g, '') || ''));
   };
 
@@ -1013,10 +1015,11 @@ export default function Home() {
                             <Label htmlFor="reply-subject">Assunto</Label>
                             <Input
                               id="reply-subject"
-                              value={replySubject}
-                              onChange={(e) => setReplySubject(e.target.value)}
-                              placeholder={`Re: ${proposalDetails.subject || ''}`}
+                              value={proposalDetails.subject?.startsWith('Re:') ? proposalDetails.subject : `Re: ${proposalDetails.subject || ''}`}
+                              disabled
+                              className="bg-muted"
                             />
+                            <p className="text-xs text-muted-foreground">O assunto é mantido para garantir que a resposta fique na mesma thread do email original.</p>
                           </div>
 
                           <div className="space-y-2">
@@ -1112,7 +1115,7 @@ export default function Home() {
 
                           <Button 
                             onClick={handleSendReply}
-                            disabled={!replySubject.trim() || !replyBody.trim() || sendReply.isPending || isUploadingAttachments}
+                            disabled={!replyBody.trim() || sendReply.isPending || isUploadingAttachments}
                             className="w-full"
                           >
                             <Send className="h-4 w-4 mr-2" />

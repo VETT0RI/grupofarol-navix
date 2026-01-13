@@ -211,3 +211,9 @@
 - [x] Centralizar logo na barra lateral esquerda
 - [x] Adicionar efeito de hover com zoom na logo
 - [x] Adicionar efeito de hover com zoom nos cards das propostas
+
+## Correção de thread de email
+- [x] Adicionar headers In-Reply-To e References no envio de resposta
+- [x] Usar assunto original com prefixo "Re:" automaticamente
+- [x] Remover campo de assunto personalizado na resposta
+- [x] Garantir que Message-ID original seja salvo e usado
