@@ -1,11 +1,18 @@
-import { eq } from "drizzle-orm";
+import { eq, and, inArray, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { 
+  users, InsertUser, User,
+  influencers, InsertInfluencer, Influencer,
+  influencerAssignments, InsertInfluencerAssignment,
+  proposals, InsertProposal, Proposal,
+  proposalInteractions, InsertProposalInteraction,
+  responseTemplates, InsertResponseTemplate,
+  emailConfigurations, InsertEmailConfiguration
+} from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
 
-// Lazily create the drizzle instance so local tooling can run without a DB.
 export async function getDb() {
   if (!_db && process.env.DATABASE_URL) {
     try {
@@ -17,6 +24,10 @@ export async function getDb() {
   }
   return _db;
 }
+
+// ============================================
+// USER QUERIES
+// ============================================
 
 export async function upsertUser(user: InsertUser): Promise<void> {
   if (!user.openId) {
@@ -79,14 +90,346 @@ export async function upsertUser(user: InsertUser): Promise<void> {
 
 export async function getUserByOpenId(openId: string) {
   const db = await getDb();
-  if (!db) {
-    console.warn("[Database] Cannot get user: database not available");
-    return undefined;
-  }
+  if (!db) return undefined;
 
   const result = await db.select().from(users).where(eq(users.openId, openId)).limit(1);
-
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+export async function getAllUsers() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(users).orderBy(desc(users.createdAt));
+}
+
+export async function updateUserRole(userId: number, role: "admin" | "diretor" | "colaborador") {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(users).set({ role }).where(eq(users.id, userId));
+}
+
+export async function updateUserStatus(userId: number, isActive: boolean) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(users).set({ isActive }).where(eq(users.id, userId));
+}
+
+// ============================================
+// INFLUENCER QUERIES
+// ============================================
+
+export async function createInfluencer(data: InsertInfluencer) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(influencers).values(data);
+  return result[0].insertId;
+}
+
+export async function updateInfluencer(id: number, data: Partial<InsertInfluencer>) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(influencers).set(data).where(eq(influencers.id, id));
+}
+
+export async function getInfluencerById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(influencers).where(eq(influencers.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getInfluencerByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(influencers).where(eq(influencers.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllInfluencers() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select().from(influencers).where(eq(influencers.isActive, true)).orderBy(influencers.name);
+}
+
+export async function getInfluencersByUserId(userId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  const assignments = await db
+    .select({ influencerId: influencerAssignments.influencerId })
+    .from(influencerAssignments)
+    .where(eq(influencerAssignments.userId, userId));
+
+  if (assignments.length === 0) return [];
+
+  const influencerIds = assignments.map(a => a.influencerId);
+  return await db
+    .select()
+    .from(influencers)
+    .where(and(
+      inArray(influencers.id, influencerIds),
+      eq(influencers.isActive, true)
+    ))
+    .orderBy(influencers.name);
+}
+
+// ============================================
+// INFLUENCER ASSIGNMENT QUERIES
+// ============================================
+
+export async function assignInfluencerToUser(influencerId: number, userId: number, isPrimary: boolean = true) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(influencerAssignments).values({ influencerId, userId, isPrimary });
+}
+
+export async function removeInfluencerAssignment(influencerId: number, userId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.delete(influencerAssignments).where(
+    and(
+      eq(influencerAssignments.influencerId, influencerId),
+      eq(influencerAssignments.userId, userId)
+    )
+  );
+}
+
+export async function getInfluencerAssignments(influencerId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select({
+      assignment: influencerAssignments,
+      user: users
+    })
+    .from(influencerAssignments)
+    .innerJoin(users, eq(influencerAssignments.userId, users.id))
+    .where(eq(influencerAssignments.influencerId, influencerId));
+}
+
+export async function getUserAssignedInfluencerIds(userId: number): Promise<number[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const assignments = await db
+    .select({ influencerId: influencerAssignments.influencerId })
+    .from(influencerAssignments)
+    .where(eq(influencerAssignments.userId, userId));
+
+  return assignments.map(a => a.influencerId);
+}
+
+// ============================================
+// PROPOSAL QUERIES
+// ============================================
+
+export async function createProposal(data: InsertProposal) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(proposals).values(data);
+  return result[0].insertId;
+}
+
+export async function updateProposal(id: number, data: Partial<InsertProposal>) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(proposals).set(data).where(eq(proposals.id, id));
+}
+
+export async function getProposalById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(proposals).where(eq(proposals.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getAllProposals() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(proposals)
+    .orderBy(desc(proposals.receivedAt));
+}
+
+export async function getProposalsByInfluencerIds(influencerIds: number[]) {
+  const db = await getDb();
+  if (!db) return [];
+  if (influencerIds.length === 0) return [];
+
+  return await db
+    .select()
+    .from(proposals)
+    .where(inArray(proposals.influencerId, influencerIds))
+    .orderBy(desc(proposals.receivedAt));
+}
+
+export async function getProposalsByStatus(status: string) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(proposals)
+    .where(eq(proposals.status, status as any))
+    .orderBy(desc(proposals.receivedAt));
+}
+
+export async function getProposalStats() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const stats = await db
+    .select({
+      status: proposals.status,
+      count: sql<number>`count(*)`.as('count')
+    })
+    .from(proposals)
+    .groupBy(proposals.status);
+
+  return stats;
+}
+
+// ============================================
+// PROPOSAL INTERACTION QUERIES
+// ============================================
+
+export async function createProposalInteraction(data: InsertProposalInteraction) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(proposalInteractions).values(data);
+}
+
+export async function getProposalInteractions(proposalId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select({
+      interaction: proposalInteractions,
+      user: users
+    })
+    .from(proposalInteractions)
+    .leftJoin(users, eq(proposalInteractions.userId, users.id))
+    .where(eq(proposalInteractions.proposalId, proposalId))
+    .orderBy(desc(proposalInteractions.createdAt));
+}
+
+// ============================================
+// RESPONSE TEMPLATE QUERIES
+// ============================================
+
+export async function createResponseTemplate(data: InsertResponseTemplate) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(responseTemplates).values(data);
+  return result[0].insertId;
+}
+
+export async function updateResponseTemplate(id: number, data: Partial<InsertResponseTemplate>) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(responseTemplates).set(data).where(eq(responseTemplates.id, id));
+}
+
+export async function deleteResponseTemplate(id: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(responseTemplates).set({ isActive: false }).where(eq(responseTemplates.id, id));
+}
+
+export async function getAllResponseTemplates() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(responseTemplates)
+    .where(eq(responseTemplates.isActive, true))
+    .orderBy(responseTemplates.name);
+}
+
+export async function getResponseTemplateById(id: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(responseTemplates).where(eq(responseTemplates.id, id)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+// ============================================
+// EMAIL CONFIGURATION QUERIES
+// ============================================
+
+export async function createEmailConfiguration(data: InsertEmailConfiguration) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  await db.insert(emailConfigurations).values(data);
+}
+
+export async function updateEmailConfiguration(influencerId: number, data: Partial<InsertEmailConfiguration>) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(emailConfigurations).set(data).where(eq(emailConfigurations.influencerId, influencerId));
+}
+
+export async function getEmailConfigurationByInfluencer(influencerId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select()
+    .from(emailConfigurations)
+    .where(eq(emailConfigurations.influencerId, influencerId))
+    .limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getInfluencerByInboundEmail(inboundEmail: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db
+    .select({ influencer: influencers })
+    .from(emailConfigurations)
+    .innerJoin(influencers, eq(emailConfigurations.influencerId, influencers.id))
+    .where(eq(emailConfigurations.inboundEmail, inboundEmail))
+    .limit(1);
+
+  return result.length > 0 ? result[0].influencer : undefined;
+}
+
+export async function getAllEmailConfigurations() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select({
+      config: emailConfigurations,
+      influencer: influencers
+    })
+    .from(emailConfigurations)
+    .innerJoin(influencers, eq(emailConfigurations.influencerId, influencers.id))
+    .where(eq(emailConfigurations.isActive, true));
+}

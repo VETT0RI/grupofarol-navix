@@ -1,0 +1,52 @@
+# Farol Propostas - TODO
+
+## Banco de dados
+- [x] Tabela de usuários com roles (admin, diretor, colaborador)
+- [x] Tabela de influenciadores com atribuição de responsáveis
+- [x] Tabela de propostas com status Kanban
+- [x] Tabela de templates de resposta
+- [x] Tabela de interações/histórico
+- [x] Tabela de configurações de email
+
+## Backend API
+- [x] CRUD de usuários com controle de permissões
+- [x] CRUD de influenciadores
+- [x] CRUD de propostas
+- [x] CRUD de templates de resposta
+- [x] API de interações/histórico
+- [x] Filtros por colaborador responsável
+- [x] Visão global para diretor
+
+## Webhook e IA
+- [x] Endpoint para receber emails via SendGrid webhook
+- [x] Processamento e parsing de emails
+- [x] Integração com IA para classificação de propostas
+- [x] Arquivamento automático de spam
+
+## Frontend - Painel Kanban
+- [x] Layout com sidebar (DashboardLayout)
+- [x] Painel Kanban com colunas de status
+- [x] Cards de propostas com informações resumidas
+- [x] Filtros por influenciador e status
+- [x] Modal de detalhes da proposta
+
+## Frontend - Gestão
+- [x] Página de listagem de influenciadores
+- [x] Página de cadastro/edição de influenciador
+- [x] Página de templates de resposta
+- [x] Página de configurações de usuários
+- [x] Dashboard do diretor com métricas
+
+## Frontend - Propostas
+- [x] Visualização detalhada de proposta
+- [x] Histórico de interações
+- [x] Envio de respostas com templates
+- [x] Alteração de status
+
+## Configurações
+- [x] Página de gestão de permissões
+- [x] Configuração de emails por influenciador
+- [x] Gerenciamento de templates
+
+## Testes
+- [x] Testes unitários das APIs principais

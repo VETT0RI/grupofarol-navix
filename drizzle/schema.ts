@@ -1,22 +1,16 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, json } from "drizzle-orm/mysql-core";
 
-/**
- * Core user table backing auth flow.
- * Extend this file with additional tables as your product grows.
- * Columns use camelCase to match both database fields and generated types.
- */
+// ============================================
+// USERS TABLE - Extended with roles
+// ============================================
 export const users = mysqlTable("users", {
-  /**
-   * Surrogate primary key. Auto-incremented numeric value managed by the database.
-   * Use this for relations between tables.
-   */
   id: int("id").autoincrement().primaryKey(),
-  /** Manus OAuth identifier (openId) returned from the OAuth callback. Unique per user. */
   openId: varchar("openId", { length: 64 }).notNull().unique(),
   name: text("name"),
   email: varchar("email", { length: 320 }),
   loginMethod: varchar("loginMethod", { length: 64 }),
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: mysqlEnum("role", ["admin", "diretor", "colaborador"]).default("colaborador").notNull(),
+  isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -25,4 +19,161 @@ export const users = mysqlTable("users", {
 export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
-// TODO: Add your tables here
+// ============================================
+// INFLUENCERS TABLE
+// ============================================
+export const influencers = mysqlTable("influencers", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  email: varchar("email", { length: 320 }).notNull().unique(), // Email público do influenciador
+  instagramHandle: varchar("instagramHandle", { length: 100 }),
+  youtubeChannel: varchar("youtubeChannel", { length: 255 }),
+  tiktokHandle: varchar("tiktokHandle", { length: 100 }),
+  followers: int("followers").default(0),
+  category: varchar("category", { length: 100 }), // Ex: Lifestyle, Tech, Beauty
+  notes: text("notes"),
+  isActive: boolean("isActive").default(true).notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Influencer = typeof influencers.$inferSelect;
+export type InsertInfluencer = typeof influencers.$inferInsert;
+
+// ============================================
+// INFLUENCER ASSIGNMENTS - Links influencers to responsible users
+// ============================================
+export const influencerAssignments = mysqlTable("influencer_assignments", {
+  id: int("id").autoincrement().primaryKey(),
+  influencerId: int("influencerId").notNull(),
+  userId: int("userId").notNull(), // Colaborador responsável
+  isPrimary: boolean("isPrimary").default(true).notNull(), // Se é o responsável principal
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type InfluencerAssignment = typeof influencerAssignments.$inferSelect;
+export type InsertInfluencerAssignment = typeof influencerAssignments.$inferInsert;
+
+// ============================================
+// PROPOSALS TABLE - Main proposals/emails received
+// ============================================
+export const proposals = mysqlTable("proposals", {
+  id: int("id").autoincrement().primaryKey(),
+  influencerId: int("influencerId").notNull(),
+  
+  // Email data
+  senderEmail: varchar("senderEmail", { length: 320 }).notNull(),
+  senderName: varchar("senderName", { length: 255 }),
+  subject: varchar("subject", { length: 500 }),
+  bodyText: text("bodyText"),
+  bodyHtml: text("bodyHtml"),
+  attachments: json("attachments").$type<string[]>(), // URLs dos anexos
+  
+  // Classification
+  classification: mysqlEnum("classification", [
+    "proposta_comercial",
+    "spam",
+    "fa",
+    "parceria",
+    "outros"
+  ]).default("proposta_comercial"),
+  aiSummary: text("aiSummary"), // Resumo gerado pela IA
+  aiConfidence: int("aiConfidence"), // Confiança da classificação (0-100)
+  
+  // Extracted data by AI
+  brandName: varchar("brandName", { length: 255 }),
+  proposedValue: varchar("proposedValue", { length: 100 }),
+  campaignType: varchar("campaignType", { length: 100 }),
+  
+  // Status Kanban
+  status: mysqlEnum("status", [
+    "nova",
+    "em_analise",
+    "proposta_enviada",
+    "em_negociacao",
+    "fechada",
+    "recusada",
+    "arquivada"
+  ]).default("nova").notNull(),
+  
+  // Assignment
+  assignedToId: int("assignedToId"), // Colaborador atribuído
+  
+  // Metadata
+  receivedAt: timestamp("receivedAt").defaultNow().notNull(),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type Proposal = typeof proposals.$inferSelect;
+export type InsertProposal = typeof proposals.$inferInsert;
+
+// ============================================
+// PROPOSAL INTERACTIONS - History of all interactions
+// ============================================
+export const proposalInteractions = mysqlTable("proposal_interactions", {
+  id: int("id").autoincrement().primaryKey(),
+  proposalId: int("proposalId").notNull(),
+  userId: int("userId"), // Quem fez a ação (null se automático)
+  
+  type: mysqlEnum("type", [
+    "status_change",
+    "email_sent",
+    "email_received",
+    "note_added",
+    "assignment_change",
+    "classification_change"
+  ]).notNull(),
+  
+  description: text("description"),
+  metadata: json("metadata").$type<Record<string, unknown>>(), // Dados adicionais (ex: de/para status)
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type ProposalInteraction = typeof proposalInteractions.$inferSelect;
+export type InsertProposalInteraction = typeof proposalInteractions.$inferInsert;
+
+// ============================================
+// RESPONSE TEMPLATES
+// ============================================
+export const responseTemplates = mysqlTable("response_templates", {
+  id: int("id").autoincrement().primaryKey(),
+  name: varchar("name", { length: 255 }).notNull(),
+  subject: varchar("subject", { length: 500 }).notNull(),
+  bodyHtml: text("bodyHtml").notNull(),
+  bodyText: text("bodyText"),
+  
+  // Variables available: {{nome_marca}}, {{nome_influenciador}}, {{valor}}, etc.
+  variables: json("variables").$type<string[]>(), // Lista de variáveis disponíveis
+  
+  category: varchar("category", { length: 100 }), // Ex: Agradecimento, Recusa, Negociação
+  isActive: boolean("isActive").default(true).notNull(),
+  
+  createdById: int("createdById"),
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type ResponseTemplate = typeof responseTemplates.$inferSelect;
+export type InsertResponseTemplate = typeof responseTemplates.$inferInsert;
+
+// ============================================
+// EMAIL CONFIGURATIONS - Per influencer email settings
+// ============================================
+export const emailConfigurations = mysqlTable("email_configurations", {
+  id: int("id").autoincrement().primaryKey(),
+  influencerId: int("influencerId").notNull().unique(),
+  
+  // Email address that receives proposals for this influencer
+  inboundEmail: varchar("inboundEmail", { length: 320 }).notNull(),
+  
+  // SendGrid configuration
+  isActive: boolean("isActive").default(true).notNull(),
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EmailConfiguration = typeof emailConfigurations.$inferSelect;
+export type InsertEmailConfiguration = typeof emailConfigurations.$inferInsert;

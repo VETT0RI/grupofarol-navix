@@ -1,28 +1,586 @@
 import { COOKIE_NAME } from "@shared/const";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
-import { publicProcedure, router } from "./_core/trpc";
+import { publicProcedure, protectedProcedure, router } from "./_core/trpc";
+import { z } from "zod";
+import { TRPCError } from "@trpc/server";
+import * as db from "./db";
+import { invokeLLM } from "./_core/llm";
+
+// ============================================
+// MIDDLEWARE FOR ROLE-BASED ACCESS
+// ============================================
+
+const adminOrDiretorProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+  }
+  return next({ ctx });
+});
+
+const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
+  if (ctx.user.role !== 'admin') {
+    throw new TRPCError({ code: 'FORBIDDEN', message: 'Apenas administradores podem realizar esta ação' });
+  }
+  return next({ ctx });
+});
+
+// ============================================
+// USER ROUTER
+// ============================================
+
+const userRouter = router({
+  list: adminOrDiretorProcedure.query(async () => {
+    return await db.getAllUsers();
+  }),
+
+  updateRole: adminProcedure
+    .input(z.object({
+      userId: z.number(),
+      role: z.enum(["admin", "diretor", "colaborador"])
+    }))
+    .mutation(async ({ input }) => {
+      await db.updateUserRole(input.userId, input.role);
+      return { success: true };
+    }),
+
+  updateStatus: adminProcedure
+    .input(z.object({
+      userId: z.number(),
+      isActive: z.boolean()
+    }))
+    .mutation(async ({ input }) => {
+      await db.updateUserStatus(input.userId, input.isActive);
+      return { success: true };
+    }),
+});
+
+// ============================================
+// INFLUENCER ROUTER
+// ============================================
+
+const influencerRouter = router({
+  list: protectedProcedure.query(async ({ ctx }) => {
+    // Admin e Diretor veem todos, colaborador vê apenas os seus
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      return await db.getAllInfluencers();
+    }
+    return await db.getInfluencersByUserId(ctx.user.id);
+  }),
+
+  getById: protectedProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const influencer = await db.getInfluencerById(input.id);
+      if (!influencer) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Influenciador não encontrado' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(influencer.id)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      const assignments = await db.getInfluencerAssignments(input.id);
+      return { ...influencer, assignments };
+    }),
+
+  create: adminOrDiretorProcedure
+    .input(z.object({
+      name: z.string().min(1),
+      email: z.string().email(),
+      instagramHandle: z.string().optional(),
+      youtubeChannel: z.string().optional(),
+      tiktokHandle: z.string().optional(),
+      followers: z.number().optional(),
+      category: z.string().optional(),
+      notes: z.string().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      const id = await db.createInfluencer(input);
+      return { id };
+    }),
+
+  update: adminOrDiretorProcedure
+    .input(z.object({
+      id: z.number(),
+      name: z.string().min(1).optional(),
+      email: z.string().email().optional(),
+      instagramHandle: z.string().optional(),
+      youtubeChannel: z.string().optional(),
+      tiktokHandle: z.string().optional(),
+      followers: z.number().optional(),
+      category: z.string().optional(),
+      notes: z.string().optional(),
+      isActive: z.boolean().optional(),
+    }))
+    .mutation(async ({ input }) => {
+      const { id, ...data } = input;
+      await db.updateInfluencer(id, data);
+      return { success: true };
+    }),
+
+  assign: adminOrDiretorProcedure
+    .input(z.object({
+      influencerId: z.number(),
+      userId: z.number(),
+      isPrimary: z.boolean().optional()
+    }))
+    .mutation(async ({ input }) => {
+      await db.assignInfluencerToUser(input.influencerId, input.userId, input.isPrimary ?? true);
+      return { success: true };
+    }),
+
+  unassign: adminOrDiretorProcedure
+    .input(z.object({
+      influencerId: z.number(),
+      userId: z.number()
+    }))
+    .mutation(async ({ input }) => {
+      await db.removeInfluencerAssignment(input.influencerId, input.userId);
+      return { success: true };
+    }),
+});
+
+// ============================================
+// PROPOSAL ROUTER
+// ============================================
+
+const proposalRouter = router({
+  list: protectedProcedure.query(async ({ ctx }) => {
+    // Admin e Diretor veem todas, colaborador vê apenas dos seus influenciadores
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      const proposals = await db.getAllProposals();
+      // Enriquecer com dados do influenciador
+      const enrichedProposals = await Promise.all(
+        proposals.map(async (p) => {
+          const influencer = await db.getInfluencerById(p.influencerId);
+          return { ...p, influencer };
+        })
+      );
+      return enrichedProposals;
+    }
+
+    const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+    const proposals = await db.getProposalsByInfluencerIds(userInfluencerIds);
+    const enrichedProposals = await Promise.all(
+      proposals.map(async (p) => {
+        const influencer = await db.getInfluencerById(p.influencerId);
+        return { ...p, influencer };
+      })
+    );
+    return enrichedProposals;
+  }),
+
+  getById: protectedProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.id);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      const influencer = await db.getInfluencerById(proposal.influencerId);
+      const interactions = await db.getProposalInteractions(input.id);
+      
+      return { 
+        ...proposal, 
+        influencer,
+        interactions: interactions.map(i => ({
+          ...i.interaction,
+          user: i.user
+        }))
+      };
+    }),
+
+  updateStatus: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      status: z.enum(["nova", "em_analise", "proposta_enviada", "em_negociacao", "fechada", "recusada", "arquivada"])
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.id);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      const oldStatus = proposal.status;
+      await db.updateProposal(input.id, { status: input.status });
+
+      // Registrar interação
+      await db.createProposalInteraction({
+        proposalId: input.id,
+        userId: ctx.user.id,
+        type: 'status_change',
+        description: `Status alterado de "${oldStatus}" para "${input.status}"`,
+        metadata: { from: oldStatus, to: input.status }
+      });
+
+      return { success: true };
+    }),
+
+  addNote: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      note: z.string().min(1)
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.id);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      await db.createProposalInteraction({
+        proposalId: input.id,
+        userId: ctx.user.id,
+        type: 'note_added',
+        description: input.note
+      });
+
+      return { success: true };
+    }),
+
+  stats: adminOrDiretorProcedure.query(async () => {
+    return await db.getProposalStats();
+  }),
+});
+
+// ============================================
+// TEMPLATE ROUTER
+// ============================================
+
+const templateRouter = router({
+  list: protectedProcedure.query(async () => {
+    return await db.getAllResponseTemplates();
+  }),
+
+  getById: protectedProcedure
+    .input(z.object({ id: z.number() }))
+    .query(async ({ input }) => {
+      const template = await db.getResponseTemplateById(input.id);
+      if (!template) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Template não encontrado' });
+      }
+      return template;
+    }),
+
+  create: adminOrDiretorProcedure
+    .input(z.object({
+      name: z.string().min(1),
+      subject: z.string().min(1),
+      bodyHtml: z.string().min(1),
+      bodyText: z.string().optional(),
+      variables: z.array(z.string()).optional(),
+      category: z.string().optional()
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const id = await db.createResponseTemplate({
+        ...input,
+        createdById: ctx.user.id
+      });
+      return { id };
+    }),
+
+  update: adminOrDiretorProcedure
+    .input(z.object({
+      id: z.number(),
+      name: z.string().min(1).optional(),
+      subject: z.string().min(1).optional(),
+      bodyHtml: z.string().min(1).optional(),
+      bodyText: z.string().optional(),
+      variables: z.array(z.string()).optional(),
+      category: z.string().optional()
+    }))
+    .mutation(async ({ input }) => {
+      const { id, ...data } = input;
+      await db.updateResponseTemplate(id, data);
+      return { success: true };
+    }),
+
+  delete: adminOrDiretorProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      await db.deleteResponseTemplate(input.id);
+      return { success: true };
+    }),
+
+  // Renderizar template com variáveis
+  render: protectedProcedure
+    .input(z.object({
+      templateId: z.number(),
+      variables: z.record(z.string(), z.string())
+    }))
+    .query(async ({ input }) => {
+      const template = await db.getResponseTemplateById(input.templateId);
+      if (!template) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Template não encontrado' });
+      }
+
+      let subject = template.subject;
+      let bodyHtml = template.bodyHtml;
+      let bodyText = template.bodyText || '';
+
+      // Substituir variáveis
+      for (const [key, value] of Object.entries(input.variables)) {
+        const regex = new RegExp(`{{${key}}}`, 'g');
+        const strValue = String(value);
+        subject = subject.replace(regex, strValue);
+        bodyHtml = bodyHtml.replace(regex, strValue);
+        bodyText = bodyText.replace(regex, strValue);
+      }
+
+      return { subject, bodyHtml, bodyText };
+    }),
+});
+
+// ============================================
+// EMAIL CONFIG ROUTER
+// ============================================
+
+const emailConfigRouter = router({
+  list: adminOrDiretorProcedure.query(async () => {
+    return await db.getAllEmailConfigurations();
+  }),
+
+  getByInfluencer: adminOrDiretorProcedure
+    .input(z.object({ influencerId: z.number() }))
+    .query(async ({ input }) => {
+      return await db.getEmailConfigurationByInfluencer(input.influencerId);
+    }),
+
+  upsert: adminOrDiretorProcedure
+    .input(z.object({
+      influencerId: z.number(),
+      inboundEmail: z.string().email(),
+      isActive: z.boolean().optional()
+    }))
+    .mutation(async ({ input }) => {
+      const existing = await db.getEmailConfigurationByInfluencer(input.influencerId);
+      if (existing) {
+        await db.updateEmailConfiguration(input.influencerId, {
+          inboundEmail: input.inboundEmail,
+          isActive: input.isActive ?? true
+        });
+      } else {
+        await db.createEmailConfiguration({
+          influencerId: input.influencerId,
+          inboundEmail: input.inboundEmail,
+          isActive: input.isActive ?? true
+        });
+      }
+      return { success: true };
+    }),
+});
+
+// ============================================
+// AI CLASSIFICATION HELPER
+// ============================================
+
+async function classifyEmailWithAI(subject: string, body: string): Promise<{
+  classification: "proposta_comercial" | "spam" | "fa" | "parceria" | "outros";
+  summary: string;
+  confidence: number;
+  brandName?: string;
+  proposedValue?: string;
+  campaignType?: string;
+}> {
+  try {
+    const response = await invokeLLM({
+      messages: [
+        {
+          role: "system",
+          content: `Você é um assistente especializado em classificar emails recebidos por influenciadores digitais.
+Analise o email e retorne um JSON com:
+- classification: "proposta_comercial" (propostas de marcas/empresas), "spam" (propaganda indesejada), "fa" (mensagens de fãs), "parceria" (propostas de parceria entre influenciadores), "outros"
+- summary: resumo em 1-2 frases do conteúdo
+- confidence: confiança da classificação de 0 a 100
+- brandName: nome da marca/empresa (se identificável)
+- proposedValue: valor proposto (se mencionado)
+- campaignType: tipo de campanha (se identificável)
+
+Retorne APENAS o JSON, sem markdown ou texto adicional.`
+        },
+        {
+          role: "user",
+          content: `Assunto: ${subject}\n\nConteúdo:\n${body}`
+        }
+      ],
+      response_format: {
+        type: "json_schema",
+        json_schema: {
+          name: "email_classification",
+          strict: true,
+          schema: {
+            type: "object",
+            properties: {
+              classification: { 
+                type: "string", 
+                enum: ["proposta_comercial", "spam", "fa", "parceria", "outros"]
+              },
+              summary: { type: "string" },
+              confidence: { type: "integer" },
+              brandName: { type: "string" },
+              proposedValue: { type: "string" },
+              campaignType: { type: "string" }
+            },
+            required: ["classification", "summary", "confidence"],
+            additionalProperties: false
+          }
+        }
+      }
+    });
+
+    const messageContent = response.choices[0]?.message?.content;
+    if (!messageContent) {
+      throw new Error("Empty response from AI");
+    }
+
+    // Handle both string and array content types
+    let content: string;
+    if (typeof messageContent === 'string') {
+      content = messageContent;
+    } else if (Array.isArray(messageContent)) {
+      const textPart = messageContent.find(p => p.type === 'text');
+      content = textPart && 'text' in textPart ? textPart.text : '';
+    } else {
+      throw new Error("Unexpected content type from AI");
+    }
+
+    return JSON.parse(content);
+  } catch (error) {
+    console.error("[AI Classification] Error:", error);
+    return {
+      classification: "outros",
+      summary: "Não foi possível classificar automaticamente",
+      confidence: 0
+    };
+  }
+}
+
+// ============================================
+// WEBHOOK ROUTER (for SendGrid Inbound Parse)
+// ============================================
+
+const webhookRouter = router({
+  // Este endpoint será chamado pelo SendGrid
+  inboundEmail: publicProcedure
+    .input(z.object({
+      to: z.string(),
+      from: z.string(),
+      subject: z.string().optional(),
+      text: z.string().optional(),
+      html: z.string().optional(),
+      sender_ip: z.string().optional(),
+      attachments: z.number().optional(),
+      envelope: z.string().optional()
+    }))
+    .mutation(async ({ input }) => {
+      console.log("[Webhook] Received inbound email:", input.to);
+
+      // Extrair email de destino
+      const toEmail = input.to.split('<')[1]?.replace('>', '') || input.to;
+      
+      // Encontrar influenciador pelo email de entrada
+      const influencer = await db.getInfluencerByInboundEmail(toEmail);
+      if (!influencer) {
+        console.log("[Webhook] No influencer found for email:", toEmail);
+        return { success: false, error: "Influencer not found" };
+      }
+
+      // Extrair nome e email do remetente
+      const fromMatch = input.from.match(/^(.+?)\s*<(.+?)>$/);
+      const senderName = fromMatch ? fromMatch[1].trim() : undefined;
+      const senderEmail = fromMatch ? fromMatch[2] : input.from;
+
+      // Classificar com IA
+      const aiResult = await classifyEmailWithAI(
+        input.subject || "(Sem assunto)",
+        input.text || input.html || ""
+      );
+
+      // Determinar status inicial baseado na classificação
+      let initialStatus: "nova" | "arquivada" = "nova";
+      if (aiResult.classification === "spam" || aiResult.classification === "fa") {
+        initialStatus = "arquivada";
+      }
+
+      // Encontrar colaborador responsável
+      const assignments = await db.getInfluencerAssignments(influencer.id);
+      const primaryAssignment = assignments.find(a => a.assignment.isPrimary);
+      const assignedToId = primaryAssignment?.user.id;
+
+      // Criar proposta
+      const proposalId = await db.createProposal({
+        influencerId: influencer.id,
+        senderEmail,
+        senderName,
+        subject: input.subject,
+        bodyText: input.text,
+        bodyHtml: input.html,
+        classification: aiResult.classification,
+        aiSummary: aiResult.summary,
+        aiConfidence: aiResult.confidence,
+        brandName: aiResult.brandName,
+        proposedValue: aiResult.proposedValue,
+        campaignType: aiResult.campaignType,
+        status: initialStatus,
+        assignedToId,
+        receivedAt: new Date()
+      });
+
+      // Registrar interação inicial
+      await db.createProposalInteraction({
+        proposalId,
+        type: 'email_received',
+        description: `Email recebido de ${senderEmail}. Classificação automática: ${aiResult.classification} (${aiResult.confidence}% confiança)`,
+        metadata: { aiResult }
+      });
+
+      console.log("[Webhook] Created proposal:", proposalId);
+      return { success: true, proposalId };
+    }),
+});
+
+// ============================================
+// MAIN ROUTER
+// ============================================
 
 export const appRouter = router({
-    // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
   system: systemRouter,
   auth: router({
     me: publicProcedure.query(opts => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return {
-        success: true,
-      } as const;
+      return { success: true } as const;
     }),
   }),
 
-  // TODO: add feature routers here, e.g.
-  // todo: router({
-  //   list: protectedProcedure.query(({ ctx }) =>
-  //     db.getUserTodos(ctx.user.id)
-  //   ),
-  // }),
+  user: userRouter,
+  influencer: influencerRouter,
+  proposal: proposalRouter,
+  template: templateRouter,
+  emailConfig: emailConfigRouter,
+  webhook: webhookRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -35,6 +35,34 @@ async function startServer() {
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
+  
+  // SendGrid Inbound Parse Webhook - receives form-urlencoded data
+  app.post('/api/webhook/inbound-email', express.urlencoded({ extended: true }), async (req, res) => {
+    try {
+      console.log('[Webhook] Received inbound email');
+      const { to, from, subject, text, html, sender_ip, attachments, envelope } = req.body;
+      
+      // Import the webhook handler from routers
+      const { appRouter } = await import('../routers');
+      const caller = appRouter.createCaller({ user: null, req, res } as any);
+      
+      const result = await caller.webhook.inboundEmail({
+        to: to || '',
+        from: from || '',
+        subject: subject || '',
+        text: text || '',
+        html: html || '',
+        sender_ip: sender_ip || '',
+        attachments: parseInt(attachments) || 0,
+        envelope: envelope || ''
+      });
+      
+      res.json(result);
+    } catch (error) {
+      console.error('[Webhook] Error processing inbound email:', error);
+      res.status(500).json({ success: false, error: 'Internal server error' });
+    }
+  });
   // tRPC API
   app.use(
     "/api/trpc",
