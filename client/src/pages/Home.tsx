@@ -57,18 +57,20 @@ import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
 
-type ProposalStatus = "nova" | "em_analise" | "aguardando_resposta" | "nova_resposta" | "proposta_enviada" | "em_negociacao" | "fechada" | "recusada" | "arquivada";
+type ProposalStatus = "nova" | "em_analise" | "aguardando_resposta" | "nova_resposta" | "fechada" | "recusada";
+type SubStatus = "em_negociacao" | null;
 
 const STATUS_CONFIG: Record<ProposalStatus, { label: string; color: string }> = {
   nova: { label: "Nova", color: "status-nova" },
   em_analise: { label: "Em análise", color: "status-em_analise" },
   aguardando_resposta: { label: "Aguardando resposta", color: "status-aguardando_resposta" },
   nova_resposta: { label: "Nova resposta", color: "status-nova_resposta" },
-  proposta_enviada: { label: "Proposta enviada", color: "status-proposta_enviada" },
-  em_negociacao: { label: "Em negociação", color: "status-em_negociacao" },
   fechada: { label: "Fechada", color: "status-fechada" },
   recusada: { label: "Recusada", color: "status-recusada" },
-  arquivada: { label: "Arquivada", color: "status-arquivada" },
+};
+
+const SUB_STATUS_CONFIG: Record<string, { label: string; color: string }> = {
+  em_negociacao: { label: "Em negociação", color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300" },
 };
 
 const CLASSIFICATION_LABELS: Record<string, string> = {
@@ -85,8 +87,6 @@ const KANBAN_COLUMNS: ProposalStatus[] = [
   "nova_resposta",
   "em_analise",
   "aguardando_resposta",
-  "proposta_enviada",
-  "em_negociacao",
   "fechada",
   "recusada",
 ];
@@ -229,7 +229,8 @@ export default function Home() {
       if (filterInfluencer !== "all" && p.influencerId !== parseInt(filterInfluencer)) {
         return false;
       }
-      if (!showArchived && p.status === "arquivada") {
+      // Filtrar emails que não são propostas comerciais (vão para "Outros emails")
+      if (p.status === "recusada" && p.classification !== "proposta_comercial" && p.classification !== "parceria") {
         return false;
       }
       return true;
@@ -242,11 +243,8 @@ export default function Home() {
       nova_resposta: [],
       em_analise: [],
       aguardando_resposta: [],
-      proposta_enviada: [],
-      em_negociacao: [],
       fechada: [],
       recusada: [],
-      arquivada: [],
     };
 
     filteredProposals.forEach(p => {
@@ -590,6 +588,11 @@ export default function Home() {
                                 {proposal.classification && (
                                   <span className={`status-badge classification-${proposal.classification} shrink-0`}>
                                     {CLASSIFICATION_LABELS[proposal.classification]}
+                                  </span>
+                                )}
+                                {proposal.subStatus && SUB_STATUS_CONFIG[proposal.subStatus] && (
+                                  <span className={`text-xs px-2 py-0.5 rounded-full shrink-0 ${SUB_STATUS_CONFIG[proposal.subStatus].color}`}>
+                                    {SUB_STATUS_CONFIG[proposal.subStatus].label}
                                   </span>
                                 )}
                               </div>

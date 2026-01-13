@@ -258,3 +258,10 @@
 ## Melhorias de UX no Kanban
 - [x] Implementar polling automático para atualizar o Kanban quando chegar nova resposta (a cada 10 segundos)
 - [x] Aplicar efeito de animação (pulsação) em todos os badges de status
+
+## Reorganização do sistema de status do Kanban
+- [x] Reduzir colunas do Kanban para: Nova, Em análise, Aguardando resposta, Nova resposta, Fechada, Recusada
+- [x] Remover status "Arquivada" e "Proposta enviada" do Kanban
+- [x] Criar campo de sub-status "em_negociacao" no banco de dados
+- [x] Aplicar sub-status automaticamente quando proposta sair de "Nova"
+- [x] Mostrar badge de sub-status no card do Kanban

@@ -254,7 +254,7 @@ const proposalRouter = router({
   updateStatus: protectedProcedure
     .input(z.object({
       id: z.number(),
-      status: z.enum(["nova", "em_analise", "aguardando_resposta", "nova_resposta", "proposta_enviada", "em_negociacao", "fechada", "recusada", "arquivada"])
+      status: z.enum(["nova", "em_analise", "aguardando_resposta", "nova_resposta", "fechada", "recusada"])
     }))
     .mutation(async ({ input, ctx }) => {
       const proposal = await db.getProposalById(input.id);
@@ -271,7 +271,14 @@ const proposalRouter = router({
       }
 
       const oldStatus = proposal.status;
-      await db.updateProposal(input.id, { status: input.status });
+      const updateData: { status: typeof input.status; subStatus?: "em_negociacao" | null } = { status: input.status };
+      
+      // Aplicar sub-status "em_negociacao" automaticamente quando sair de "nova"
+      if (oldStatus === 'nova' && input.status !== 'nova' && input.status !== 'recusada') {
+        updateData.subStatus = 'em_negociacao';
+      }
+      
+      await db.updateProposal(input.id, updateData);
 
       // Registrar interação
       await db.createProposalInteraction({
@@ -281,6 +288,30 @@ const proposalRouter = router({
         description: `Status alterado de "${oldStatus}" para "${input.status}"`,
         metadata: { from: oldStatus, to: input.status }
       });
+
+      return { success: true };
+    }),
+
+  updateSubStatus: protectedProcedure
+    .input(z.object({
+      id: z.number(),
+      subStatus: z.enum(["em_negociacao"]).nullable()
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.id);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Verificar permissão
+      if (ctx.user.role !== 'admin' && ctx.user.role !== 'diretor') {
+        const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+        if (!userInfluencerIds.includes(proposal.influencerId)) {
+          throw new TRPCError({ code: 'FORBIDDEN', message: 'Acesso negado' });
+        }
+      }
+
+      await db.updateProposal(input.id, { subStatus: input.subStatus });
 
       return { success: true };
     }),
@@ -427,7 +458,7 @@ const proposalRouter = router({
       });
 
       // Mudar status automaticamente para 'aguardando_resposta'
-      if (proposal.status !== 'fechada' && proposal.status !== 'recusada' && proposal.status !== 'arquivada') {
+      if (proposal.status !== 'fechada' && proposal.status !== 'recusada') {
         await db.updateProposal(input.proposalId, { status: 'aguardando_resposta' });
         await db.createProposalInteraction({
           proposalId: input.proposalId,
@@ -1115,7 +1146,7 @@ const webhookRouter = router({
         }
         
         // Mudar status para 'nova_resposta' se estava aguardando
-        if (existingProposal.status === 'aguardando_resposta' || existingProposal.status === 'em_analise' || existingProposal.status === 'proposta_enviada' || existingProposal.status === 'em_negociacao') {
+        if (existingProposal.status === 'aguardando_resposta' || existingProposal.status === 'em_analise') {
           await db.updateProposal(existingProposal.id, { status: 'nova_resposta' });
           await db.createProposalInteraction({
             proposalId: existingProposal.id,
@@ -1143,10 +1174,10 @@ const webhookRouter = router({
       );
 
       // Determinar status inicial baseado na classificação
-      // Emails que não são propostas comerciais ou parcerias vão para "arquivada" (serão exibidos em "Outros Emails")
-      let initialStatus: "nova" | "arquivada" = "nova";
+      // Emails que não são propostas comerciais ou parcerias vão para "recusada" (serão exibidos em "Outros Emails")
+      let initialStatus: "nova" | "recusada" = "nova";
       if (aiResult.classification === "spam" || aiResult.classification === "fa" || aiResult.classification === "teste" || aiResult.classification === "outros") {
-        initialStatus = "arquivada";
+        initialStatus = "recusada";
       }
 
       // Encontrar colaborador responsável

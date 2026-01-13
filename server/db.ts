@@ -367,7 +367,7 @@ export async function getProposalBySenderAndInfluencer(senderEmail: string, infl
   if (!db) return undefined;
 
   // Buscar proposta mais recente do mesmo remetente para o mesmo influenciador
-  // que não esteja fechada, recusada ou arquivada
+  // que não esteja fechada ou recusada
   const result = await db
     .select()
     .from(proposals)
@@ -375,7 +375,7 @@ export async function getProposalBySenderAndInfluencer(senderEmail: string, infl
       and(
         eq(proposals.senderEmail, senderEmail),
         eq(proposals.influencerId, influencerId),
-        notInArray(proposals.status, ['fechada', 'recusada', 'arquivada'])
+        notInArray(proposals.status, ['fechada', 'recusada'])
       )
     )
     .orderBy(desc(proposals.receivedAt))
@@ -614,19 +614,19 @@ export async function getProposalBySubjectAndSender(
   return result.length > 0 ? result[0] : undefined;
 }
 
-// Buscar emails que não são propostas (arquivados com classificação não comercial)
+// Buscar emails que não são propostas (recusados com classificação não comercial)
 export async function getOtherEmails(): Promise<Proposal[]> {
   const db = await getDb();
   if (!db) return [];
 
-  // Buscar propostas arquivadas que não são propostas comerciais ou parcerias
+  // Buscar propostas recusadas que não são propostas comerciais ou parcerias
   // Excluir emails que foram soft deleted
   const result = await db
     .select()
     .from(proposals)
     .where(
       and(
-        eq(proposals.status, 'arquivada'),
+        eq(proposals.status, 'recusada'),
         inArray(proposals.classification, ['spam', 'fa', 'teste', 'outros']),
         isNull(proposals.deletedAt)
       )
@@ -647,7 +647,7 @@ export async function softDeleteProposal(proposalId: number): Promise<void> {
     .where(eq(proposals.id, proposalId));
 }
 
-// Excluir permanentemente emails arquivados com mais de X dias
+// Excluir permanentemente emails recusados com mais de X dias
 export async function deleteOldArchivedEmails(daysOld: number): Promise<number> {
   const db = await getDb();
   if (!db) return 0;
@@ -655,13 +655,13 @@ export async function deleteOldArchivedEmails(daysOld: number): Promise<number> 
   const cutoffDate = new Date();
   cutoffDate.setDate(cutoffDate.getDate() - daysOld);
 
-  // Buscar emails arquivados antigos que não são propostas comerciais
+  // Buscar emails recusados antigos que não são propostas comerciais
   const oldEmails = await db
     .select({ id: proposals.id })
     .from(proposals)
     .where(
       and(
-        eq(proposals.status, 'arquivada'),
+        eq(proposals.status, 'recusada'),
         inArray(proposals.classification, ['spam', 'fa', 'teste', 'outros']),
         lt(proposals.receivedAt, cutoffDate),
         isNull(proposals.deletedAt)

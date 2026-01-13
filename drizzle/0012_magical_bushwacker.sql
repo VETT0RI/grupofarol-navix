@@ -1,0 +1,2 @@
+ALTER TABLE `proposals` MODIFY COLUMN `status` enum('nova','em_analise','aguardando_resposta','nova_resposta','fechada','recusada') NOT NULL DEFAULT 'nova';--> statement-breakpoint
+ALTER TABLE `proposals` ADD `subStatus` enum('em_negociacao');

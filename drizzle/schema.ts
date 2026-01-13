@@ -90,18 +90,20 @@ export const proposals = mysqlTable("proposals", {
   proposedValue: varchar("proposedValue", { length: 100 }),
   campaignType: varchar("campaignType", { length: 100 }),
   
-  // Status Kanban
+  // Status Kanban (colunas principais)
   status: mysqlEnum("status", [
     "nova",
     "em_analise",
     "aguardando_resposta",
     "nova_resposta",
-    "proposta_enviada",
-    "em_negociacao",
     "fechada",
-    "recusada",
-    "arquivada"
+    "recusada"
   ]).default("nova").notNull(),
+  
+  // Sub-status (badge adicional no card)
+  subStatus: mysqlEnum("subStatus", [
+    "em_negociacao"
+  ]),
   
   // Assignment
   assignedToId: int("assignedToId"), // Colaborador atribuído

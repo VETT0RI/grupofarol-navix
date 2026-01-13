@@ -85,6 +85,13 @@
       "when": 1768343961158,
       "tag": "0011_purple_inertia",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1768347412321,
+      "tag": "0012_magical_bushwacker",
+      "breakpoints": true
     }
   ]
 }

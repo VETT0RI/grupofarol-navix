@@ -117,7 +117,7 @@ export async function processEmailQueue(): Promise<void> {
 
         // Atualizar status da proposta
         const proposal = await db.getProposalById(queuedEmail.proposalId);
-        if (proposal && proposal.status !== 'fechada' && proposal.status !== 'recusada' && proposal.status !== 'arquivada') {
+        if (proposal && proposal.status !== 'fechada' && proposal.status !== 'recusada') {
           await db.updateProposal(queuedEmail.proposalId, { status: 'aguardando_resposta' });
           await db.createProposalInteraction({
             proposalId: queuedEmail.proposalId,
