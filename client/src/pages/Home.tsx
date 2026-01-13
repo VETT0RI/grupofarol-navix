@@ -196,8 +196,27 @@ export default function Home() {
   };
 
   const handleUseTemplate = (template: any) => {
-    setReplySubject(template.subject);
-    setReplyBody(template.bodyText || template.bodyHtml?.replace(/<[^>]*>/g, '') || '');
+    if (!proposalDetails) return;
+    
+    // Função para substituir variáveis do template
+    const replaceVariables = (text: string) => {
+      if (!text) return '';
+      
+      // Buscar o influenciador associado à proposta
+      const influencer = influencers?.find((i: any) => i.id === proposalDetails.influencerId);
+      
+      return text
+        .replace(/\{\{nome_marca\}\}/gi, proposalDetails.brandName || 'a marca')
+        .replace(/\{\{nome_influenciador\}\}/gi, influencer?.name || 'o influenciador')
+        .replace(/\{\{valor\}\}/gi, proposalDetails.proposedValue || 'valor a definir')
+        .replace(/\{\{tipo_campanha\}\}/gi, proposalDetails.campaignType || 'campanha')
+        .replace(/\{\{data\}\}/gi, format(new Date(), "dd/MM/yyyy", { locale: ptBR }))
+        .replace(/\{\{nome_remetente\}\}/gi, proposalDetails.senderName || proposalDetails.senderEmail.split('@')[0])
+        .replace(/\{\{email_remetente\}\}/gi, proposalDetails.senderEmail);
+    };
+    
+    setReplySubject(replaceVariables(template.subject));
+    setReplyBody(replaceVariables(template.bodyText || template.bodyHtml?.replace(/<[^>]*>/g, '') || ''));
   };
 
   const formatDateTime = (date: Date | string) => {

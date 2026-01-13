@@ -1,0 +1,42 @@
+{
+  "query": "SELECT id, proposalId, direction, messageId, inReplyTo, subject FROM email_messages ORDER BY id DESC LIMIT 10;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT id, proposalId, direction, messageId, inReplyTo, subject FROM email_messages ORDER BY id DESC LIMIT 10;",
+  "rows": [
+    {
+      "id": "4",
+      "proposalId": "1",
+      "direction": "outbound",
+      "messageId": "<1768330027298.l841gxmx74d@recriarepossivel.com.br>",
+      "inReplyTo": "<1768330002140.c0o85ktqetd@recriarepossivel.com.br>",
+      "subject": "Resposta manual"
+    },
+    {
+      "id": "3",
+      "proposalId": "1",
+      "direction": "outbound",
+      "messageId": "<1768330002140.c0o85ktqetd@recriarepossivel.com.br>",
+      "inReplyTo": "NULL",
+      "subject": "Template teste"
+    },
+    {
+      "id": "2",
+      "proposalId": "1",
+      "direction": "inbound",
+      "messageId": "NULL",
+      "inReplyTo": "NULL",
+      "subject": "Re: Uma resposta teste alou"
+    },
+    {
+      "id": "1",
+      "proposalId": "1",
+      "direction": "outbound",
+      "messageId": "NULL",
+      "inReplyTo": "NULL",
+      "subject": "Uma resposta teste alou"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tproposalId\tdirection\tmessageId\tinReplyTo\tsubject\n4\t1\toutbound\t<1768330027298.l841gxmx74d@recriarepossivel.com.br>\t<1768330002140.c0o85ktqetd@recriarepossivel.com.br>\tResposta manual\n3\t1\toutbound\t<1768330002140.c0o85ktqetd@recriarepossivel.com.br>\tNULL\tTemplate teste\n2\t1\tinbound\tNULL\tNULL\tRe: Uma resposta teste alou\n1\t1\toutbound\tNULL\tNULL\tUma resposta teste alou\n",
+  "stderr": "",
+  "execution_time_ms": 120
+}

@@ -116,3 +116,7 @@
 - [x] Incluir email original na thread ao responder (In-Reply-To e References headers)
 - [x] Ordenar mensagens do histórico com as mais recentes no topo
 - [x] Filtrar assinaturas de email antes de salvar no histórico (remover conteúdo após Atenciosamente, Att, Best regards, etc.)
+
+## Bugs reportados
+- [x] Templates não substituem variáveis ({{nome_marca}}, {{nome_influenciador}}, etc.)
+- [x] Threading de email não está funcionando (emails chegam separados) - Corrigido: agora salva Message-ID dos emails recebidos

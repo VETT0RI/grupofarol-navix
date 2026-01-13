@@ -668,7 +668,10 @@ const webhookRouter = router({
       html: z.string().optional(),
       sender_ip: z.string().optional(),
       attachments: z.number().optional(),
-      envelope: z.string().optional()
+      envelope: z.string().optional(),
+      'Message-Id': z.string().optional(), // Header do email original
+      'In-Reply-To': z.string().optional(),
+      'References': z.string().optional()
     }))
     .mutation(async ({ input }) => {
       console.log("[Webhook] Received inbound email:", input.to);
@@ -708,6 +711,9 @@ const webhookRouter = router({
           subject: input.subject,
           bodyText: cleanedContent.bodyText,
           bodyHtml: cleanedContent.bodyHtml,
+          messageId: input['Message-Id'],
+          inReplyTo: input['In-Reply-To'],
+          references: input['References'],
           sentAt: new Date()
         });
         
@@ -782,6 +788,7 @@ const webhookRouter = router({
         subject: input.subject,
         bodyText: cleanedInitialContent.bodyText,
         bodyHtml: cleanedInitialContent.bodyHtml,
+        messageId: input['Message-Id'],
         sentAt: new Date()
       });
 
