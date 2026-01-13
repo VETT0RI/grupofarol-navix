@@ -210,3 +210,4 @@
 ## Ajustes de UI
 - [x] Centralizar logo na barra lateral esquerda
 - [x] Adicionar efeito de hover com zoom na logo
+- [x] Adicionar efeito de hover com zoom nos cards das propostas

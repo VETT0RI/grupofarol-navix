@@ -473,7 +473,7 @@ export default function Home() {
                       proposalsByStatus[status].map(proposal => (
                         <Card 
                           key={proposal.id} 
-                          className="kanban-card cursor-grab active:cursor-grabbing"
+                          className="kanban-card cursor-grab active:cursor-grabbing transition-all duration-300 ease-out hover:scale-[1.02] hover:shadow-lg hover:z-10"
                           draggable
                           onDragStart={(e) => {
                             e.dataTransfer.setData('proposalId', proposal.id.toString());
