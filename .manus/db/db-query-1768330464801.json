@@ -1,0 +1,30 @@
+{
+  "query": "SHOW CREATE TABLE influencers;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SHOW CREATE TABLE influencers;",
+  "rows": [
+    {
+      "Table": "influencers",
+      "Create Table": "CREATE TABLE `influencers` ("
+    }
+  ],
+  "messages": [
+    "  `id` int(11) NOT NULL AUTO_INCREMENT,",
+    "  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `email` varchar(320) COLLATE utf8mb4_unicode_ci NOT NULL,",
+    "  `instagramHandle` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `youtubeChannel` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `tiktokHandle` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `followers` int(11) DEFAULT '0',",
+    "  `category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `notes` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,",
+    "  `isActive` tinyint(1) NOT NULL DEFAULT '1',",
+    "  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,",
+    "  `updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,",
+    "  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,",
+    "  UNIQUE KEY `influencers_email_unique` (`email`)",
+    ") ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=60001"
+  ],
+  "stdout": "Table\tCreate Table\ninfluencers\tCREATE TABLE `influencers` (\n  `id` int(11) NOT NULL AUTO_INCREMENT,\n  `name` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `email` varchar(320) COLLATE utf8mb4_unicode_ci NOT NULL,\n  `instagramHandle` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `youtubeChannel` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `tiktokHandle` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `followers` int(11) DEFAULT '0',\n  `category` varchar(100) COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `notes` text COLLATE utf8mb4_unicode_ci DEFAULT NULL,\n  `isActive` tinyint(1) NOT NULL DEFAULT '1',\n  `createdAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP,\n  `updatedAt` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,\n  PRIMARY KEY (`id`) /*T![clustered_index] CLUSTERED */,\n  UNIQUE KEY `influencers_email_unique` (`email`)\n) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci AUTO_INCREMENT=60001\n",
+  "stderr": "",
+  "execution_time_ms": 145
+}

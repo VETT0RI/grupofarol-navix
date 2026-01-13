@@ -120,3 +120,4 @@
 ## Bugs reportados
 - [x] Templates não substituem variáveis ({{nome_marca}}, {{nome_influenciador}}, etc.)
 - [x] Threading de email não está funcionando (emails chegam separados) - Corrigido: agora salva Message-ID dos emails recebidos
+- [x] Corrigir erro ao criar influenciador (email duplicado - adicionada validação e mensagem clara)

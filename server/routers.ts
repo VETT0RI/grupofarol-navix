@@ -103,6 +103,15 @@ const influencerRouter = router({
       notes: z.string().optional(),
     }))
     .mutation(async ({ input }) => {
+      // Verificar se já existe um influenciador com este email
+      const existingInfluencer = await db.getInfluencerByEmail(input.email);
+      if (existingInfluencer) {
+        throw new TRPCError({
+          code: 'CONFLICT',
+          message: `Já existe um influenciador cadastrado com o email ${input.email}`
+        });
+      }
+      
       const { inboundEmail, ...influencerData } = input;
       const id = await db.createInfluencer(influencerData);
       
