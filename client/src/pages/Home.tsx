@@ -40,7 +40,13 @@ import {
   Check,
   X,
   Search,
-  Copy
+  Copy,
+  Paperclip,
+  Download,
+  File,
+  Image,
+  FileVideo,
+  FileAudio
 } from "lucide-react";
 import { useState, useMemo } from "react";
 import { format, formatDistanceToNow } from "date-fns";
@@ -89,6 +95,8 @@ export default function Home() {
   const [newNote, setNewNote] = useState("");
   const [replySubject, setReplySubject] = useState("");
   const [replyBody, setReplyBody] = useState("");
+  const [replyAttachments, setReplyAttachments] = useState<File[]>([]);
+  const [isUploadingAttachments, setIsUploadingAttachments] = useState(false);
   const [activeTab, setActiveTab] = useState("details");
   const [isEditingBrand, setIsEditingBrand] = useState(false);
   const [editBrandName, setEditBrandName] = useState("");
@@ -198,13 +206,77 @@ export default function Home() {
     addNote.mutate({ id: selectedProposal, note: newNote });
   };
 
-  const handleSendReply = () => {
+  const handleSendReply = async () => {
     if (!selectedProposal || !replySubject.trim() || !replyBody.trim()) return;
+    
+    // Upload attachments first if any
+    let attachmentUrls: Array<{ fileName: string; fileUrl: string; fileType: string; fileSize: number }> = [];
+    
+    if (replyAttachments.length > 0) {
+      setIsUploadingAttachments(true);
+      try {
+        // Upload each file to S3 via API
+        for (const file of replyAttachments) {
+          const formData = new FormData();
+          formData.append('file', file);
+          
+          const response = await fetch('/api/upload-attachment', {
+            method: 'POST',
+            body: formData
+          });
+          
+          if (response.ok) {
+            const result = await response.json();
+            attachmentUrls.push({
+              fileName: file.name,
+              fileUrl: result.url,
+              fileType: file.type,
+              fileSize: file.size
+            });
+          } else {
+            throw new Error(`Falha ao enviar ${file.name}`);
+          }
+        }
+      } catch (error) {
+        toast.error('Erro ao enviar anexos');
+        setIsUploadingAttachments(false);
+        return;
+      }
+      setIsUploadingAttachments(false);
+    }
+    
     sendReply.mutate({
       proposalId: selectedProposal,
       subject: replySubject,
-      bodyText: replyBody
+      bodyText: replyBody,
+      attachments: attachmentUrls.length > 0 ? attachmentUrls : undefined
     });
+    
+    // Clear attachments after sending
+    setReplyAttachments([]);
+  };
+  
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    
+    const newFiles = Array.from(files);
+    const maxSize = 25 * 1024 * 1024; // 25MB
+    
+    const validFiles = newFiles.filter(file => {
+      if (file.size > maxSize) {
+        toast.error(`${file.name} excede o limite de 25MB`);
+        return false;
+      }
+      return true;
+    });
+    
+    setReplyAttachments(prev => [...prev, ...validFiles]);
+    e.target.value = ''; // Reset input
+  };
+  
+  const removeAttachment = (index: number) => {
+    setReplyAttachments(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleUseTemplate = (template: any) => {
@@ -613,6 +685,59 @@ export default function Home() {
                         </Card>
                       )}
 
+                      {/* Attachments */}
+                      {proposalDetails.attachments && proposalDetails.attachments.length > 0 && (
+                        <Card>
+                          <CardHeader className="pb-3">
+                            <CardTitle className="text-sm font-medium flex items-center gap-2">
+                              <Paperclip className="h-4 w-4" />
+                              Anexos ({proposalDetails.attachments.length})
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent>
+                            <div className="grid gap-2">
+                              {proposalDetails.attachments.map((attachment: any) => {
+                                const getFileIcon = (mimeType: string) => {
+                                  if (mimeType?.startsWith('image/')) return <Image className="h-4 w-4" />;
+                                  if (mimeType?.startsWith('video/')) return <FileVideo className="h-4 w-4" />;
+                                  if (mimeType?.startsWith('audio/')) return <FileAudio className="h-4 w-4" />;
+                                  return <File className="h-4 w-4" />;
+                                };
+                                
+                                const formatFileSize = (bytes: number) => {
+                                  if (!bytes) return '';
+                                  if (bytes < 1024) return `${bytes} B`;
+                                  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+                                  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+                                };
+                                
+                                return (
+                                  <a
+                                    key={attachment.id}
+                                    href={attachment.fileUrl}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-3 p-3 rounded-lg border bg-muted/30 hover:bg-muted/50 transition-colors group"
+                                  >
+                                    <div className="p-2 rounded-md bg-background">
+                                      {getFileIcon(attachment.fileType)}
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="text-sm font-medium truncate">{attachment.fileName}</p>
+                                      <p className="text-xs text-muted-foreground">
+                                        {formatFileSize(attachment.fileSize)}
+                                        {attachment.fileType && ` • ${attachment.fileType.split('/')[1]?.toUpperCase()}`}
+                                      </p>
+                                    </div>
+                                    <Download className="h-4 w-4 text-muted-foreground opacity-0 group-hover:opacity-100 transition-opacity" />
+                                  </a>
+                                );
+                              })}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
+
                       {/* Email Content */}
                       <Card>
                         <CardHeader className="pb-3">
@@ -801,14 +926,61 @@ export default function Home() {
                               rows={8}
                             />
                           </div>
+                          
+                          {/* Attachments */}
+                          <div className="space-y-2">
+                            <Label>Anexos</Label>
+                            <div className="flex flex-wrap gap-2">
+                              {replyAttachments.map((file, index) => (
+                                <div 
+                                  key={index}
+                                  className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-md text-sm"
+                                >
+                                  <Paperclip className="h-3.5 w-3.5" />
+                                  <span className="truncate max-w-[150px]">{file.name}</span>
+                                  <span className="text-xs text-muted-foreground">
+                                    ({(file.size / 1024).toFixed(0)} KB)
+                                  </span>
+                                  <button
+                                    type="button"
+                                    onClick={() => removeAttachment(index)}
+                                    className="text-muted-foreground hover:text-destructive transition-colors"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              ))}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <input
+                                type="file"
+                                id="attachment-input"
+                                multiple
+                                onChange={handleFileSelect}
+                                className="hidden"
+                              />
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => document.getElementById('attachment-input')?.click()}
+                              >
+                                <Paperclip className="h-4 w-4 mr-2" />
+                                Adicionar anexo
+                              </Button>
+                              <span className="text-xs text-muted-foreground">
+                                Máx. 25MB por arquivo
+                              </span>
+                            </div>
+                          </div>
 
                           <Button 
                             onClick={handleSendReply}
-                            disabled={!replySubject.trim() || !replyBody.trim() || sendReply.isPending}
+                            disabled={!replySubject.trim() || !replyBody.trim() || sendReply.isPending || isUploadingAttachments}
                             className="w-full"
                           >
                             <Send className="h-4 w-4 mr-2" />
-                            {sendReply.isPending ? "Enviando..." : "Enviar resposta"}
+                            {isUploadingAttachments ? "Enviando anexos..." : sendReply.isPending ? "Enviando..." : "Enviar resposta"}
                           </Button>
 
                           <p className="text-xs text-muted-foreground text-center">

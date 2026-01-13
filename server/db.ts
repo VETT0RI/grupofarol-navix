@@ -8,7 +8,8 @@ import {
   proposalInteractions, InsertProposalInteraction,
   responseTemplates, InsertResponseTemplate,
   emailConfigurations, InsertEmailConfiguration,
-  emailMessages, InsertEmailMessage, EmailMessage
+  emailMessages, InsertEmailMessage, EmailMessage,
+  emailAttachments, InsertEmailAttachment, EmailAttachment
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -772,4 +773,64 @@ export async function getNewProposalIds(influencerIds?: number[]): Promise<numbe
     .orderBy(desc(proposals.receivedAt));
 
   return result.map(r => r.id);
+}
+
+
+// ============================================
+// EMAIL ATTACHMENTS HELPERS
+// ============================================
+
+// Criar anexo
+export async function createEmailAttachment(attachment: InsertEmailAttachment): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(emailAttachments).values(attachment);
+  return result[0].insertId;
+}
+
+// Criar múltiplos anexos
+export async function createEmailAttachments(attachments: InsertEmailAttachment[]): Promise<void> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  if (attachments.length === 0) return;
+  await db.insert(emailAttachments).values(attachments);
+}
+
+// Buscar anexos de uma proposta
+export async function getAttachmentsByProposal(proposalId: number): Promise<EmailAttachment[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(emailAttachments)
+    .where(eq(emailAttachments.proposalId, proposalId))
+    .orderBy(desc(emailAttachments.createdAt));
+}
+
+// Buscar anexos de uma mensagem específica
+export async function getAttachmentsByEmailMessage(emailMessageId: number): Promise<EmailAttachment[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(emailAttachments)
+    .where(eq(emailAttachments.emailMessageId, emailMessageId))
+    .orderBy(emailAttachments.createdAt);
+}
+
+// Contar anexos de uma proposta
+export async function countAttachmentsByProposal(proposalId: number): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+
+  const result = await db
+    .select({ count: sql<number>`count(*)`.as('count') })
+    .from(emailAttachments)
+    .where(eq(emailAttachments.proposalId, proposalId));
+
+  return result[0]?.count || 0;
 }

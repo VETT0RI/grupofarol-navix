@@ -8,6 +8,8 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import * as db from "../db";
+import multer from "multer";
+import { storagePut } from "../storage";
 
 function isPortAvailable(port: number): Promise<boolean> {
   return new Promise(resolve => {
@@ -37,20 +39,18 @@ async function startServer() {
   // OAuth callback under /api/oauth/callback
   registerOAuthRoutes(app);
   
-  // Mailgun Inbound Routes Webhook - receives form-urlencoded or multipart data
-  app.post('/api/webhook/inbound-email', express.urlencoded({ extended: true }), async (req, res) => {
+  // Configure multer for handling multipart form data (attachments)
+  const upload = multer({ 
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 25 * 1024 * 1024 } // 25MB limit per file
+  });
+
+  // Mailgun Inbound Routes Webhook - receives multipart/form-data with attachments
+  app.post('/api/webhook/inbound-email', upload.any(), async (req, res) => {
     try {
       console.log('[Webhook] Received inbound email from Mailgun');
       
-      // Mailgun sends data in a different format than SendGrid
-      // recipient = email address that received the message
-      // sender = email address of the sender
-      // from = formatted sender (Name <email>)
-      // subject = email subject
-      // body-plain = plain text body
-      // body-html = HTML body (if available)
-      // stripped-text = text without quoted parts
-      // attachment-count = number of attachments
+      // Mailgun sends data in multipart/form-data format
       const { 
         recipient, 
         sender, 
@@ -66,6 +66,39 @@ async function startServer() {
         signature
       } = req.body;
       
+      // Process attachments if any
+      const files = req.files as Express.Multer.File[] || [];
+      const attachmentData: Array<{ fileName: string; fileType: string; fileSize: number; fileUrl: string; fileKey: string }> = [];
+      
+      if (files.length > 0) {
+        console.log(`[Webhook] Processing ${files.length} attachments`);
+        
+        for (const file of files) {
+          try {
+            // Generate unique key for S3
+            const timestamp = Date.now();
+            const randomSuffix = Math.random().toString(36).substring(2, 8);
+            const sanitizedName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+            const fileKey = `email-attachments/${timestamp}-${randomSuffix}-${sanitizedName}`;
+            
+            // Upload to S3
+            const { url } = await storagePut(fileKey, file.buffer, file.mimetype);
+            
+            attachmentData.push({
+              fileName: file.originalname,
+              fileType: file.mimetype,
+              fileSize: file.size,
+              fileUrl: url,
+              fileKey: fileKey
+            });
+            
+            console.log(`[Webhook] Uploaded attachment: ${file.originalname} -> ${url}`);
+          } catch (uploadError) {
+            console.error(`[Webhook] Failed to upload attachment ${file.originalname}:`, uploadError);
+          }
+        }
+      }
+      
       // Import the webhook handler from routers
       const { appRouter } = await import('../routers');
       const caller = appRouter.createCaller({ user: null, req, res } as any);
@@ -78,7 +111,8 @@ async function startServer() {
         html: bodyHtml || '',
         sender_ip: '',
         attachments: parseInt(attachmentCount) || 0,
-        envelope: JSON.stringify({ from: sender, to: recipient })
+        envelope: JSON.stringify({ from: sender, to: recipient }),
+        attachmentData: attachmentData.length > 0 ? JSON.stringify(attachmentData) : undefined
       });
       
       // Mailgun expects a 200 response to confirm receipt
@@ -89,6 +123,37 @@ async function startServer() {
       res.status(200).json({ success: false, error: 'Internal server error' });
     }
   });
+  // Upload attachment endpoint for email replies
+  app.post('/api/upload-attachment', upload.single('file'), async (req, res) => {
+    try {
+      const file = req.file;
+      if (!file) {
+        return res.status(400).json({ error: 'No file uploaded' });
+      }
+      
+      // Generate unique file key
+      const timestamp = Date.now();
+      const randomSuffix = Math.random().toString(36).substring(2, 8);
+      const sanitizedFileName = file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const fileKey = `attachments/${timestamp}-${randomSuffix}-${sanitizedFileName}`;
+      
+      // Upload to S3
+      const { url } = await storagePut(fileKey, file.buffer, file.mimetype);
+      
+      res.json({
+        success: true,
+        url,
+        fileKey,
+        fileName: file.originalname,
+        fileType: file.mimetype,
+        fileSize: file.size
+      });
+    } catch (error) {
+      console.error('[Upload] Error uploading attachment:', error);
+      res.status(500).json({ error: 'Failed to upload file' });
+    }
+  });
+  
   // tRPC API
   app.use(
     "/api/trpc",

@@ -219,3 +219,27 @@ export const emailMessages = mysqlTable("email_messages", {
 
 export type EmailMessage = typeof emailMessages.$inferSelect;
 export type InsertEmailMessage = typeof emailMessages.$inferInsert;
+
+// ============================================
+// EMAIL ATTACHMENTS - Attachments for emails
+// ============================================
+export const emailAttachments = mysqlTable("email_attachments", {
+  id: int("id").autoincrement().primaryKey(),
+  proposalId: int("proposalId").notNull(),
+  emailMessageId: int("emailMessageId"), // Null for original proposal email
+  
+  // File data
+  fileName: varchar("fileName", { length: 255 }).notNull(),
+  fileType: varchar("fileType", { length: 100 }), // MIME type
+  fileSize: int("fileSize"), // Size in bytes
+  fileUrl: varchar("fileUrl", { length: 1000 }).notNull(), // S3 URL
+  fileKey: varchar("fileKey", { length: 500 }).notNull(), // S3 key for reference
+  
+  // Direction: inbound (received) or outbound (sent)
+  direction: mysqlEnum("direction", ["inbound", "outbound"]).notNull(),
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+});
+
+export type EmailAttachment = typeof emailAttachments.$inferSelect;
+export type InsertEmailAttachment = typeof emailAttachments.$inferInsert;

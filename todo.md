@@ -181,3 +181,13 @@
 - [x] Adicionar botão de copiar número no card do Kanban
 - [x] Adicionar botão de copiar número no modal de detalhes
 - [x] Exibir toast de confirmação ao copiar
+
+
+## Sistema de anexos
+- [x] Criar tabela de anexos no banco de dados (attachments)
+- [x] Processar e salvar anexos recebidos via webhook de email
+- [x] Exibir indicador de anexos no card do Kanban
+- [x] Exibir lista de anexos no modal de detalhes da proposta
+- [x] Permitir download de anexos recebidos
+- [x] Implementar upload de anexos ao responder email
+- [ ] Enviar anexos junto com a resposta via Mailgun (pendente integração)

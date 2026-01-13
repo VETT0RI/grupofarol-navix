@@ -233,6 +233,7 @@ const proposalRouter = router({
       const influencer = await db.getInfluencerById(proposal.influencerId);
       const interactions = await db.getProposalInteractions(input.id);
       const emailHistory = await db.getEmailMessagesByProposal(input.id);
+      const attachments = await db.getAttachmentsByProposal(input.id);
       
       return { 
         ...proposal, 
@@ -244,7 +245,8 @@ const proposalRouter = router({
         emailHistory: emailHistory.map(e => ({
           ...e.message,
           sentByUser: e.sentByUser
-        }))
+        })),
+        attachments
       };
     }),
 
@@ -343,7 +345,13 @@ const proposalRouter = router({
       proposalId: z.number(),
       subject: z.string().min(1),
       bodyText: z.string().min(1),
-      bodyHtml: z.string().optional()
+      bodyHtml: z.string().optional(),
+      attachments: z.array(z.object({
+        fileName: z.string(),
+        fileUrl: z.string(),
+        fileType: z.string(),
+        fileSize: z.number()
+      })).optional()
     }))
     .mutation(async ({ input, ctx }) => {
       const proposal = await db.getProposalById(input.proposalId);
@@ -377,7 +385,7 @@ const proposalRouter = router({
       const newMessageId = `<${Date.now()}.${Math.random().toString(36).substring(2)}@${domain}>`;
 
       // Registrar a mensagem enviada no histórico
-      await db.createEmailMessage({
+      const emailMessageId = await db.createEmailMessage({
         proposalId: input.proposalId,
         direction: 'outbound',
         fromEmail: emailConfig.inboundEmail,
@@ -392,6 +400,22 @@ const proposalRouter = router({
         sentByUserId: ctx.user.id,
         sentAt: new Date()
       });
+      
+      // Salvar anexos se houver
+      if (input.attachments && input.attachments.length > 0) {
+        await db.createEmailAttachments(
+          input.attachments.map(att => ({
+            proposalId: input.proposalId,
+            emailMessageId: emailMessageId,
+            fileName: att.fileName,
+            fileType: att.fileType,
+            fileSize: att.fileSize,
+            fileUrl: att.fileUrl,
+            fileKey: att.fileUrl.split('/').pop() || att.fileName,
+            direction: 'outbound' as const
+          }))
+        );
+      }
 
       // Registrar interação
       await db.createProposalInteraction({
@@ -845,7 +869,8 @@ const webhookRouter = router({
       envelope: z.string().optional(),
       'Message-Id': z.string().optional(), // Header do email original
       'In-Reply-To': z.string().optional(),
-      'References': z.string().optional()
+      'References': z.string().optional(),
+      attachmentData: z.string().optional() // JSON stringified array of attachment info
     }))
     .mutation(async ({ input }) => {
       console.log("[Webhook] Received inbound email:", input.to);
@@ -890,7 +915,7 @@ const webhookRouter = router({
         const cleanedContent = cleanEmailContent(input.text || '', input.html);
         
         // Registrar a mensagem recebida
-        await db.createEmailMessage({
+        const replyEmailMessageId = await db.createEmailMessage({
           proposalId: existingProposal.id,
           direction: 'inbound',
           fromEmail: senderEmail,
@@ -904,6 +929,37 @@ const webhookRouter = router({
           references: input['References'],
           sentAt: new Date()
         });
+        
+        // Salvar anexos da resposta se houver
+        if (input.attachmentData) {
+          try {
+            const attachments = JSON.parse(input.attachmentData) as Array<{
+              fileName: string;
+              fileType: string;
+              fileSize: number;
+              fileUrl: string;
+              fileKey: string;
+            }>;
+            
+            if (attachments.length > 0) {
+              await db.createEmailAttachments(
+                attachments.map(att => ({
+                  proposalId: existingProposal.id,
+                  emailMessageId: replyEmailMessageId,
+                  fileName: att.fileName,
+                  fileType: att.fileType,
+                  fileSize: att.fileSize,
+                  fileUrl: att.fileUrl,
+                  fileKey: att.fileKey,
+                  direction: 'inbound' as const
+                }))
+              );
+              console.log(`[Webhook] Saved ${attachments.length} attachments for reply to proposal ${existingProposal.id}`);
+            }
+          } catch (e) {
+            console.error('[Webhook] Error parsing/saving reply attachments:', e);
+          }
+        }
         
         // Mudar status para 'nova_resposta' se estava aguardando
         if (existingProposal.status === 'aguardando_resposta' || existingProposal.status === 'em_analise' || existingProposal.status === 'proposta_enviada' || existingProposal.status === 'em_negociacao') {
@@ -969,7 +1025,7 @@ const webhookRouter = router({
       const cleanedInitialContent = cleanEmailContent(input.text || '', input.html);
       
       // Registrar a mensagem inicial
-      await db.createEmailMessage({
+      const emailMessageId = await db.createEmailMessage({
         proposalId,
         direction: 'inbound',
         fromEmail: senderEmail,
@@ -981,6 +1037,37 @@ const webhookRouter = router({
         messageId: input['Message-Id'],
         sentAt: new Date()
       });
+
+      // Salvar anexos se houver
+      if (input.attachmentData) {
+        try {
+          const attachments = JSON.parse(input.attachmentData) as Array<{
+            fileName: string;
+            fileType: string;
+            fileSize: number;
+            fileUrl: string;
+            fileKey: string;
+          }>;
+          
+          if (attachments.length > 0) {
+            await db.createEmailAttachments(
+              attachments.map(att => ({
+                proposalId,
+                emailMessageId,
+                fileName: att.fileName,
+                fileType: att.fileType,
+                fileSize: att.fileSize,
+                fileUrl: att.fileUrl,
+                fileKey: att.fileKey,
+                direction: 'inbound' as const
+              }))
+            );
+            console.log(`[Webhook] Saved ${attachments.length} attachments for proposal ${proposalId}`);
+          }
+        } catch (e) {
+          console.error('[Webhook] Error parsing/saving attachments:', e);
+        }
+      }
 
       // Registrar interação inicial
       await db.createProposalInteraction({
