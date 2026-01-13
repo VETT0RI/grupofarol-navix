@@ -1,0 +1,1 @@
+ALTER TABLE `proposals` MODIFY COLUMN `classification` enum('proposta_comercial','spam','fa','parceria','teste','outros') DEFAULT 'proposta_comercial';

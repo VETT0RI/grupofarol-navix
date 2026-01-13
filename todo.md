@@ -104,3 +104,6 @@
 ## Bug Fix - Status não reconhecidos
 - [x] Atualizar validação Zod no router para incluir os novos status (aguardando_resposta, nova_resposta)
 - [x] Corrigir erro de query com id null (provavelmente no getById de proposta)
+
+## Nova Categoria de Classificação
+- [x] Adicionar categoria "teste" às opções de classificação de propostas

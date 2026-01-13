@@ -1,0 +1,15 @@
+{
+  "query": "SELECT id, subject, classification FROM proposals;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT id, subject, classification FROM proposals;",
+  "rows": [
+    {
+      "id": "1",
+      "subject": "Teste2",
+      "classification": "teste"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tsubject\tclassification\n1\tTeste2\tteste\n",
+  "stderr": "",
+  "execution_time_ms": 51
+}

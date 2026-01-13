@@ -61,6 +61,7 @@ const CLASSIFICATION_LABELS: Record<string, string> = {
   spam: "Spam",
   fa: "Fã",
   parceria: "Parceria",
+  teste: "Teste",
   outros: "Outros",
 };
 

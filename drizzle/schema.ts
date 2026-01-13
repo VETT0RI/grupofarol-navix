@@ -75,6 +75,7 @@ export const proposals = mysqlTable("proposals", {
     "spam",
     "fa",
     "parceria",
+    "teste",
     "outros"
   ]).default("proposta_comercial"),
   aiSummary: text("aiSummary"), // Resumo gerado pela IA
