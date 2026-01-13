@@ -206,3 +206,6 @@
 - [x] Implementar zona de drag & drop na área de resposta
 - [x] Feedback visual ao arrastar arquivos sobre a área
 - [x] Validar tipos e tamanhos de arquivos no drop
+
+## Ajustes de UI
+- [x] Centralizar logo na barra lateral esquerda
