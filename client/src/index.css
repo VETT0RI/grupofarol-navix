@@ -42,76 +42,112 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* Tema Claro - Grupo Farol */
 :root {
-  /* Farol brand - Orange/Amber tones */
-  --primary: oklch(0.65 0.18 45);
+  /* Primary: Rosa/Magenta vibrante do Grupo Farol */
+  --primary: oklch(0.55 0.25 350);
   --primary-foreground: oklch(0.98 0 0);
-  --sidebar-primary: oklch(0.65 0.18 45);
+  --sidebar-primary: oklch(0.55 0.25 350);
   --sidebar-primary-foreground: oklch(0.98 0 0);
-  --chart-1: oklch(0.7 0.15 45);
-  --chart-2: oklch(0.65 0.18 45);
-  --chart-3: oklch(0.6 0.2 45);
-  --chart-4: oklch(0.55 0.18 45);
-  --chart-5: oklch(0.5 0.15 45);
+  
+  /* Charts com cores do Grupo Farol */
+  --chart-1: oklch(0.55 0.25 350);
+  --chart-2: oklch(0.65 0.2 30);
+  --chart-3: oklch(0.7 0.15 160);
+  --chart-4: oklch(0.6 0.2 250);
+  --chart-5: oklch(0.5 0.15 280);
+  
   --radius: 0.5rem;
-  --background: oklch(0.985 0.002 250);
-  --foreground: oklch(0.2 0.02 250);
+  
+  /* Backgrounds claros */
+  --background: oklch(0.98 0.002 250);
+  --foreground: oklch(0.15 0.02 250);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 250);
+  --card-foreground: oklch(0.15 0.02 250);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 250);
+  --popover-foreground: oklch(0.15 0.02 250);
+  
+  /* Secondary */
   --secondary: oklch(0.96 0.005 250);
-  --secondary-foreground: oklch(0.35 0.02 250);
+  --secondary-foreground: oklch(0.25 0.02 250);
+  
+  /* Muted */
   --muted: oklch(0.95 0.005 250);
-  --muted-foreground: oklch(0.5 0.02 250);
-  --accent: oklch(0.95 0.01 45);
-  --accent-foreground: oklch(0.3 0.05 45);
+  --muted-foreground: oklch(0.45 0.02 250);
+  
+  /* Accent: Verde menta do Grupo Farol */
+  --accent: oklch(0.92 0.04 160);
+  --accent-foreground: oklch(0.25 0.05 160);
+  
+  /* Destructive */
   --destructive: oklch(0.55 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
+  
+  /* Borders */
   --border: oklch(0.9 0.005 250);
   --input: oklch(0.9 0.005 250);
-  --ring: oklch(0.65 0.18 45);
-  --sidebar: oklch(0.98 0.002 250);
-  --sidebar-foreground: oklch(0.2 0.02 250);
-  --sidebar-accent: oklch(0.95 0.01 45);
-  --sidebar-accent-foreground: oklch(0.3 0.05 45);
+  --ring: oklch(0.55 0.25 350);
+  
+  /* Sidebar */
+  --sidebar: oklch(0.97 0.002 250);
+  --sidebar-foreground: oklch(0.15 0.02 250);
+  --sidebar-accent: oklch(0.94 0.03 350);
+  --sidebar-accent-foreground: oklch(0.25 0.05 350);
   --sidebar-border: oklch(0.9 0.005 250);
-  --sidebar-ring: oklch(0.65 0.18 45);
+  --sidebar-ring: oklch(0.55 0.25 350);
 }
 
+/* Tema Escuro - Grupo Farol (baseado no site original) */
 .dark {
-  --primary: oklch(0.7 0.16 45);
-  --primary-foreground: oklch(0.15 0.02 45);
-  --sidebar-primary: oklch(0.7 0.16 45);
-  --sidebar-primary-foreground: oklch(0.15 0.02 45);
-  --background: oklch(0.15 0.015 250);
-  --foreground: oklch(0.92 0.005 250);
-  --card: oklch(0.2 0.015 250);
-  --card-foreground: oklch(0.92 0.005 250);
-  --popover: oklch(0.2 0.015 250);
-  --popover-foreground: oklch(0.92 0.005 250);
-  --secondary: oklch(0.25 0.015 250);
-  --secondary-foreground: oklch(0.85 0.005 250);
-  --muted: oklch(0.28 0.015 250);
-  --muted-foreground: oklch(0.65 0.015 250);
-  --accent: oklch(0.3 0.03 45);
-  --accent-foreground: oklch(0.9 0.01 45);
-  --destructive: oklch(0.6 0.2 25);
+  /* Primary: Rosa/Magenta vibrante */
+  --primary: oklch(0.65 0.25 350);
+  --primary-foreground: oklch(0.98 0 0);
+  --sidebar-primary: oklch(0.65 0.25 350);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  
+  /* Backgrounds escuros (preto como no site original) */
+  --background: oklch(0.1 0.01 250);
+  --foreground: oklch(0.95 0.005 250);
+  --card: oklch(0.14 0.01 250);
+  --card-foreground: oklch(0.95 0.005 250);
+  --popover: oklch(0.14 0.01 250);
+  --popover-foreground: oklch(0.95 0.005 250);
+  
+  /* Secondary */
+  --secondary: oklch(0.2 0.01 250);
+  --secondary-foreground: oklch(0.9 0.005 250);
+  
+  /* Muted */
+  --muted: oklch(0.22 0.01 250);
+  --muted-foreground: oklch(0.65 0.01 250);
+  
+  /* Accent: Verde menta do Grupo Farol */
+  --accent: oklch(0.35 0.08 160);
+  --accent-foreground: oklch(0.9 0.02 160);
+  
+  /* Destructive */
+  --destructive: oklch(0.6 0.22 25);
   --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.3 0.01 250);
-  --input: oklch(0.3 0.01 250);
-  --ring: oklch(0.7 0.16 45);
-  --chart-1: oklch(0.75 0.14 45);
-  --chart-2: oklch(0.7 0.16 45);
-  --chart-3: oklch(0.65 0.18 45);
-  --chart-4: oklch(0.6 0.16 45);
-  --chart-5: oklch(0.55 0.14 45);
-  --sidebar: oklch(0.18 0.015 250);
-  --sidebar-foreground: oklch(0.92 0.005 250);
-  --sidebar-accent: oklch(0.28 0.02 45);
-  --sidebar-accent-foreground: oklch(0.92 0.01 45);
-  --sidebar-border: oklch(0.3 0.01 250);
-  --sidebar-ring: oklch(0.7 0.16 45);
+  
+  /* Borders */
+  --border: oklch(0.25 0.01 250);
+  --input: oklch(0.25 0.01 250);
+  --ring: oklch(0.65 0.25 350);
+  
+  /* Charts */
+  --chart-1: oklch(0.65 0.25 350);
+  --chart-2: oklch(0.7 0.18 30);
+  --chart-3: oklch(0.75 0.12 160);
+  --chart-4: oklch(0.65 0.18 250);
+  --chart-5: oklch(0.55 0.15 280);
+  
+  /* Sidebar escura */
+  --sidebar: oklch(0.12 0.01 250);
+  --sidebar-foreground: oklch(0.95 0.005 250);
+  --sidebar-accent: oklch(0.25 0.06 350);
+  --sidebar-accent-foreground: oklch(0.95 0.01 350);
+  --sidebar-border: oklch(0.25 0.01 250);
+  --sidebar-ring: oklch(0.65 0.25 350);
 }
 
 @layer base {

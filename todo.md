@@ -50,3 +50,9 @@
 
 ## Testes
 - [x] Testes unitários das APIs principais
+
+
+## Atualizações de Design
+- [x] Adicionar logo oficial do Grupo Farol
+- [x] Atualizar paleta de cores baseada no site grupofarol.com
+- [x] Implementar alternância entre tema claro e escuro
