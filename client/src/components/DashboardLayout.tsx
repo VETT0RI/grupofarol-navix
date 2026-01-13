@@ -85,15 +85,44 @@ function MenuItemsWithBadge({
   setLocation: (path: string) => void;
   isCollapsed: boolean;
 }) {
+  // Contadores para badges
   const { data: otherEmailsCount } = trpc.proposal.countOtherEmails.useQuery(undefined, {
-    refetchInterval: 30000, // Atualiza a cada 30 segundos
+    refetchInterval: 30000,
   });
+  
+  const { data: newProposalsCount } = trpc.proposal.countNewProposals.useQuery(undefined, {
+    refetchInterval: 30000,
+  });
+  
+  const { data: deletedEmails } = trpc.proposal.listDeleted.useQuery(undefined, {
+    refetchInterval: 60000,
+  });
+
+  // Calcular total de novas propostas (nova + nova_resposta)
+  const totalNewProposals = (newProposalsCount?.newCount || 0) + (newProposalsCount?.newResponseCount || 0);
+  const deletedCount = deletedEmails?.length || 0;
 
   return (
     <SidebarMenu className="px-2 py-1">
       {menuItems.map(item => {
         const isActive = location === item.path;
-        const showBadge = item.path === '/outros-emails' && otherEmailsCount && otherEmailsCount.count > 0;
+        
+        // Determinar qual badge mostrar
+        let badgeCount = 0;
+        let badgeStyle = "";
+        
+        if (item.path === '/' && totalNewProposals > 0) {
+          badgeCount = totalNewProposals;
+          badgeStyle = "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400";
+        } else if (item.path === '/outros-emails' && otherEmailsCount && otherEmailsCount.count > 0) {
+          badgeCount = otherEmailsCount.count;
+          badgeStyle = "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400";
+        } else if (item.path === '/lixeira' && deletedCount > 0) {
+          badgeCount = deletedCount;
+          badgeStyle = "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400";
+        }
+        
+        const showBadge = badgeCount > 0;
         
         return (
           <SidebarMenuItem key={item.path}>
@@ -111,9 +140,9 @@ function MenuItemsWithBadge({
                 {showBadge && !isCollapsed && (
                   <Badge 
                     variant="secondary" 
-                    className="h-5 min-w-5 px-1.5 text-xs bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400"
+                    className={`h-5 min-w-5 px-1.5 text-xs ${badgeStyle}`}
                   >
-                    {otherEmailsCount.count}
+                    {badgeCount}
                   </Badge>
                 )}
               </span>

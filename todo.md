@@ -159,3 +159,11 @@
 - [x] Implementar toast com opção de desfazer após exclusões
 - [x] Criar página de lixeira para emails excluídos
 - [x] Permitir restaurar emails da lixeira
+
+## Notificações em tempo real
+- [x] Criar endpoint para contar novas propostas (status "nova")
+- [x] Implementar sistema de polling para verificar novas propostas
+- [x] Solicitar permissão de browser notifications ao usuário
+- [x] Enviar notificação quando houver nova proposta
+- [x] Adicionar badge dinâmico no título da página (ex: "(3) Farol Propostas")
+- [x] Atualizar badge quando propostas forem visualizadas

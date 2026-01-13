@@ -580,6 +580,28 @@ const proposalRouter = router({
     const deletedCount = await db.deleteOldArchivedEmails(60);
     return { success: true, deletedCount };
   }),
+
+  // Contar novas propostas para notificações
+  countNewProposals: protectedProcedure.query(async ({ ctx }) => {
+    // Filtrar por permissão do usuário
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      return await db.countNewProposals();
+    }
+    
+    const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+    return await db.countNewProposals(userInfluencerIds);
+  }),
+
+  // Obter IDs das novas propostas para detectar chegadas
+  getNewProposalIds: protectedProcedure.query(async ({ ctx }) => {
+    // Filtrar por permissão do usuário
+    if (ctx.user.role === 'admin' || ctx.user.role === 'diretor') {
+      return await db.getNewProposalIds();
+    }
+    
+    const userInfluencerIds = await db.getUserAssignedInfluencerIds(ctx.user.id);
+    return await db.getNewProposalIds(userInfluencerIds);
+  }),
 });
 
 // ============================================

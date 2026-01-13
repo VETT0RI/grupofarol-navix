@@ -698,3 +698,60 @@ export async function getDeletedEmails(influencerIds?: number[]): Promise<Array<
 
   return result;
 }
+
+// ============================================
+// NOTIFICATION HELPERS
+// ============================================
+
+// Contar propostas com status "nova" ou "nova_resposta" (não excluídas)
+export async function countNewProposals(influencerIds?: number[]): Promise<{ newCount: number; newResponseCount: number }> {
+  const db = await getDb();
+  if (!db) return { newCount: 0, newResponseCount: 0 };
+
+  const conditions = [
+    isNull(proposals.deletedAt),
+    inArray(proposals.classification, ['proposta_comercial', 'parceria'])
+  ];
+  
+  if (influencerIds && influencerIds.length > 0) {
+    conditions.push(inArray(proposals.influencerId, influencerIds));
+  }
+
+  const result = await db
+    .select({
+      status: proposals.status,
+      count: sql<number>`count(*)`.as('count')
+    })
+    .from(proposals)
+    .where(and(...conditions))
+    .groupBy(proposals.status);
+
+  const newCount = result.find(r => r.status === 'nova')?.count || 0;
+  const newResponseCount = result.find(r => r.status === 'nova_resposta')?.count || 0;
+
+  return { newCount, newResponseCount };
+}
+
+// Obter IDs das propostas novas para comparação (detectar novas chegadas)
+export async function getNewProposalIds(influencerIds?: number[]): Promise<number[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const conditions = [
+    isNull(proposals.deletedAt),
+    inArray(proposals.classification, ['proposta_comercial', 'parceria']),
+    inArray(proposals.status, ['nova', 'nova_resposta'])
+  ];
+  
+  if (influencerIds && influencerIds.length > 0) {
+    conditions.push(inArray(proposals.influencerId, influencerIds));
+  }
+
+  const result = await db
+    .select({ id: proposals.id })
+    .from(proposals)
+    .where(and(...conditions))
+    .orderBy(desc(proposals.receivedAt));
+
+  return result.map(r => r.id);
+}
