@@ -61,6 +61,9 @@ export const proposals = mysqlTable("proposals", {
   id: int("id").autoincrement().primaryKey(),
   influencerId: int("influencerId").notNull(),
   
+  // Número sequencial da proposta (ex: #001, #042)
+  proposalNumber: int("proposalNumber").unique(),
+  
   // Email data
   senderEmail: varchar("senderEmail", { length: 320 }).notNull(),
   senderName: varchar("senderName", { length: 255 }),

@@ -275,8 +275,26 @@ export async function createProposal(data: InsertProposal) {
   const db = await getDb();
   if (!db) throw new Error("Database not available");
 
-  const result = await db.insert(proposals).values(data);
+  // Obter o próximo número de proposta
+  const nextNumber = await getNextProposalNumber();
+  
+  const result = await db.insert(proposals).values({
+    ...data,
+    proposalNumber: nextNumber
+  });
   return result[0].insertId;
+}
+
+// Obter o próximo número sequencial de proposta
+export async function getNextProposalNumber(): Promise<number> {
+  const db = await getDb();
+  if (!db) return 1;
+
+  const result = await db
+    .select({ maxNumber: sql<number>`COALESCE(MAX(${proposals.proposalNumber}), 0)` })
+    .from(proposals);
+
+  return (result[0]?.maxNumber || 0) + 1;
 }
 
 export async function updateProposal(id: number, data: Partial<InsertProposal>) {

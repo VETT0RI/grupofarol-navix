@@ -167,3 +167,10 @@
 - [x] Enviar notificação quando houver nova proposta
 - [x] Adicionar badge dinâmico no título da página (ex: "(3) Farol Propostas")
 - [x] Atualizar badge quando propostas forem visualizadas
+
+## ID numérico para propostas
+- [x] Adicionar campo proposalNumber ao schema (número sequencial único)
+- [x] Atualizar lógica de criação para gerar número sequencial automaticamente
+- [x] Exibir número da proposta nos cards do Kanban (ex: #001)
+- [x] Exibir número da proposta no modal de detalhes
+- [ ] Permitir busca por número da proposta (futuro)
