@@ -201,3 +201,8 @@
 - [x] Integrar lightbox na seção de anexos do modal
 - [x] Implementar compressão de imagens antes do upload (reduzir tamanho)
 - [x] Manter qualidade aceitável após compressão
+
+## Drag & drop de anexos
+- [x] Implementar zona de drag & drop na área de resposta
+- [x] Feedback visual ao arrastar arquivos sobre a área
+- [x] Validar tipos e tamanhos de arquivos no drop

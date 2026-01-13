@@ -47,7 +47,8 @@ import {
   Image,
   FileVideo,
   FileAudio,
-  Maximize2
+  Maximize2,
+  Upload
 } from "lucide-react";
 import { Lightbox } from "@/components/Lightbox";
 import { compressImage, isImage } from "@/lib/imageCompression";
@@ -105,6 +106,7 @@ export default function Home() {
   const [editBrandName, setEditBrandName] = useState("");
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [isDraggingFiles, setIsDraggingFiles] = useState(false);
 
   const { data: proposals, isLoading, refetch } = trpc.proposal.list.useQuery();
   const { data: influencers } = trpc.influencer.list.useQuery();
@@ -301,6 +303,50 @@ export default function Home() {
   
   const removeAttachment = (index: number) => {
     setReplyAttachments(prev => prev.filter((_, i) => i !== index));
+  };
+
+  // Drag & Drop handlers
+  const handleDragOver = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFiles(true);
+  };
+
+  const handleDragLeave = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    // Verificar se realmente saiu da área (não apenas entrou em um filho)
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX;
+    const y = e.clientY;
+    if (x < rect.left || x > rect.right || y < rect.top || y > rect.bottom) {
+      setIsDraggingFiles(false);
+    }
+  };
+
+  const handleDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setIsDraggingFiles(false);
+    
+    const files = e.dataTransfer.files;
+    if (!files || files.length === 0) return;
+    
+    const newFiles = Array.from(files);
+    const maxSize = 25 * 1024 * 1024; // 25MB
+    
+    const validFiles = newFiles.filter(file => {
+      if (file.size > maxSize) {
+        toast.error(`${file.name} excede o limite de 25MB`);
+        return false;
+      }
+      return true;
+    });
+    
+    if (validFiles.length > 0) {
+      setReplyAttachments(prev => [...prev, ...validFiles]);
+      toast.success(`${validFiles.length} arquivo(s) adicionado(s)`);
+    }
   };
 
   const handleUseTemplate = (template: any) => {
@@ -984,50 +1030,83 @@ export default function Home() {
                             />
                           </div>
                           
-                          {/* Attachments */}
+                          {/* Attachments with Drag & Drop */}
                           <div className="space-y-2">
                             <Label>Anexos</Label>
-                            <div className="flex flex-wrap gap-2">
-                              {replyAttachments.map((file, index) => (
-                                <div 
-                                  key={index}
-                                  className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-md text-sm"
-                                >
-                                  <Paperclip className="h-3.5 w-3.5" />
-                                  <span className="truncate max-w-[150px]">{file.name}</span>
-                                  <span className="text-xs text-muted-foreground">
-                                    ({(file.size / 1024).toFixed(0)} KB)
-                                  </span>
-                                  <button
-                                    type="button"
-                                    onClick={() => removeAttachment(index)}
-                                    className="text-muted-foreground hover:text-destructive transition-colors"
-                                  >
-                                    <X className="h-3.5 w-3.5" />
-                                  </button>
+                            
+                            {/* Drop Zone */}
+                            <div
+                              onDragOver={handleDragOver}
+                              onDragLeave={handleDragLeave}
+                              onDrop={handleDrop}
+                              className={`relative border-2 border-dashed rounded-lg p-4 transition-all ${
+                                isDraggingFiles 
+                                  ? 'border-primary bg-primary/5 scale-[1.02]' 
+                                  : 'border-muted-foreground/25 hover:border-muted-foreground/50'
+                              }`}
+                            >
+                              {/* Drag overlay */}
+                              {isDraggingFiles && (
+                                <div className="absolute inset-0 flex items-center justify-center bg-primary/10 rounded-lg z-10">
+                                  <div className="text-center">
+                                    <Upload className="h-8 w-8 mx-auto mb-2 text-primary animate-bounce" />
+                                    <p className="text-sm font-medium text-primary">Solte os arquivos aqui</p>
+                                  </div>
                                 </div>
-                              ))}
-                            </div>
-                            <div className="flex items-center gap-2">
-                              <input
-                                type="file"
-                                id="attachment-input"
-                                multiple
-                                onChange={handleFileSelect}
-                                className="hidden"
-                              />
-                              <Button
-                                type="button"
-                                variant="outline"
-                                size="sm"
-                                onClick={() => document.getElementById('attachment-input')?.click()}
-                              >
-                                <Paperclip className="h-4 w-4 mr-2" />
-                                Adicionar anexo
-                              </Button>
-                              <span className="text-xs text-muted-foreground">
-                                Máx. 25MB por arquivo
-                              </span>
+                              )}
+                              
+                              {/* Attached files list */}
+                              {replyAttachments.length > 0 ? (
+                                <div className="flex flex-wrap gap-2 mb-3">
+                                  {replyAttachments.map((file, index) => (
+                                    <div 
+                                      key={index}
+                                      className="flex items-center gap-2 px-3 py-1.5 bg-muted rounded-md text-sm"
+                                    >
+                                      <Paperclip className="h-3.5 w-3.5" />
+                                      <span className="truncate max-w-[150px]">{file.name}</span>
+                                      <span className="text-xs text-muted-foreground">
+                                        ({(file.size / 1024).toFixed(0)} KB)
+                                      </span>
+                                      <button
+                                        type="button"
+                                        onClick={() => removeAttachment(index)}
+                                        className="text-muted-foreground hover:text-destructive transition-colors"
+                                      >
+                                        <X className="h-3.5 w-3.5" />
+                                      </button>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : (
+                                <div className="text-center py-2">
+                                  <Upload className="h-6 w-6 mx-auto mb-2 text-muted-foreground" />
+                                  <p className="text-sm text-muted-foreground">Arraste arquivos aqui</p>
+                                </div>
+                              )}
+                              
+                              {/* File input button */}
+                              <div className="flex items-center justify-center gap-2 pt-2 border-t border-muted">
+                                <input
+                                  type="file"
+                                  id="attachment-input"
+                                  multiple
+                                  onChange={handleFileSelect}
+                                  className="hidden"
+                                />
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => document.getElementById('attachment-input')?.click()}
+                                >
+                                  <Paperclip className="h-4 w-4 mr-2" />
+                                  Selecionar arquivos
+                                </Button>
+                                <span className="text-xs text-muted-foreground">
+                                  Máx. 25MB por arquivo
+                                </span>
+                              </div>
                             </div>
                           </div>
 
