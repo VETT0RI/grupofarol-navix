@@ -1,0 +1,1 @@
+ALTER TABLE `email_queue` MODIFY COLUMN `status` enum('pending','processing','sent','cancelled') NOT NULL DEFAULT 'pending';

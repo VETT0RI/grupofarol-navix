@@ -955,6 +955,25 @@ export async function markEmailAsSent(queueId: number, messageId?: string): Prom
     .where(eq(emailQueue.id, queueId));
 }
 
+// Reivindicar email para processamento (evita duplicação)
+// Usa UPDATE atômico para garantir que apenas uma instância processe o email
+export async function claimEmailForProcessing(queueId: number): Promise<boolean> {
+  const db = await getDb();
+  if (!db) return false;
+
+  // Atualiza o status para 'processing' apenas se ainda estiver 'pending'
+  const result = await db
+    .update(emailQueue)
+    .set({ status: 'processing' })
+    .where(and(
+      eq(emailQueue.id, queueId),
+      eq(emailQueue.status, 'pending')
+    ));
+
+  // Se affectedRows > 0, conseguimos reivindicar o email
+  return (result[0] as any)?.affectedRows > 0;
+}
+
 // Obter status do email na fila
 export async function getEmailQueueStatus(queueId: number): Promise<{ status: string; scheduledFor: Date; secondsRemaining: number } | null> {
   const db = await getDb();

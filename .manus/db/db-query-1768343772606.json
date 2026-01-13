@@ -1,0 +1,43 @@
+{
+  "query": "SELECT p.id, p.proposalNumber, em.id as messageId, em.direction, em.fromEmail, em.toEmail, em.subject, em.createdAt, em.messageId as emailMessageId\nFROM proposals p \nJOIN email_messages em ON p.id = em.proposalId \nWHERE p.proposalNumber = 4\nORDER BY em.createdAt;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT p.id, p.proposalNumber, em.id as messageId, em.direction, em.fromEmail, em.toEmail, em.subject, em.createdAt, em.messageId as emailMessageId\nFROM proposals p \nJOIN email_messages em ON p.id = em.proposalId \nWHERE p.proposalNumber = 4\nORDER BY em.createdAt;",
+  "rows": [
+    {
+      "id": "90004",
+      "proposalNumber": "4",
+      "messageId": "60013",
+      "direction": "inbound",
+      "fromEmail": "julio@vettori.dev",
+      "toEmail": "influteste@recriarepossivel.com.br",
+      "subject": "Uma proposta comercial",
+      "createdAt": "2026-01-13 22:33:04",
+      "emailMessageId": "<CAGxojOdYk-b4L8VCkkR0YuCoeQDRhs9JpSU-Jru0zydq4oMQYw@mail.gmail.com>"
+    },
+    {
+      "id": "90004",
+      "proposalNumber": "4",
+      "messageId": "60014",
+      "direction": "outbound",
+      "fromEmail": "influteste@recriarepossivel.com.br",
+      "toEmail": "julio@vettori.dev",
+      "subject": "Re: Uma proposta comercial",
+      "createdAt": "2026-01-13 22:34:49",
+      "emailMessageId": "<1768343689629.bp8mspdi94a@recriarepossivel.com.br>"
+    },
+    {
+      "id": "90004",
+      "proposalNumber": "4",
+      "messageId": "60015",
+      "direction": "outbound",
+      "fromEmail": "influteste@recriarepossivel.com.br",
+      "toEmail": "julio@vettori.dev",
+      "subject": "Re: Uma proposta comercial",
+      "createdAt": "2026-01-13 22:34:59",
+      "emailMessageId": "<1768343699131.0zl1ieb9gh2@recriarepossivel.com.br>"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tproposalNumber\tmessageId\tdirection\tfromEmail\ttoEmail\tsubject\tcreatedAt\temailMessageId\n90004\t4\t60013\tinbound\tjulio@vettori.dev\tinfluteste@recriarepossivel.com.br\tUma proposta comercial\t2026-01-13 22:33:04\t<CAGxojOdYk-b4L8VCkkR0YuCoeQDRhs9JpSU-Jru0zydq4oMQYw@mail.gmail.com>\n90004\t4\t60014\toutbound\tinfluteste@recriarepossivel.com.br\tjulio@vettori.dev\tRe: Uma proposta comercial\t2026-01-13 22:34:49\t<1768343689629.bp8mspdi94a@recriarepossivel.com.br>\n90004\t4\t60015\toutbound\tinfluteste@recriarepossivel.com.br\tjulio@vettori.dev\tRe: Uma proposta comercial\t2026-01-13 22:34:59\t<1768343699131.0zl1ieb9gh2@recriarepossivel.com.br>\n",
+  "stderr": "",
+  "execution_time_ms": 56
+}

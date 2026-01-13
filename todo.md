@@ -229,3 +229,15 @@
 - [x] Implementar UI de countdown com barra de progresso
 - [x] Adicionar botão de cancelar durante o countdown
 - [x] Criar job para processar fila e enviar emails após delay
+
+## Debug - Emails não chegando (13/01/2026)
+- [x] Verificar logs do servidor para erros no webhook
+- [x] Verificar configuração do influenciador influteste
+- [x] Verificar rota do Mailgun para o domínio - PROBLEMA ENCONTRADO: URL antiga
+- [x] Atualizar rota do Mailgun para nova URL do servidor
+
+## Bug - Duplicação de mensagens no histórico
+- [x] Investigar mensagens duplicadas na proposta #000004
+- [x] Identificar causa da duplicação - processador de fila executando duas vezes
+- [x] Corrigir o problema - adicionado status 'processing' e função claimEmailForProcessing
+- [x] Limpar dados duplicados da proposta #000004

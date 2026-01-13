@@ -267,7 +267,7 @@ export const emailQueue = mysqlTable("email_queue", {
   attachments: text("attachments"),
   
   // Queue status
-  status: mysqlEnum("status", ["pending", "sent", "cancelled"]).default("pending").notNull(),
+  status: mysqlEnum("status", ["pending", "processing", "sent", "cancelled"]).default("pending").notNull(),
   
   // Scheduling
   scheduledFor: timestamp("scheduledFor").notNull(), // When to send

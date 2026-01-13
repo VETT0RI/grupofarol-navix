@@ -211,4 +211,29 @@ describe("Email Queue System", () => {
     const status = await db.getEmailQueueStatus(queueId);
     expect(status?.status).toBe("sent");
   });
+
+  it("should claim email for processing atomically", async () => {
+    // Criar email na fila
+    const queueId = await db.queueEmail({
+      proposalId: testProposalId,
+      toEmail: "recipient@test.com",
+      fromEmail: "sender@test.com",
+      subject: "Atomic Claim Test",
+      bodyText: "This email tests atomic claiming",
+      queuedByUserId: testUserId,
+      delaySeconds: 60,
+    });
+
+    // Primeira tentativa de claim deve ter sucesso
+    const firstClaim = await db.claimEmailForProcessing(queueId);
+    expect(firstClaim).toBe(true);
+
+    // Segunda tentativa deve falhar (já está em processing)
+    const secondClaim = await db.claimEmailForProcessing(queueId);
+    expect(secondClaim).toBe(false);
+
+    // Verificar que o status é 'processing'
+    const status = await db.getEmailQueueStatus(queueId);
+    expect(status?.status).toBe("processing");
+  });
 });

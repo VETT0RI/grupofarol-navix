@@ -16,6 +16,14 @@ export async function processEmailQueue(): Promise<void> {
 
     for (const queuedEmail of pendingEmails) {
       try {
+        // IMPORTANTE: Marcar como 'processing' ANTES de começar a processar
+        // para evitar que outra execução do processador pegue o mesmo email
+        const claimed = await db.claimEmailForProcessing(queuedEmail.id);
+        if (!claimed) {
+          console.log(`[EmailQueue] Email ${queuedEmail.id} já está sendo processado por outra instância`);
+          continue;
+        }
+
         console.log(`[EmailQueue] Processando email ${queuedEmail.id} para ${queuedEmail.toEmail}`);
 
         // Verificar se Mailgun está configurado
