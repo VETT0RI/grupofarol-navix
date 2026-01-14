@@ -48,7 +48,13 @@ import {
   FileVideo,
   FileAudio,
   Maximize2,
-  Upload
+  Upload,
+  Eye,
+  ChevronDown,
+  ChevronUp,
+  AtSign,
+  Trash2,
+  RotateCw
 } from "lucide-react";
 import { Lightbox } from "@/components/Lightbox";
 import { compressImage, isImage } from "@/lib/imageCompression";
@@ -100,7 +106,7 @@ export default function Home() {
   const [replyBody, setReplyBody] = useState("");
   const [replyAttachments, setReplyAttachments] = useState<File[]>([]);
   const [isUploadingAttachments, setIsUploadingAttachments] = useState(false);
-  const [activeTab, setActiveTab] = useState("details");
+  const [activeTab, setActiveTab] = useState("overview");
   const [isEditingBrand, setIsEditingBrand] = useState(false);
   const [editBrandName, setEditBrandName] = useState("");
   const [lightboxOpen, setLightboxOpen] = useState(false);
@@ -113,6 +119,14 @@ export default function Home() {
   
   // Estado para modal de anexos por email
   const [emailAttachmentsModal, setEmailAttachmentsModal] = useState<{ open: boolean; attachments: any[]; emailId: number | null }>({ open: false, attachments: [], emailId: null });
+  
+  // Estados para detalhes de email individual
+  const [expandedEmailId, setExpandedEmailId] = useState<number | null>(null);
+  const [emailNoteContent, setEmailNoteContent] = useState("");
+  const [emailNoteEmailId, setEmailNoteEmailId] = useState<number | null>(null);
+  
+  // Estado para lista de usuários (para menções)
+  const { data: allUsers } = trpc.user.list.useQuery();
 
   const { data: proposals, isLoading, refetch, isFetching } = trpc.proposal.list.useQuery(undefined, {
     refetchInterval: 10000, // Atualiza automaticamente a cada 10 segundos
@@ -207,6 +221,30 @@ export default function Home() {
       refetch();
       if (selectedProposal) refetchDetails();
       toast.success("Marca atualizada com sucesso");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
+  });
+
+  // Mutation para adicionar nota a um email
+  const addEmailNote = trpc.proposal.addEmailNote.useMutation({
+    onSuccess: () => {
+      setEmailNoteContent("");
+      setEmailNoteEmailId(null);
+      if (selectedProposal) refetchDetails();
+      toast.success("Nota adicionada com sucesso");
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    }
+  });
+
+  // Mutation para regenerar resumo de IA
+  const regenerateAiSummary = trpc.proposal.regenerateAiSummary.useMutation({
+    onSuccess: () => {
+      if (selectedProposal) refetchDetails();
+      toast.success("Resumo atualizado com sucesso");
     },
     onError: (error) => {
       toast.error(error.message);
@@ -725,14 +763,14 @@ export default function Home() {
                   {/* Tabs */}
                   <Tabs value={activeTab} onValueChange={setActiveTab}>
                     <TabsList className="grid w-full grid-cols-4">
-                      <TabsTrigger value="details">Detalhes</TabsTrigger>
+                      <TabsTrigger value="overview">Visão geral</TabsTrigger>
                       <TabsTrigger value="messages">Mensagens</TabsTrigger>
                       <TabsTrigger value="reply">Responder</TabsTrigger>
                       <TabsTrigger value="history">Histórico</TabsTrigger>
                     </TabsList>
 
-                    {/* Details Tab */}
-                    <TabsContent value="details" className="space-y-4 mt-4">
+                    {/* Overview Tab - Visão Geral */}
+                    <TabsContent value="overview" className="space-y-4 mt-4">
                       {/* Sender Info */}
                       <Card>
                         <CardHeader className="pb-3">
@@ -812,32 +850,42 @@ export default function Home() {
                         </CardContent>
                       </Card>
 
-                      {/* AI Summary */}
-                      {proposalDetails.aiSummary && (
-                        <Card className="border-primary/20 bg-primary/5">
-                          <CardHeader className="pb-3">
-                            <CardTitle className="text-sm font-medium flex items-center gap-2">
+                      {/* AI Summary - Resumo evolutivo */}
+                      <Card className="border-primary/20 bg-primary/5">
+                        <CardHeader className="pb-3">
+                          <CardTitle className="text-sm font-medium flex items-center justify-between">
+                            <div className="flex items-center gap-2">
                               <Sparkles className="h-4 w-4 text-primary" />
-                              Resumo da IA
-                            </CardTitle>
-                          </CardHeader>
-                          <CardContent>
-                            <p className="text-sm">{proposalDetails.aiSummary}</p>
-                            <div className="flex flex-wrap gap-2 mt-3">
-                              {proposalDetails.proposedValue && proposalDetails.proposedValue !== 'null' && (
-                                <Badge variant="secondary">
-                                  Valor: {proposalDetails.proposedValue}
-                                </Badge>
-                              )}
-                              {proposalDetails.campaignType && proposalDetails.campaignType !== 'null' && (
-                                <Badge variant="secondary">
-                                  Tipo: {proposalDetails.campaignType}
-                                </Badge>
-                              )}
+                              Resumo da negociação
                             </div>
-                          </CardContent>
-                        </Card>
-                      )}
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 text-xs gap-1"
+                              onClick={() => regenerateAiSummary.mutate({ proposalId: proposalDetails.id })}
+                              disabled={regenerateAiSummary.isPending}
+                            >
+                              <RotateCw className={`h-3 w-3 ${regenerateAiSummary.isPending ? 'animate-spin' : ''}`} />
+                              {regenerateAiSummary.isPending ? 'Atualizando...' : 'Atualizar resumo'}
+                            </Button>
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <p className="text-sm">{proposalDetails.aiSummary || 'Nenhum resumo disponível. Clique em "Atualizar resumo" para gerar.'}</p>
+                          <div className="flex flex-wrap gap-2 mt-3">
+                            {proposalDetails.proposedValue && proposalDetails.proposedValue !== 'null' && (
+                              <Badge variant="secondary">
+                                Valor: {proposalDetails.proposedValue}
+                              </Badge>
+                            )}
+                            {proposalDetails.campaignType && proposalDetails.campaignType !== 'null' && (
+                              <Badge variant="secondary">
+                                Tipo: {proposalDetails.campaignType}
+                              </Badge>
+                            )}
+                          </div>
+                        </CardContent>
+                      </Card>
 
                       {/* Attachments */}
                       {proposalDetails.attachments && proposalDetails.attachments.length > 0 && (
@@ -925,24 +973,6 @@ export default function Home() {
                         </Card>
                       )}
 
-                      {/* Email Content */}
-                      <Card>
-                        <CardHeader className="pb-3">
-                          <CardTitle className="text-sm font-medium">Conteúdo do email</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <div className="prose prose-sm max-w-none dark:prose-invert">
-                            {proposalDetails.bodyHtml ? (
-                              <div dangerouslySetInnerHTML={{ __html: proposalDetails.bodyHtml }} />
-                            ) : (
-                              <pre className="whitespace-pre-wrap text-sm font-sans">
-                                {proposalDetails.bodyText || "Sem conteúdo"}
-                              </pre>
-                            )}
-                          </div>
-                        </CardContent>
-                      </Card>
-
                       {/* Add Note */}
                       <Card>
                         <CardHeader className="pb-3">
@@ -969,7 +999,7 @@ export default function Home() {
                       </Card>
                     </TabsContent>
 
-                    {/* Messages Tab - Email History */}
+                    {/* Messages Tab - Email History with Details */}
                     <TabsContent value="messages" className="mt-4">
                       <Card>
                         <CardHeader className="pb-3">
@@ -979,7 +1009,7 @@ export default function Home() {
                           </CardTitle>
                         </CardHeader>
                         <CardContent>
-                          <div className="space-y-4">
+                          <div className="space-y-3">
                             {/* Renderizar todos os emails ordenados por data (mais recente primeiro) */}
                             {proposalDetails.emailHistory && proposalDetails.emailHistory.length > 0 ? (
                               [...proposalDetails.emailHistory]
@@ -987,49 +1017,152 @@ export default function Home() {
                                 .map((email: any) => (
                                 <div 
                                   key={email.id} 
-                                  className={`flex items-start gap-3 p-3 rounded-lg border-l-4 ${
+                                  className={`rounded-lg border overflow-hidden ${
                                     email.direction === 'inbound' 
-                                      ? 'bg-muted/30 border-blue-500' 
-                                      : 'bg-primary/5 border-primary'
+                                      ? 'border-l-4 border-l-blue-500' 
+                                      : 'border-l-4 border-l-primary'
                                   }`}
                                 >
-                                  {email.direction === 'inbound' ? (
-                                    <ArrowDownLeft className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
-                                  ) : (
-                                    <ArrowUpRight className="h-4 w-4 text-primary mt-0.5 shrink-0" />
-                                  )}
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center justify-between gap-2 mb-1">
-                                      <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                                        <Calendar className="h-3 w-3" />
-                                        <span>{formatDateTime(email.sentAt)}</span>
+                                  {/* Email Header - Always visible */}
+                                  <div 
+                                    className={`flex items-center gap-3 p-3 cursor-pointer hover:bg-muted/50 transition-colors ${
+                                      email.direction === 'inbound' ? 'bg-muted/30' : 'bg-primary/5'
+                                    }`}
+                                    onClick={() => setExpandedEmailId(expandedEmailId === email.id ? null : email.id)}
+                                  >
+                                    {email.direction === 'inbound' ? (
+                                      <ArrowDownLeft className="h-4 w-4 text-blue-500 shrink-0" />
+                                    ) : (
+                                      <ArrowUpRight className="h-4 w-4 text-primary shrink-0" />
+                                    )}
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center justify-between gap-2">
+                                        <p className="text-sm font-medium truncate">
+                                          {email.direction === 'inbound' 
+                                            ? (email.fromName || email.fromEmail)
+                                            : (email.sentByUser?.name || 'Equipe')
+                                          }
+                                        </p>
+                                        <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
+                                          <Calendar className="h-3 w-3" />
+                                          <span>{formatDateTime(email.sentAt)}</span>
+                                        </div>
                                       </div>
+                                      <p className="text-xs text-muted-foreground truncate mt-0.5">
+                                        {email.subject || '(Sem assunto)'}
+                                      </p>
+                                    </div>
+                                    <div className="flex items-center gap-1 shrink-0">
                                       {email.attachments && email.attachments.length > 0 && (
-                                        <Button
-                                          variant="ghost"
-                                          size="sm"
-                                          className="h-6 px-2 text-xs gap-1"
-                                          onClick={() => setEmailAttachmentsModal({ 
-                                            open: true, 
-                                            attachments: email.attachments, 
-                                            emailId: email.id 
-                                          })}
-                                        >
-                                          <Paperclip className="h-3 w-3" />
-                                          {email.attachments.length} anexo{email.attachments.length > 1 ? 's' : ''}
-                                        </Button>
+                                        <Badge variant="outline" className="text-xs h-5">
+                                          <Paperclip className="h-3 w-3 mr-1" />
+                                          {email.attachments.length}
+                                        </Badge>
+                                      )}
+                                      {expandedEmailId === email.id ? (
+                                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                                      ) : (
+                                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
                                       )}
                                     </div>
-                                    <p className="text-sm font-medium">
-                                      {email.direction === 'inbound' 
-                                        ? `${email.fromName || email.fromEmail} diz:`
-                                        : `${email.sentByUser?.name || 'Equipe'} diz:`
-                                      }
-                                    </p>
-                                    <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">
-                                      {email.bodyText || "(Sem conteúdo)"}
-                                    </p>
                                   </div>
+
+                                  {/* Email Details - Expandable */}
+                                  {expandedEmailId === email.id && (
+                                    <div className="border-t bg-background">
+                                      {/* Email Content */}
+                                      <div className="p-4 border-b">
+                                        <div className="prose prose-sm max-w-none dark:prose-invert">
+                                          {email.bodyHtml ? (
+                                            <div dangerouslySetInnerHTML={{ __html: email.bodyHtml }} />
+                                          ) : (
+                                            <pre className="whitespace-pre-wrap text-sm font-sans">
+                                              {email.bodyText || "(Sem conteúdo)"}
+                                            </pre>
+                                          )}
+                                        </div>
+                                      </div>
+
+                                      {/* Attachments */}
+                                      {email.attachments && email.attachments.length > 0 && (
+                                        <div className="p-4 border-b bg-muted/20">
+                                          <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+                                            <Paperclip className="h-3 w-3" />
+                                            Anexos ({email.attachments.length})
+                                          </p>
+                                          <div className="flex flex-wrap gap-2">
+                                            {email.attachments.map((att: any) => (
+                                              <a
+                                                key={att.id}
+                                                href={att.fileUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="flex items-center gap-2 px-3 py-1.5 rounded-md bg-background border text-xs hover:bg-muted transition-colors"
+                                              >
+                                                {att.fileType?.startsWith('image/') ? (
+                                                  <Image className="h-3 w-3" />
+                                                ) : (
+                                                  <File className="h-3 w-3" />
+                                                )}
+                                                <span className="truncate max-w-[150px]">{att.fileName}</span>
+                                                <Download className="h-3 w-3 text-muted-foreground" />
+                                              </a>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Add Note Section */}
+                                      <div className="p-4">
+                                        <div className="flex items-center gap-2 mb-3">
+                                          <MessageSquarePlus className="h-4 w-4 text-muted-foreground" />
+                                          <span className="text-sm font-medium">Adicionar nota a este email</span>
+                                        </div>
+                                        <div className="space-y-2">
+                                          <Textarea
+                                            placeholder="Escreva uma nota sobre este email... Use @nome para mencionar colaboradores"
+                                            value={emailNoteEmailId === email.id ? emailNoteContent : ''}
+                                            onChange={(e) => {
+                                              setEmailNoteEmailId(email.id);
+                                              setEmailNoteContent(e.target.value);
+                                            }}
+                                            rows={2}
+                                            className="text-sm"
+                                          />
+                                          <div className="flex items-center justify-between">
+                                            <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                              <AtSign className="h-3 w-3" />
+                                              <span>Use @ para mencionar colaboradores</span>
+                                            </div>
+                                            <Button
+                                              size="sm"
+                                              className="h-7 text-xs"
+                                              disabled={!emailNoteContent.trim() || emailNoteEmailId !== email.id || addEmailNote.isPending}
+                                              onClick={() => {
+                                                if (emailNoteContent.trim() && proposalDetails) {
+                                                  // Extrair menções do texto (@nome)
+                                                  const mentionMatches = emailNoteContent.match(/@(\w+)/g) || [];
+                                                  const mentionedUserIds = mentionMatches
+                                                    .map(m => m.slice(1).toLowerCase())
+                                                    .map(name => allUsers?.find((u: any) => u.name?.toLowerCase().includes(name))?.id)
+                                                    .filter(Boolean) as number[];
+                                                  
+                                                  addEmailNote.mutate({
+                                                    emailMessageId: email.id,
+                                                    proposalId: proposalDetails.id,
+                                                    content: emailNoteContent,
+                                                    mentions: mentionedUserIds
+                                                  });
+                                                }
+                                              }}
+                                            >
+                                              {addEmailNote.isPending ? 'Salvando...' : 'Salvar nota'}
+                                            </Button>
+                                          </div>
+                                        </div>
+                                      </div>
+                                    </div>
+                                  )}
                                 </div>
                               ))
                             ) : (

@@ -10,7 +10,8 @@ import {
   emailConfigurations, InsertEmailConfiguration,
   emailMessages, InsertEmailMessage, EmailMessage,
   emailAttachments, InsertEmailAttachment, EmailAttachment,
-  emailQueue, InsertEmailQueueItem, EmailQueueItem
+  emailQueue, InsertEmailQueueItem, EmailQueueItem,
+  emailNotes, InsertEmailNote, EmailNote
 } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
@@ -1126,4 +1127,98 @@ export async function getEmailQueueStatus(queueId: number): Promise<{ status: st
     scheduledFor: item.scheduledFor,
     secondsRemaining
   };
+}
+
+
+// ============================================
+// EMAIL NOTES QUERIES
+// ============================================
+
+// Criar nota para um email específico
+export async function createEmailNote(note: InsertEmailNote): Promise<number> {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const [result] = await db.insert(emailNotes).values(note);
+  return (result as any).insertId;
+}
+
+// Obter notas de um email específico
+export async function getEmailNotes(emailMessageId: number): Promise<(EmailNote & { user: User | null })[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const notes = await db
+    .select()
+    .from(emailNotes)
+    .where(eq(emailNotes.emailMessageId, emailMessageId))
+    .orderBy(desc(emailNotes.createdAt));
+
+  // Buscar usuários para cada nota
+  const userIds = Array.from(new Set(notes.map(n => n.userId)));
+  const usersData = userIds.length > 0 
+    ? await db.select().from(users).where(inArray(users.id, userIds))
+    : [];
+  
+  const userMap = new Map(usersData.map(u => [u.id, u]));
+
+  return notes.map(note => ({
+    ...note,
+    user: userMap.get(note.userId) || null
+  }));
+}
+
+// Obter todas as notas de uma proposta
+export async function getProposalEmailNotes(proposalId: number): Promise<(EmailNote & { user: User | null })[]> {
+  const db = await getDb();
+  if (!db) return [];
+
+  const notes = await db
+    .select()
+    .from(emailNotes)
+    .where(eq(emailNotes.proposalId, proposalId))
+    .orderBy(desc(emailNotes.createdAt));
+
+  // Buscar usuários para cada nota
+  const userIds = Array.from(new Set(notes.map(n => n.userId)));
+  const usersData = userIds.length > 0 
+    ? await db.select().from(users).where(inArray(users.id, userIds))
+    : [];
+  
+  const userMap = new Map(usersData.map(u => [u.id, u]));
+
+  return notes.map(note => ({
+    ...note,
+    user: userMap.get(note.userId) || null
+  }));
+}
+
+// Atualizar nota
+export async function updateEmailNote(noteId: number, content: string, mentions: number[]): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(emailNotes)
+    .set({ content, mentions })
+    .where(eq(emailNotes.id, noteId));
+}
+
+// Deletar nota
+export async function deleteEmailNote(noteId: number): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.delete(emailNotes).where(eq(emailNotes.id, noteId));
+}
+
+// Atualizar resumo de IA da proposta
+export async function updateProposalAiSummary(proposalId: number, aiSummary: string): Promise<void> {
+  const db = await getDb();
+  if (!db) return;
+
+  await db
+    .update(proposals)
+    .set({ aiSummary })
+    .where(eq(proposals.id, proposalId));
 }

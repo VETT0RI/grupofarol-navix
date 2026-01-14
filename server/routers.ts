@@ -993,6 +993,131 @@ const proposalRouter = router({
 
       return status;
     }),
+
+  // ============================================
+  // EMAIL NOTES - Notas por email individual
+  // ============================================
+
+  // Obter notas de um email específico
+  getEmailNotes: protectedProcedure
+    .input(z.object({ emailMessageId: z.number() }))
+    .query(async ({ input }) => {
+      return await db.getEmailNotes(input.emailMessageId);
+    }),
+
+  // Obter todas as notas de uma proposta
+  getProposalNotes: protectedProcedure
+    .input(z.object({ proposalId: z.number() }))
+    .query(async ({ input }) => {
+      return await db.getProposalEmailNotes(input.proposalId);
+    }),
+
+  // Adicionar nota a um email
+  addEmailNote: protectedProcedure
+    .input(z.object({
+      emailMessageId: z.number(),
+      proposalId: z.number(),
+      content: z.string().min(1),
+      mentions: z.array(z.number()).optional()
+    }))
+    .mutation(async ({ input, ctx }) => {
+      const noteId = await db.createEmailNote({
+        emailMessageId: input.emailMessageId,
+        proposalId: input.proposalId,
+        userId: ctx.user.id,
+        content: input.content,
+        mentions: input.mentions || []
+      });
+
+      // Registrar interação
+      await db.createProposalInteraction({
+        proposalId: input.proposalId,
+        userId: ctx.user.id,
+        type: 'note_added',
+        description: `Nota adicionada ao email por ${ctx.user.name}`,
+        metadata: { emailMessageId: input.emailMessageId, noteId }
+      });
+
+      return { success: true, noteId };
+    }),
+
+  // Atualizar nota
+  updateEmailNote: protectedProcedure
+    .input(z.object({
+      noteId: z.number(),
+      content: z.string().min(1),
+      mentions: z.array(z.number()).optional()
+    }))
+    .mutation(async ({ input }) => {
+      await db.updateEmailNote(input.noteId, input.content, input.mentions || []);
+      return { success: true };
+    }),
+
+  // Deletar nota
+  deleteEmailNote: protectedProcedure
+    .input(z.object({ noteId: z.number() }))
+    .mutation(async ({ input }) => {
+      await db.deleteEmailNote(input.noteId);
+      return { success: true };
+    }),
+
+  // Atualizar resumo de IA (regenerar)
+  regenerateAiSummary: protectedProcedure
+    .input(z.object({ proposalId: z.number() }))
+    .mutation(async ({ input, ctx }) => {
+      const proposal = await db.getProposalById(input.proposalId);
+      if (!proposal) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Proposta não encontrada' });
+      }
+
+      // Buscar histórico de emails
+      const emailHistory = await db.getEmailMessagesByProposal(input.proposalId);
+      const influencer = await db.getInfluencerById(proposal.influencerId);
+
+      // Construir contexto para a IA
+      const emailContext = emailHistory.map((email: any) => {
+        const direction = email.direction === 'inbound' ? 'Recebido' : 'Enviado';
+        const sender = email.direction === 'inbound' 
+          ? (email.fromName || email.fromEmail)
+          : (email.sentByUser?.name || 'Equipe');
+        return `[${direction}] ${sender}: ${email.bodyText || '(sem conteúdo)'}`;
+      }).join('\n\n');
+
+      const prompt = `Você é um assistente que resume negociações de propostas comerciais para influenciadores.
+
+Influenciador: ${influencer?.name || 'Desconhecido'}
+Marca: ${proposal.brandName || 'Não identificada'}
+Valor proposto: ${proposal.proposedValue || 'Não mencionado'}
+
+Histórico de emails (do mais antigo ao mais recente):
+${emailContext}
+
+Crie um resumo executivo de 2-3 frases que capture:
+1. O que está sendo proposto
+2. O status atual da negociação
+3. Quem respondeu e o que foi dito
+
+Seja conciso e objetivo. Use linguagem profissional.`;
+
+      try {
+        const response = await invokeLLM({
+          messages: [
+            { role: 'system', content: 'Você é um assistente que resume negociações comerciais de forma concisa e profissional.' },
+            { role: 'user', content: prompt }
+          ]
+        });
+
+        const responseContent = response.choices[0]?.message?.content;
+        const newSummary = (typeof responseContent === 'string' ? responseContent : proposal.aiSummary) || '';
+        
+        await db.updateProposalAiSummary(input.proposalId, newSummary);
+
+        return { success: true, summary: newSummary };
+      } catch (error) {
+        console.error('[regenerateAiSummary] Erro:', error);
+        throw new TRPCError({ code: 'INTERNAL_SERVER_ERROR', message: 'Erro ao regenerar resumo' });
+      }
+    }),
 });
 
 // ============================================

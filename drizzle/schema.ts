@@ -289,3 +289,23 @@ export const emailQueue = mysqlTable("email_queue", {
 
 export type EmailQueueItem = typeof emailQueue.$inferSelect;
 export type InsertEmailQueueItem = typeof emailQueue.$inferInsert;
+
+
+// ============================================
+// EMAIL NOTES - Notes attached to specific emails
+// ============================================
+export const emailNotes = mysqlTable("email_notes", {
+  id: int("id").autoincrement().primaryKey(),
+  emailMessageId: int("emailMessageId").notNull(), // Linked to specific email
+  proposalId: int("proposalId").notNull(), // For easier querying
+  userId: int("userId").notNull(), // Who created the note
+  
+  content: text("content").notNull(), // Note content with @mentions
+  mentions: json("mentions").$type<number[]>(), // Array of mentioned user IDs
+  
+  createdAt: timestamp("createdAt").defaultNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+});
+
+export type EmailNote = typeof emailNotes.$inferSelect;
+export type InsertEmailNote = typeof emailNotes.$inferInsert;

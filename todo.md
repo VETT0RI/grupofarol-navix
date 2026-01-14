@@ -302,3 +302,14 @@
 - [x] Adicionar botão de exclusão de influenciador com modal de confirmação
 - [x] Criar endpoint de exclusão de influenciador no backend
 - [x] Adicionar botão de toggle status (ativar/suspender) influenciador
+
+
+## Reestruturação do card de proposta
+- [x] Vincular aba "Detalhes" a cada email no histórico (ver detalhes específicos de cada email)
+- [x] Adicionar possibilidade de notas por email individual
+- [x] Criar aba "Visão geral" com dados gerais da proposta
+- [x] Manter seção de remetente (email e marca)
+- [x] Implementar resumo de IA evolutivo que atualiza conforme novas interações
+- [x] Manter anexos gerais na visão geral
+- [x] Remover conteúdo do email da aba principal (já está no histórico)
+- [x] Implementar sistema de notas com menção de colaboradores (@usuario)
