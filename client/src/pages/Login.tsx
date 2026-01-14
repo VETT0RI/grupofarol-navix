@@ -36,11 +36,8 @@ export default function Login() {
           description: "Por favor, crie uma nova senha para continuar.",
         });
       } else {
-        // Login bem sucedido
+        // Login bem sucedido - redireciona silenciosamente
         utils.auth.me.invalidate();
-        toast.success("Login realizado", {
-          description: `Bem-vindo, ${data.user.name}!`,
-        });
         setLocation("/");
       }
     },

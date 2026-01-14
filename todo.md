@@ -313,3 +313,8 @@
 - [x] Manter anexos gerais na visão geral
 - [x] Remover conteúdo do email da aba principal (já está no histórico)
 - [x] Implementar sistema de notas com menção de colaboradores (@usuario)
+
+
+## Correção de fluxo de login
+- [x] Redirecionar automaticamente para a home após login bem-sucedido
+- [x] Remover toast de "Login realizado" após login

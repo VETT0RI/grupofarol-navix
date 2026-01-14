@@ -1,0 +1,30 @@
+{
+  "query": "SELECT id, proposalNumber, subject FROM proposals ORDER BY proposalNumber;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT id, proposalNumber, subject FROM proposals ORDER BY proposalNumber;",
+  "rows": [
+    {
+      "id": "120001",
+      "proposalNumber": "1",
+      "subject": "Proposta comercial"
+    },
+    {
+      "id": "150002",
+      "proposalNumber": "3",
+      "subject": "Sou seu fã"
+    },
+    {
+      "id": "150003",
+      "proposalNumber": "4",
+      "subject": "Proposta"
+    },
+    {
+      "id": "180001",
+      "proposalNumber": "5",
+      "subject": "Test Email Queue"
+    }
+  ],
+  "messages": [],
+  "stdout": "id\tproposalNumber\tsubject\n120001\t1\tProposta comercial\n150002\t3\tSou seu fã\n150003\t4\tProposta\n180001\t5\tTest Email Queue\n",
+  "stderr": "",
+  "execution_time_ms": 65
+}
