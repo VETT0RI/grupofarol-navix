@@ -40,8 +40,22 @@ import {
   Edit,
   UserPlus,
   UserMinus,
-  Search
+  Search,
+  Trash2,
+  Power,
+  PowerOff
 } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useState, useEffect } from "react";
 import { toast } from "sonner";
 
@@ -129,6 +143,26 @@ export default function Influenciadores() {
   const unassignInfluencer = trpc.influencer.unassign.useMutation({
     onSuccess: () => {
       toast.success("Colaborador removido com sucesso");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const toggleStatus = trpc.influencer.toggleStatus.useMutation({
+    onSuccess: (_, variables) => {
+      toast.success(variables.isActive ? "Influenciador ativado com sucesso" : "Influenciador suspenso com sucesso");
+      refetch();
+    },
+    onError: (error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const deleteInfluencer = trpc.influencer.delete.useMutation({
+    onSuccess: () => {
+      toast.success("Influenciador excluído com sucesso");
       refetch();
     },
     onError: (error) => {
@@ -469,6 +503,7 @@ export default function Influenciadores() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Influenciador</TableHead>
+                    <TableHead>Status</TableHead>
                     <TableHead>Redes sociais</TableHead>
                     <TableHead>Seguidores</TableHead>
                     <TableHead>Categoria</TableHead>
@@ -478,7 +513,7 @@ export default function Influenciadores() {
                 <TableBody>
                   {filteredInfluencers?.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                         Nenhum influenciador encontrado
                       </TableCell>
                     </TableRow>
@@ -494,9 +529,25 @@ export default function Influenciadores() {
                             </div>
                             <div>
                               <p className="font-medium">{influencer.name}</p>
-                              <p className="text-sm text-muted-foreground">{influencer.email}</p>
+                              <p className="text-sm text-muted-foreground flex items-center gap-1">
+                                <Mail className="h-3 w-3" />
+                                {influencer.inboundEmail || influencer.email}
+                              </p>
                             </div>
                           </div>
+                        </TableCell>
+                        <TableCell>
+                          {influencer.isActive ? (
+                            <Badge className="bg-green-500/20 text-green-600 border-green-500/30 hover:bg-green-500/30">
+                              <Power className="h-3 w-3 mr-1" />
+                              Ativo
+                            </Badge>
+                          ) : (
+                            <Badge variant="secondary" className="bg-gray-500/20 text-gray-500 border-gray-500/30">
+                              <PowerOff className="h-3 w-3 mr-1" />
+                              Suspenso
+                            </Badge>
+                          )}
                         </TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2 flex-wrap">
@@ -571,11 +622,12 @@ export default function Influenciadores() {
                         </TableCell>
                         {isAdminOrDiretor && (
                           <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-2">
+                            <div className="flex items-center justify-end gap-1">
                               <Button
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => handleEdit(influencer)}
+                                title="Editar"
                               >
                                 <Edit className="h-4 w-4" />
                               </Button>
@@ -586,9 +638,53 @@ export default function Influenciadores() {
                                   setSelectedInfluencer(influencer.id);
                                   setIsAssignOpen(true);
                                 }}
+                                title="Atribuir colaborador"
                               >
                                 <UserPlus className="h-4 w-4" />
                               </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => toggleStatus.mutate({ id: influencer.id, isActive: !influencer.isActive })}
+                                title={influencer.isActive ? "Suspender" : "Ativar"}
+                                className={influencer.isActive ? "text-orange-500 hover:text-orange-600" : "text-green-500 hover:text-green-600"}
+                              >
+                                {influencer.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
+                              </Button>
+                              <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    className="text-red-500 hover:text-red-600 hover:bg-red-500/10"
+                                    title="Excluir"
+                                  >
+                                    <Trash2 className="h-4 w-4" />
+                                  </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                  <AlertDialogHeader>
+                                    <AlertDialogTitle>Excluir influenciador?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                      Tem certeza que deseja excluir <strong>{influencer.name}</strong>? Esta ação não pode ser desfeita.
+                                      {influencer.isActive && (
+                                        <span className="block mt-2 text-orange-500">
+                                          Dica: Considere suspender o influenciador em vez de excluir para manter o histórico.
+                                        </span>
+                                      )}
+                                    </AlertDialogDescription>
+                                  </AlertDialogHeader>
+                                  <AlertDialogFooter>
+                                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                                    <AlertDialogAction
+                                      onClick={() => deleteInfluencer.mutate({ id: influencer.id })}
+                                      className="bg-red-500 hover:bg-red-600"
+                                    >
+                                      Excluir
+                                    </AlertDialogAction>
+                                  </AlertDialogFooter>
+                                </AlertDialogContent>
+                              </AlertDialog>
                             </div>
                           </TableCell>
                         )}

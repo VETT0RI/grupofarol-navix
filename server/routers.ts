@@ -365,6 +365,38 @@ const influencerRouter = router({
       await db.removeInfluencerAssignment(input.influencerId, input.userId);
       return { success: true };
     }),
+
+  toggleStatus: adminOrDiretorProcedure
+    .input(z.object({
+      id: z.number(),
+      isActive: z.boolean()
+    }))
+    .mutation(async ({ input }) => {
+      await db.updateInfluencer(input.id, { isActive: input.isActive });
+      return { success: true };
+    }),
+
+  delete: adminOrDiretorProcedure
+    .input(z.object({ id: z.number() }))
+    .mutation(async ({ input }) => {
+      // Verificar se o influenciador existe
+      const influencer = await db.getInfluencerById(input.id);
+      if (!influencer) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Influenciador não encontrado' });
+      }
+      
+      // Verificar se há propostas vinculadas
+      const proposals = await db.getProposalsByInfluencerId(input.id);
+      if (proposals.length > 0) {
+        throw new TRPCError({ 
+          code: 'PRECONDITION_FAILED', 
+          message: `Não é possível excluir este influenciador pois existem ${proposals.length} proposta(s) vinculada(s). Considere suspender o influenciador.`
+        });
+      }
+      
+      await db.deleteInfluencer(input.id);
+      return { success: true };
+    }),
 });
 
 // ============================================

@@ -293,3 +293,12 @@
 - [x] Exibir as 3 tags de redes sociais (Instagram, YouTube e TikTok) quando disponíveis
 - [x] Adicionar cores específicas para cada rede social (Instagram gradiente rosa/roxo, YouTube vermelho, TikTok preto/rosa)
 - [x] Tornar as tags clicáveis com links para os perfis dos influenciadores
+
+
+## Melhorias na tela de influenciadores
+- [x] Exibir email de propostas (inboundEmail) abaixo do nome do influenciador em vez do email pessoal
+- [x] Adicionar campo isActive no banco de dados para status ativo/suspenso
+- [x] Criar tag colorida para status (verde para ativo, cinza para suspenso)
+- [x] Adicionar botão de exclusão de influenciador com modal de confirmação
+- [x] Criar endpoint de exclusão de influenciador no backend
+- [x] Adicionar botão de toggle status (ativar/suspender) influenciador

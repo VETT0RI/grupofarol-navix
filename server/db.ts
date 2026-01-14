@@ -241,8 +241,7 @@ export async function getAllInfluencers() {
     })
     .from(influencers)
     .leftJoin(emailConfigurations, eq(influencers.id, emailConfigurations.influencerId))
-    .where(eq(influencers.isActive, true))
-    .orderBy(influencers.name);
+    .orderBy(desc(influencers.isActive), influencers.name);
   
   return result;
 }
@@ -277,11 +276,22 @@ export async function getInfluencersByUserId(userId: number) {
     })
     .from(influencers)
     .leftJoin(emailConfigurations, eq(influencers.id, emailConfigurations.influencerId))
-    .where(and(
-      inArray(influencers.id, influencerIds),
-      eq(influencers.isActive, true)
-    ))
-    .orderBy(influencers.name);
+    .where(inArray(influencers.id, influencerIds))
+    .orderBy(desc(influencers.isActive), influencers.name);
+}
+
+export async function deleteInfluencer(id: number) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  // Primeiro, remover todas as atribuições do influenciador
+  await db.delete(influencerAssignments).where(eq(influencerAssignments.influencerId, id));
+  
+  // Remover configurações de email
+  await db.delete(emailConfigurations).where(eq(emailConfigurations.influencerId, id));
+  
+  // Finalmente, remover o influenciador
+  await db.delete(influencers).where(eq(influencers.id, id));
 }
 
 // ============================================
@@ -385,6 +395,17 @@ export async function getAllProposals() {
   return await db
     .select()
     .from(proposals)
+    .orderBy(desc(proposals.receivedAt));
+}
+
+export async function getProposalsByInfluencerId(influencerId: number) {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db
+    .select()
+    .from(proposals)
+    .where(eq(proposals.influencerId, influencerId))
     .orderBy(desc(proposals.receivedAt));
 }
 
