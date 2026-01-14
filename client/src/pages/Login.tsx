@@ -102,7 +102,7 @@ export default function Login() {
               <img 
                 src="/logo-navix-white.png" 
                 alt="Navix" 
-                className="h-24 w-auto mx-auto animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300"
+                className="h-16 w-auto mx-auto animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300"
               />
             </div>
             <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
@@ -188,7 +188,7 @@ export default function Login() {
             <img 
               src="/logo-navix-white.png" 
               alt="Navix" 
-              className="h-24 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
+              className="h-16 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
             />
           </div>
           <CardDescription className="text-zinc-400">
