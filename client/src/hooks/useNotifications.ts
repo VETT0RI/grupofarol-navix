@@ -80,7 +80,7 @@ export function useNotifications(options: UseNotificationsOptions = {}) {
       const notification = new Notification(title, {
         body,
         icon: '/favicon.ico',
-        tag: 'farol-propostas',
+        tag: 'navix',
         requireInteraction: false,
       });
 

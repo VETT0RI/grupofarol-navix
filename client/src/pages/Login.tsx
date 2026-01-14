@@ -94,21 +94,29 @@ export default function Login() {
   // Tela de troca de senha no primeiro acesso
   if (mustChangePassword) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
-        <Card className="w-full max-w-md">
+      <div className="min-h-screen flex items-center justify-center bg-black p-4">
+        <Card className="w-full max-w-md bg-zinc-900 border-zinc-800">
           <CardHeader className="text-center">
+            {/* Logo animada */}
+            <div className="mx-auto mb-6">
+              <img 
+                src="/logo.svg" 
+                alt="Grupo Farol" 
+                className="h-20 w-auto mx-auto animate-pulse hover:scale-110 transition-transform duration-300"
+              />
+            </div>
             <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
               <KeyRound className="w-8 h-8 text-primary" />
             </div>
-            <CardTitle className="text-2xl">Criar nova senha</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl text-white">Criar nova senha</CardTitle>
+            <CardDescription className="text-zinc-400">
               Este é seu primeiro acesso. Por favor, crie uma nova senha para continuar.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleChangePassword} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="newPassword">Nova senha</Label>
+                <Label htmlFor="newPassword" className="text-zinc-300">Nova senha</Label>
                 <div className="relative">
                   <Input
                     id="newPassword"
@@ -118,12 +126,13 @@ export default function Login() {
                     placeholder="Digite sua nova senha"
                     required
                     minLength={6}
+                    className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
                   />
                   <Button
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                    className="absolute right-0 top-0 h-full px-3 hover:bg-transparent text-zinc-400"
                     onClick={() => setShowNewPassword(!showNewPassword)}
                   >
                     {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -132,7 +141,7 @@ export default function Login() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirmar nova senha</Label>
+                <Label htmlFor="confirmPassword" className="text-zinc-300">Confirmar nova senha</Label>
                 <Input
                   id="confirmPassword"
                   type={showNewPassword ? "text" : "password"}
@@ -141,16 +150,17 @@ export default function Login() {
                   placeholder="Confirme sua nova senha"
                   required
                   minLength={6}
+                  className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
                 />
               </div>
 
-              <p className="text-xs text-muted-foreground">
+              <p className="text-xs text-zinc-500">
                 A senha deve ter pelo menos 6 caracteres.
               </p>
 
               <Button
                 type="submit"
-                className="w-full"
+                className="w-full bg-primary hover:bg-primary/90"
                 disabled={changePasswordMutation.isPending}
               >
                 {changePasswordMutation.isPending ? "Salvando..." : "Salvar nova senha"}
@@ -164,28 +174,35 @@ export default function Login() {
 
   // Tela de login
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-4">
-      <Card className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center bg-black p-4">
+      {/* Efeito de brilho sutil no fundo */}
+      <div className="absolute inset-0 overflow-hidden">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-primary/5 rounded-full blur-3xl" />
+      </div>
+      
+      <Card className="w-full max-w-md bg-zinc-900 border-zinc-800 relative z-10">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-4">
+          {/* Logo animada do Grupo Farol */}
+          <div className="mx-auto mb-6 relative group">
+            <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <img 
               src="/logo.svg" 
               alt="Grupo Farol" 
-              className="h-16 w-auto mx-auto"
+              className="h-24 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
             />
           </div>
-          <CardTitle className="text-2xl">Farol Propostas</CardTitle>
-          <CardDescription>
+          <CardTitle className="text-3xl font-bold text-white tracking-tight">Navix</CardTitle>
+          <CardDescription className="text-zinc-400">
             Entre com suas credenciais para acessar o sistema
           </CardDescription>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleLogin} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email" className="text-zinc-300">Email</Label>
               <Input
                 id="email"
                 type="email"
@@ -194,11 +211,12 @@ export default function Login() {
                 placeholder="seu@email.com"
                 required
                 autoComplete="email"
+                className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-primary"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password">Senha</Label>
+              <Label htmlFor="password" className="text-zinc-300">Senha</Label>
               <div className="relative">
                 <Input
                   id="password"
@@ -208,12 +226,13 @@ export default function Login() {
                   placeholder="Digite sua senha"
                   required
                   autoComplete="current-password"
+                  className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 focus:border-primary"
                 />
                 <Button
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent"
+                  className="absolute right-0 top-0 h-full px-3 hover:bg-transparent text-zinc-400"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -223,7 +242,7 @@ export default function Login() {
 
             <Button
               type="submit"
-              className="w-full"
+              className="w-full bg-primary hover:bg-primary/90 text-white font-medium"
               disabled={loginMutation.isPending}
             >
               {loginMutation.isPending ? (
@@ -236,6 +255,13 @@ export default function Login() {
               )}
             </Button>
           </form>
+          
+          {/* Rodapé com referência ao Grupo Farol */}
+          <div className="mt-6 pt-4 border-t border-zinc-800 text-center">
+            <p className="text-xs text-zinc-500">
+              Powered by <span className="text-zinc-400 font-medium">Grupo Farol</span>
+            </p>
+          </div>
         </CardContent>
       </Card>
     </div>

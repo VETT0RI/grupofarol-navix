@@ -281,3 +281,9 @@
 - [x] Implementar fluxo de troca de senha obrigatória no primeiro acesso
 - [x] Adicionar campos comercialResponsavel e agenteResponsavel no influenciador
 - [x] Atualizar formulário de influenciador com seletores de responsáveis
+
+## Renomeação para Navix
+- [x] Atualizar título da plataforma de "Farol Propostas" para "Navix"
+- [x] Atualizar tela de login com logo do Grupo Farol animada
+- [x] Mudar fundo da tela de login para preto
+- [x] Criar usuário admin julio.vettori@grupofarol.com

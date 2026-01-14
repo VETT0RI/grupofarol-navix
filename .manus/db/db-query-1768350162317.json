@@ -1,0 +1,9 @@
+{
+  "query": "INSERT INTO users (email, name, role, passwordHash, mustChangePassword, isActive, createdAt, updatedAt)\nVALUES ('julio.vettori@grupofarol.com', 'Julio Vettori', 'admin', '$2b$12$O.hauv8q/H2z25asIASBvOlyycoVis9xRqGgr65K0ctMlOxFR.gua', false, true, NOW(), NOW())\nON DUPLICATE KEY UPDATE \n  passwordHash = '$2b$12$O.hauv8q/H2z25asIASBvOlyycoVis9xRqGgr65K0ctMlOxFR.gua',\n  mustChangePassword = false,\n  isActive = true,\n  updatedAt = NOW();",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute INSERT INTO users (email, name, role, passwordHash, mustChangePassword, isActive, createdAt, updatedAt)\nVALUES ('julio.vettori@grupofarol.com', 'Julio Vettori', 'admin', '$2b$12$O.hauv8q/H2z25asIASBvOlyycoVis9xRqGgr65K0ctMlOxFR.gua', false, true, NOW(), NOW())\nON DUPLICATE KEY UPDATE \n  passwordHash = '$2b$12$O.hauv8q/H2z25asIASBvOlyycoVis9xRqGgr65K0ctMlOxFR.gua',\n  mustChangePassword = false,\n  isActive = true,\n  updatedAt = NOW();",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 64
+}
