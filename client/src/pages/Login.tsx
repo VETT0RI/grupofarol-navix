@@ -97,12 +97,12 @@ export default function Login() {
       <div className="min-h-screen flex items-center justify-center bg-black p-4">
         <Card className="w-full max-w-md bg-zinc-900 border-zinc-800">
           <CardHeader className="text-center">
-            {/* Logo animada */}
-            <div className="mx-auto mb-6">
+            {/* Logo animada do Navix */}
+            <div className="mx-auto mb-4">
               <img 
-                src="/logo-grupofarol-dark.png" 
-                alt="Grupo Farol" 
-                className="h-16 w-auto mx-auto animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300"
+                src="/logo-navix-white.png" 
+                alt="Navix" 
+                className="h-20 w-auto mx-auto animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300"
               />
             </div>
             <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
@@ -182,16 +182,15 @@ export default function Login() {
       
       <Card className="w-full max-w-md bg-zinc-900 border-zinc-800 relative z-10">
         <CardHeader className="text-center">
-          {/* Logo animada do Grupo Farol */}
-          <div className="mx-auto mb-6 relative group">
+          {/* Logo animada do Navix */}
+          <div className="mx-auto mb-4 relative group">
             <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <img 
-              src="/logo-grupofarol-dark.png" 
-              alt="Grupo Farol" 
-              className="h-16 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
+              src="/logo-navix-white.png" 
+              alt="Navix" 
+              className="h-20 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
             />
           </div>
-          <CardTitle className="text-3xl font-bold text-white tracking-tight">Navix</CardTitle>
           <CardDescription className="text-zinc-400">
             Entre com suas credenciais para acessar o sistema
           </CardDescription>
