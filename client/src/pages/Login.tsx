@@ -100,9 +100,9 @@ export default function Login() {
             {/* Logo animada */}
             <div className="mx-auto mb-6">
               <img 
-                src="/logo.svg" 
+                src="/logo-grupofarol-dark.png" 
                 alt="Grupo Farol" 
-                className="h-20 w-auto mx-auto animate-pulse hover:scale-110 transition-transform duration-300"
+                className="h-16 w-auto mx-auto animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300"
               />
             </div>
             <div className="mx-auto mb-4 w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center">
@@ -186,12 +186,9 @@ export default function Login() {
           <div className="mx-auto mb-6 relative group">
             <div className="absolute inset-0 bg-primary/20 rounded-full blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             <img 
-              src="/logo.svg" 
+              src="/logo-grupofarol-dark.png" 
               alt="Grupo Farol" 
-              className="h-24 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
-              onError={(e) => {
-                e.currentTarget.style.display = 'none';
-              }}
+              className="h-16 w-auto mx-auto relative z-10 animate-[pulse_3s_ease-in-out_infinite] hover:animate-none hover:scale-110 transition-transform duration-300 cursor-pointer"
             />
           </div>
           <CardTitle className="text-3xl font-bold text-white tracking-tight">Navix</CardTitle>
