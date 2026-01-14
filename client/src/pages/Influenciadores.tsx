@@ -65,6 +65,8 @@ export default function Influenciadores() {
     followers: 0,
     category: "",
     notes: "",
+    comercialResponsavelId: null as number | null,
+    agenteResponsavelId: null as number | null,
   });
 
   // Estado para erros de validação dos campos
@@ -145,6 +147,8 @@ export default function Influenciadores() {
       followers: 0,
       category: "",
       notes: "",
+      comercialResponsavelId: null,
+      agenteResponsavelId: null,
     });
     setFieldErrors({});
     setShakeFields({});
@@ -225,6 +229,8 @@ export default function Influenciadores() {
       followers: influencer.followers || 0,
       category: influencer.category || "",
       notes: influencer.notes || "",
+      comercialResponsavelId: influencer.comercialResponsavelId || null,
+      agenteResponsavelId: influencer.agenteResponsavelId || null,
     });
     setIsEditOpen(true);
   };
@@ -393,6 +399,46 @@ export default function Influenciadores() {
                         placeholder="Notas adicionais..."
                         rows={3}
                       />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="comercialResponsavel">Comercial responsável</Label>
+                        <Select
+                          value={formData.comercialResponsavelId?.toString() || "none"}
+                          onValueChange={(value) => setFormData({ ...formData, comercialResponsavelId: value === "none" ? null : parseInt(value) })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione (opcional)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Nenhum</SelectItem>
+                            {users?.map((u) => (
+                              <SelectItem key={u.id} value={u.id.toString()}>
+                                {u.name || u.email}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="agenteResponsavel">Agente responsável</Label>
+                        <Select
+                          value={formData.agenteResponsavelId?.toString() || "none"}
+                          onValueChange={(value) => setFormData({ ...formData, agenteResponsavelId: value === "none" ? null : parseInt(value) })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione (opcional)" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Nenhum</SelectItem>
+                            {users?.map((u) => (
+                              <SelectItem key={u.id} value={u.id.toString()}>
+                                {u.name || u.email}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
                   <DialogFooter>
@@ -624,6 +670,46 @@ export default function Influenciadores() {
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   rows={3}
                 />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-comercialResponsavel">Comercial responsável</Label>
+                  <Select
+                    value={formData.comercialResponsavelId?.toString() || "none"}
+                    onValueChange={(value) => setFormData({ ...formData, comercialResponsavelId: value === "none" ? null : parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione (opcional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Nenhum</SelectItem>
+                      {users?.map((u) => (
+                        <SelectItem key={u.id} value={u.id.toString()}>
+                          {u.name || u.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-agenteResponsavel">Agente responsável</Label>
+                  <Select
+                    value={formData.agenteResponsavelId?.toString() || "none"}
+                    onValueChange={(value) => setFormData({ ...formData, agenteResponsavelId: value === "none" ? null : parseInt(value) })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione (opcional)" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Nenhum</SelectItem>
+                      {users?.map((u) => (
+                        <SelectItem key={u.id} value={u.id.toString()}>
+                          {u.name || u.email}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
             </div>
             <DialogFooter>

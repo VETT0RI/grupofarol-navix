@@ -1,14 +1,16 @@
 import { int, mysqlEnum, mysqlTable, text, timestamp, varchar, boolean, json } from "drizzle-orm/mysql-core";
 
 // ============================================
-// USERS TABLE - Extended with roles
+// USERS TABLE - Extended with roles and local auth
 // ============================================
 export const users = mysqlTable("users", {
   id: int("id").autoincrement().primaryKey(),
-  openId: varchar("openId", { length: 64 }).notNull().unique(),
+  openId: varchar("openId", { length: 64 }).unique(), // Mantido para compatibilidade, mas opcional agora
   name: text("name"),
-  email: varchar("email", { length: 320 }),
-  loginMethod: varchar("loginMethod", { length: 64 }),
+  email: varchar("email", { length: 320 }).unique(),
+  passwordHash: varchar("passwordHash", { length: 255 }), // Hash da senha (bcrypt)
+  mustChangePassword: boolean("mustChangePassword").default(true).notNull(), // Deve trocar senha no primeiro acesso
+  loginMethod: varchar("loginMethod", { length: 64 }).default("local"), // local ou oauth
   role: mysqlEnum("role", ["admin", "diretor", "colaborador"]).default("colaborador").notNull(),
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -32,6 +34,9 @@ export const influencers = mysqlTable("influencers", {
   followers: int("followers").default(0),
   category: varchar("category", { length: 100 }), // Ex: Lifestyle, Tech, Beauty
   notes: text("notes"),
+  // Responsáveis pelo influenciador (opcionais)
+  comercialResponsavelId: int("comercialResponsavelId"), // ID do usuário comercial responsável
+  agenteResponsavelId: int("agenteResponsavelId"), // ID do usuário agente responsável
   isActive: boolean("isActive").default(true).notNull(),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),

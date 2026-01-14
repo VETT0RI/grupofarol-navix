@@ -120,6 +120,70 @@ export async function updateUserStatus(userId: number, isActive: boolean) {
   await db.update(users).set({ isActive }).where(eq(users.id, userId));
 }
 
+export async function getUserById(userId: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(users).where(eq(users.id, userId)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function getUserByEmail(email: string) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  const result = await db.select().from(users).where(eq(users.email, email)).limit(1);
+  return result.length > 0 ? result[0] : undefined;
+}
+
+export async function createUser(data: {
+  name: string;
+  email: string;
+  passwordHash: string;
+  role?: "admin" | "diretor" | "colaborador";
+  mustChangePassword?: boolean;
+}) {
+  const db = await getDb();
+  if (!db) throw new Error("Database not available");
+
+  const result = await db.insert(users).values({
+    name: data.name,
+    email: data.email,
+    passwordHash: data.passwordHash,
+    role: data.role || 'colaborador',
+    mustChangePassword: data.mustChangePassword ?? true,
+    loginMethod: 'local',
+    lastSignedIn: new Date(),
+  });
+  return result[0].insertId;
+}
+
+export async function updateUserPassword(userId: number, passwordHash: string, mustChangePassword: boolean) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(users).set({ passwordHash, mustChangePassword }).where(eq(users.id, userId));
+}
+
+export async function updateUserLastSignedIn(userId: number) {
+  const db = await getDb();
+  if (!db) return;
+
+  await db.update(users).set({ lastSignedIn: new Date() }).where(eq(users.id, userId));
+}
+
+export async function getActiveUsers() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return await db.select({
+    id: users.id,
+    name: users.name,
+    email: users.email,
+    role: users.role,
+  }).from(users).where(eq(users.isActive, true)).orderBy(users.name);
+}
+
 // ============================================
 // INFLUENCER QUERIES
 // ============================================

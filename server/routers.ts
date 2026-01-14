@@ -8,6 +8,14 @@ import * as db from "./db";
 import { invokeLLM } from "./_core/llm";
 import { sendEmail, isMailgunConfigured } from "./mailgun";
 import { cleanEmailContent } from "./emailUtils";
+import { 
+  loginWithEmailPassword, 
+  changePassword, 
+  changePasswordFirstAccess,
+  hashPassword,
+  generateTemporaryPassword,
+  createLocalSessionToken
+} from "./localAuth";
 
 // ============================================
 // MIDDLEWARE FOR ROLE-BASED ACCESS
@@ -28,6 +36,120 @@ const adminProcedure = protectedProcedure.use(({ ctx, next }) => {
 });
 
 // ============================================
+// AUTH ROUTER - Autenticação Local
+// ============================================
+
+const authRouter = router({
+  // Login com email e senha
+  login: publicProcedure
+    .input(z.object({
+      email: z.string().email(),
+      password: z.string().min(1),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        const { user, token } = await loginWithEmailPassword(input.email, input.password);
+        
+        // Define o cookie de sessão
+        ctx.res.cookie(COOKIE_NAME, token, getSessionCookieOptions(ctx.req));
+        
+        return {
+          success: true,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            mustChangePassword: user.mustChangePassword,
+          },
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: 'UNAUTHORIZED',
+          message: error.message || 'Email ou senha inválidos',
+        });
+      }
+    }),
+
+  // Logout
+  logout: publicProcedure.mutation(async ({ ctx }) => {
+    ctx.res.clearCookie(COOKIE_NAME, getSessionCookieOptions(ctx.req));
+    return { success: true };
+  }),
+
+  // Verificar usuário atual
+  me: publicProcedure.query(async ({ ctx }) => {
+    if (!ctx.user) {
+      return null;
+    }
+    return {
+      id: ctx.user.id,
+      name: ctx.user.name,
+      email: ctx.user.email,
+      role: ctx.user.role,
+      mustChangePassword: ctx.user.mustChangePassword,
+    };
+  }),
+
+  // Trocar senha (usuário logado)
+  changePassword: protectedProcedure
+    .input(z.object({
+      currentPassword: z.string().min(1),
+      newPassword: z.string().min(6),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        await changePassword(ctx.user.id, input.currentPassword, input.newPassword);
+        return { success: true };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error.message || 'Erro ao trocar senha',
+        });
+      }
+    }),
+
+  // Trocar senha no primeiro acesso
+  changePasswordFirstAccess: publicProcedure
+    .input(z.object({
+      email: z.string().email(),
+      temporaryPassword: z.string().min(1),
+      newPassword: z.string().min(6),
+    }))
+    .mutation(async ({ input, ctx }) => {
+      try {
+        // Busca o usuário pelo email
+        const user = await db.getUserByEmail(input.email);
+        if (!user) {
+          throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
+        }
+
+        await changePasswordFirstAccess(user.id, input.temporaryPassword, input.newPassword);
+        
+        // Faz login automático após trocar a senha
+        const token = await createLocalSessionToken(user);
+        ctx.res.cookie(COOKIE_NAME, token, getSessionCookieOptions(ctx.req));
+        
+        return { 
+          success: true,
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role,
+            mustChangePassword: false,
+          },
+        };
+      } catch (error: any) {
+        throw new TRPCError({
+          code: 'BAD_REQUEST',
+          message: error.message || 'Erro ao trocar senha',
+        });
+      }
+    }),
+});
+
+// ============================================
 // USER ROUTER
 // ============================================
 
@@ -35,6 +157,42 @@ const userRouter = router({
   list: adminOrDiretorProcedure.query(async () => {
     return await db.getAllUsers();
   }),
+
+  // Lista usuários ativos para seleção (comercial/agente responsável)
+  listActive: protectedProcedure.query(async () => {
+    return await db.getActiveUsers();
+  }),
+
+  // Criar novo usuário (apenas admin)
+  create: adminProcedure
+    .input(z.object({
+      name: z.string().min(1),
+      email: z.string().email(),
+      password: z.string().min(6),
+      role: z.enum(["admin", "diretor", "colaborador"]).default("colaborador"),
+    }))
+    .mutation(async ({ input }) => {
+      // Verifica se email já existe
+      const existingUser = await db.getUserByEmail(input.email);
+      if (existingUser) {
+        throw new TRPCError({ code: 'CONFLICT', message: 'Já existe um usuário com este email' });
+      }
+
+      const passwordHash = await hashPassword(input.password);
+
+      const userId = await db.createUser({
+        name: input.name,
+        email: input.email,
+        passwordHash,
+        role: input.role,
+        mustChangePassword: true,
+      });
+
+      return { 
+        success: true, 
+        userId,
+      };
+    }),
 
   updateRole: adminProcedure
     .input(z.object({
@@ -54,6 +212,27 @@ const userRouter = router({
     .mutation(async ({ input }) => {
       await db.updateUserStatus(input.userId, input.isActive);
       return { success: true };
+    }),
+
+  // Resetar senha de usuário (apenas admin)
+  resetPassword: adminProcedure
+    .input(z.object({
+      userId: z.number(),
+    }))
+    .mutation(async ({ input }) => {
+      const user = await db.getUserById(input.userId);
+      if (!user) {
+        throw new TRPCError({ code: 'NOT_FOUND', message: 'Usuário não encontrado' });
+      }
+
+      const tempPassword = generateTemporaryPassword();
+      const passwordHash = await hashPassword(tempPassword);
+      await db.updateUserPassword(input.userId, passwordHash, true);
+
+      return { 
+        success: true, 
+        temporaryPassword: tempPassword,
+      };
     }),
 });
 
@@ -101,6 +280,8 @@ const influencerRouter = router({
       followers: z.number().optional(),
       category: z.string().optional(),
       notes: z.string().optional(),
+      comercialResponsavelId: z.number().nullable().optional(),
+      agenteResponsavelId: z.number().nullable().optional(),
     }))
     .mutation(async ({ input }) => {
       // Verificar se já existe um influenciador com este email
@@ -140,6 +321,8 @@ const influencerRouter = router({
       category: z.string().optional(),
       notes: z.string().optional(),
       isActive: z.boolean().optional(),
+      comercialResponsavelId: z.number().nullable().optional(),
+      agenteResponsavelId: z.number().nullable().optional(),
     }))
     .mutation(async ({ input }) => {
       const { id, inboundEmail, ...data } = input;
@@ -1272,15 +1455,7 @@ const webhookRouter = router({
 
 export const appRouter = router({
   system: systemRouter,
-  auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
-    logout: publicProcedure.mutation(({ ctx }) => {
-      const cookieOptions = getSessionCookieOptions(ctx.req);
-      ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
-      return { success: true } as const;
-    }),
-  }),
-
+  auth: authRouter,
   user: userRouter,
   influencer: influencerRouter,
   proposal: proposalRouter,

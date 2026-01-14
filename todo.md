@@ -270,3 +270,14 @@
 - [x] Identificar cores das bolinhas da logo (rosa, amarelo, verde, azul, roxo)
 - [x] Atribuir cor única para cada opção do menu
 - [x] Aplicar cor no hover e estado selecionado
+
+## Sistema de autenticação local
+- [x] Adicionar campos passwordHash e mustChangePassword na tabela users
+- [x] Remover dependência do OAuth Manus
+- [x] Criar endpoint de login local (email/senha)
+- [x] Criar endpoint de troca de senha
+- [x] Atualizar cadastro de usuários para definir senha temporária
+- [x] Criar tela de login local no frontend
+- [x] Implementar fluxo de troca de senha obrigatória no primeiro acesso
+- [x] Adicionar campos comercialResponsavel e agenteResponsavel no influenciador
+- [x] Atualizar formulário de influenciador com seletores de responsáveis
