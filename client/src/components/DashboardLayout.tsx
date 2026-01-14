@@ -203,8 +203,8 @@ function Logo({ className = "" }: { className?: string }) {
   
   return (
     <img 
-      src={theme === 'dark' ? "/logo-grupofarol-dark.png" : "/logo-grupofarol-light.png"} 
-      alt="Grupo Farol" 
+      src={theme === 'dark' ? "/logo-navix-white.png" : "/logo-navix.png"} 
+      alt="Navix" 
       className={`h-8 w-auto shrink-0 transition-transform duration-300 ease-out hover:scale-110 cursor-pointer ${className}`}
     />
   );
@@ -236,8 +236,8 @@ export default function DashboardLayout({
         <div className="flex flex-col items-center gap-8 p-8 max-w-md w-full">
           <div className="flex flex-col items-center gap-6">
             <img 
-              src={theme === 'dark' ? "/logo-grupofarol-dark.png" : "/logo-grupofarol-light.png"} 
-              alt="Grupo Farol" 
+              src={theme === 'dark' ? "/logo-navix-white.png" : "/logo-navix.png"} 
+              alt="Navix" 
               className="h-12 w-auto"
             />
             <p className="text-sm text-muted-foreground text-center max-w-sm">

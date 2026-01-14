@@ -1,0 +1,9 @@
+{
+  "query": "UPDATE users SET passwordHash = '$2b$10$GiRgGQElCfX17F.zd22WeuWHlacbgyNiO5drb4Px.N4f70rZPMooG', mustChangePassword = false WHERE email = 'julio.vettori@grupofarol.com';",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute UPDATE users SET passwordHash = '$2b$10$GiRgGQElCfX17F.zd22WeuWHlacbgyNiO5drb4Px.N4f70rZPMooG', mustChangePassword = false WHERE email = 'julio.vettori@grupofarol.com';",
+  "rows": [],
+  "messages": [],
+  "stdout": "",
+  "stderr": "",
+  "execution_time_ms": 60
+}
