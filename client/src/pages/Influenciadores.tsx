@@ -499,18 +499,56 @@ export default function Influenciadores() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             {influencer.instagramHandle && (
-                              <Badge variant="outline" className="gap-1">
-                                <Instagram className="h-3 w-3" />
-                                {influencer.instagramHandle}
-                              </Badge>
+                              <a 
+                                href={`https://instagram.com/${influencer.instagramHandle.replace('@', '')}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="no-underline"
+                              >
+                                <Badge 
+                                  variant="outline" 
+                                  className="gap-1 cursor-pointer transition-all hover:scale-105 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white border-0 hover:from-purple-600 hover:via-pink-600 hover:to-orange-500"
+                                >
+                                  <Instagram className="h-3 w-3" />
+                                  {influencer.instagramHandle}
+                                </Badge>
+                              </a>
                             )}
                             {influencer.youtubeChannel && (
-                              <Badge variant="outline" className="gap-1">
-                                <Youtube className="h-3 w-3" />
-                                YT
-                              </Badge>
+                              <a 
+                                href={`https://youtube.com/${influencer.youtubeChannel.startsWith('@') ? influencer.youtubeChannel : '@' + influencer.youtubeChannel}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="no-underline"
+                              >
+                                <Badge 
+                                  variant="outline" 
+                                  className="gap-1 cursor-pointer transition-all hover:scale-105 bg-red-600 text-white border-0 hover:bg-red-700"
+                                >
+                                  <Youtube className="h-3 w-3" />
+                                  {influencer.youtubeChannel}
+                                </Badge>
+                              </a>
+                            )}
+                            {influencer.tiktokHandle && (
+                              <a 
+                                href={`https://tiktok.com/${influencer.tiktokHandle.startsWith('@') ? influencer.tiktokHandle : '@' + influencer.tiktokHandle}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="no-underline"
+                              >
+                                <Badge 
+                                  variant="outline" 
+                                  className="gap-1 cursor-pointer transition-all hover:scale-105 bg-black text-white border-0 hover:bg-gray-800 dark:bg-white dark:text-black dark:hover:bg-gray-200"
+                                >
+                                  <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                                  </svg>
+                                  {influencer.tiktokHandle}
+                                </Badge>
+                              </a>
                             )}
                           </div>
                         </TableCell>

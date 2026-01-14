@@ -287,3 +287,9 @@
 - [x] Atualizar tela de login com logo do Grupo Farol animada
 - [x] Mudar fundo da tela de login para preto
 - [x] Criar usuário admin julio.vettori@grupofarol.com
+
+
+## Tags de redes sociais na tela de influenciadores
+- [x] Exibir as 3 tags de redes sociais (Instagram, YouTube e TikTok) quando disponíveis
+- [x] Adicionar cores específicas para cada rede social (Instagram gradiente rosa/roxo, YouTube vermelho, TikTok preto/rosa)
+- [x] Tornar as tags clicáveis com links para os perfis dos influenciadores
