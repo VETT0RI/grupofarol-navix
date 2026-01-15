@@ -76,7 +76,9 @@ export default function Influenciadores() {
     instagramHandle: "",
     youtubeChannel: "",
     tiktokHandle: "",
-    followers: 0,
+    followersInstagram: null as number | null,
+    followersYoutube: null as number | null,
+    followersTiktok: null as number | null,
     category: "",
     margensFarol: "",
     margensFarolCustom: "",
@@ -180,7 +182,9 @@ export default function Influenciadores() {
       instagramHandle: "",
       youtubeChannel: "",
       tiktokHandle: "",
-      followers: 0,
+      followersInstagram: null,
+      followersYoutube: null,
+      followersTiktok: null,
       category: "",
       margensFarol: "",
       margensFarolCustom: "",
@@ -264,7 +268,9 @@ export default function Influenciadores() {
       instagramHandle: influencer.instagramHandle || "",
       youtubeChannel: influencer.youtubeChannel || "",
       tiktokHandle: influencer.tiktokHandle || "",
-      followers: influencer.followers || 0,
+      followersInstagram: influencer.followersInstagram || null,
+      followersYoutube: influencer.followersYoutube || null,
+      followersTiktok: influencer.followersTiktok || null,
       category: influencer.category || "",
       margensFarol: influencer.margensFarol || "",
       margensFarolCustom: influencer.margensFarolCustom || "",
@@ -326,7 +332,7 @@ export default function Influenciadores() {
                     Novo influenciador
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-lg">
+                <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Novo influenciador</DialogTitle>
                   </DialogHeader>
@@ -372,7 +378,7 @@ export default function Influenciadores() {
                           setFormData({ ...formData, inboundEmail: e.target.value });
                           clearFieldError('inboundEmail');
                         }}
-                        placeholder="propostas.influenciador@seudominio.com.br"
+                        placeholder="influenciador@i.grupofarol.com"
                         className={`${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                       />
                       {fieldErrors.inboundEmail && <p className="text-red-500 text-xs">{fieldErrors.inboundEmail}</p>}
@@ -400,23 +406,85 @@ export default function Influenciadores() {
                         />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="tiktok">TikTok</Label>
+                      <Input
+                        id="tiktok"
+                        value={formData.tiktokHandle}
+                        onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
+                        placeholder="@usuario"
+                      />
+                    </div>
+                    <div className="grid grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="tiktok">TikTok</Label>
+                        <Label htmlFor="followersInstagram" className="flex items-center gap-1">
+                          <Instagram className="h-3 w-3" /> Seguidores
+                        </Label>
                         <Input
-                          id="tiktok"
-                          value={formData.tiktokHandle}
-                          onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
-                          placeholder="@usuario"
+                          id="followersInstagram"
+                          type="text"
+                          inputMode="numeric"
+                          className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          value={formData.followersInstagram ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") {
+                              setFormData({ ...formData, followersInstagram: null });
+                            } else {
+                              const num = parseInt(val);
+                              if (!isNaN(num) && num >= 0) {
+                                setFormData({ ...formData, followersInstagram: num });
+                              }
+                            }
+                          }}
+                          placeholder="0"
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="followers">Seguidores</Label>
+                        <Label htmlFor="followersYoutube" className="flex items-center gap-1">
+                          <Youtube className="h-3 w-3" /> Inscritos
+                        </Label>
                         <Input
-                          id="followers"
-                          type="number"
-                          value={formData.followers}
-                          onChange={(e) => setFormData({ ...formData, followers: parseInt(e.target.value) || 0 })}
+                          id="followersYoutube"
+                          type="text"
+                          inputMode="numeric"
+                          className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          value={formData.followersYoutube ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") {
+                              setFormData({ ...formData, followersYoutube: null });
+                            } else {
+                              const num = parseInt(val);
+                              if (!isNaN(num) && num >= 0) {
+                                setFormData({ ...formData, followersYoutube: num });
+                              }
+                            }
+                          }}
+                          placeholder="0"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="followersTiktok" className="flex items-center gap-1">
+                          <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> Seguidores
+                        </Label>
+                        <Input
+                          id="followersTiktok"
+                          type="text"
+                          inputMode="numeric"
+                          className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          value={formData.followersTiktok ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") {
+                              setFormData({ ...formData, followersTiktok: null });
+                            } else {
+                              const num = parseInt(val);
+                              if (!isNaN(num) && num >= 0) {
+                                setFormData({ ...formData, followersTiktok: num });
+                              }
+                            }
+                          }}
                           placeholder="0"
                         />
                       </div>
@@ -650,14 +718,29 @@ export default function Influenciadores() {
                           </div>
                         </TableCell>
                         <TableCell>
-                          {influencer.followers ? (
-                            <Badge variant="secondary">
-                              <UsersIcon className="h-3 w-3 mr-1" />
-                              {formatFollowers(influencer.followers)}
-                            </Badge>
-                          ) : (
-                            <span className="text-muted-foreground">-</span>
-                          )}
+                          <div className="flex flex-wrap gap-1">
+                            {influencer.followersInstagram ? (
+                              <Badge variant="secondary" className="text-xs">
+                                <Instagram className="h-3 w-3 mr-1" />
+                                {formatFollowers(influencer.followersInstagram)}
+                              </Badge>
+                            ) : null}
+                            {influencer.followersYoutube ? (
+                              <Badge variant="secondary" className="text-xs">
+                                <Youtube className="h-3 w-3 mr-1" />
+                                {formatFollowers(influencer.followersYoutube)}
+                              </Badge>
+                            ) : null}
+                            {influencer.followersTiktok ? (
+                              <Badge variant="secondary" className="text-xs">
+                                <svg className="h-3 w-3 mr-1" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
+                                {formatFollowers(influencer.followersTiktok)}
+                              </Badge>
+                            ) : null}
+                            {!influencer.followersInstagram && !influencer.followersYoutube && !influencer.followersTiktok && (
+                              <span className="text-muted-foreground">-</span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell>
                           {influencer.category ? (
@@ -745,7 +828,7 @@ export default function Influenciadores() {
 
         {/* Edit Dialog */}
         <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-          <DialogContent className="max-w-lg">
+          <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar influenciador</DialogTitle>
             </DialogHeader>
@@ -789,7 +872,7 @@ export default function Influenciadores() {
                     setFormData({ ...formData, inboundEmail: e.target.value });
                     clearFieldError('inboundEmail');
                   }}
-                  placeholder="propostas.influenciador@seudominio.com.br"
+                  placeholder="influenciador@i.grupofarol.com"
                   className={`${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                 />
                 {fieldErrors.inboundEmail && <p className="text-red-500 text-xs">{fieldErrors.inboundEmail}</p>}
@@ -815,22 +898,85 @@ export default function Influenciadores() {
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-tiktok">TikTok</Label>
+                <Input
+                  id="edit-tiktok"
+                  value={formData.tiktokHandle}
+                  onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
+                />
+              </div>
+              <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-tiktok">TikTok</Label>
+                  <Label htmlFor="edit-followersInstagram" className="flex items-center gap-1">
+                    <Instagram className="h-3 w-3" /> Seguidores
+                  </Label>
                   <Input
-                    id="edit-tiktok"
-                    value={formData.tiktokHandle}
-                    onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
+                    id="edit-followersInstagram"
+                    type="text"
+                    inputMode="numeric"
+                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    value={formData.followersInstagram ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "") {
+                        setFormData({ ...formData, followersInstagram: null });
+                      } else {
+                        const num = parseInt(val);
+                        if (!isNaN(num) && num >= 0) {
+                          setFormData({ ...formData, followersInstagram: num });
+                        }
+                      }
+                    }}
+                    placeholder="0"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-followers">Seguidores</Label>
+                  <Label htmlFor="edit-followersYoutube" className="flex items-center gap-1">
+                    <Youtube className="h-3 w-3" /> Inscritos
+                  </Label>
                   <Input
-                    id="edit-followers"
-                    type="number"
-                    value={formData.followers}
-                    onChange={(e) => setFormData({ ...formData, followers: parseInt(e.target.value) || 0 })}
+                    id="edit-followersYoutube"
+                    type="text"
+                    inputMode="numeric"
+                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    value={formData.followersYoutube ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "") {
+                        setFormData({ ...formData, followersYoutube: null });
+                      } else {
+                        const num = parseInt(val);
+                        if (!isNaN(num) && num >= 0) {
+                          setFormData({ ...formData, followersYoutube: num });
+                        }
+                      }
+                    }}
+                    placeholder="0"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-followersTiktok" className="flex items-center gap-1">
+                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> Seguidores
+                  </Label>
+                  <Input
+                    id="edit-followersTiktok"
+                    type="text"
+                    inputMode="numeric"
+                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    value={formData.followersTiktok ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "") {
+                        setFormData({ ...formData, followersTiktok: null });
+                      } else {
+                        const num = parseInt(val);
+                        if (!isNaN(num) && num >= 0) {
+                          setFormData({ ...formData, followersTiktok: num });
+                        }
+                      }
+                    }}
+                    placeholder="0"
                   />
                 </div>
               </div>

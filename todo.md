@@ -324,3 +324,13 @@
 - [x] Renomear campo "Email" para "Email pessoal"
 - [x] Adicionar campo "Margens Farol" com opções: 80/20 Flat, 70/30 Flat, 80/20 Passivo + 70/30 Ativo, Outra (com campo texto)
 - [x] Transformar campo "Categoria" em select com opções: Criatividade/Humor/Outros, Esporte/Games, Gastronomia, Moda/Beleza/Luxo/LifeStyle, Páginas/Comunidades, International
+
+
+## Melhorias no formulário de influenciador
+- [x] Ajustar placeholder do email de propostas para @i.grupofarol.com
+- [x] Separar seguidores por rede social (Instagram, TikTok, YouTube) em vez de campo único
+- [x] Remover setas (spinners) dos campos numéricos
+- [x] Permitir limpar o 0 dos campos numéricos para digitar novo valor
+- [x] Não permitir números negativos nos campos de seguidores
+- [x] Ajustar tamanho do modal para não ficar muito grande
+- [x] Adicionar efeito de desfoque no fundo quando modal estiver aberto

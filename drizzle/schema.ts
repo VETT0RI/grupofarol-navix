@@ -31,7 +31,9 @@ export const influencers = mysqlTable("influencers", {
   instagramHandle: varchar("instagramHandle", { length: 100 }),
   youtubeChannel: varchar("youtubeChannel", { length: 255 }),
   tiktokHandle: varchar("tiktokHandle", { length: 100 }),
-  followers: int("followers").default(0),
+  followersInstagram: int("followersInstagram").default(0),
+  followersYoutube: int("followersYoutube").default(0),
+  followersTiktok: int("followersTiktok").default(0),
   category: varchar("category", { length: 100 }), // Ex: Lifestyle, Tech, Beauty
   margensFarol: varchar("margensFarol", { length: 100 }), // Margens Farol (80/20 Flat, 70/30 Flat, etc)
   margensFarolCustom: varchar("margensFarolCustom", { length: 255 }), // Campo customizado quando "Outra" for selecionada
