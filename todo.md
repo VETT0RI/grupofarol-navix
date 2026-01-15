@@ -338,3 +338,9 @@
 
 ## Reorganização dos campos de redes sociais
 - [x] Colocar campo de seguidores ao lado do campo do @ de cada rede social (Instagram + Seguidores Instagram, TikTok + Seguidores TikTok, YouTube + Inscritos YouTube)
+
+
+## Reorganização do layout do formulário de influenciador
+- [x] Mover campo de observações para o final do formulário
+- [x] Colocar Categoria e Margens Farol lado a lado
+- [x] Colocar Comercial Responsável e Agente Responsável lado a lado

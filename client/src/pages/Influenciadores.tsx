@@ -494,43 +494,46 @@ export default function Influenciadores() {
                         />
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="category">Categoria</Label>
-                      <Select
-                        value={formData.category || "none"}
-                        onValueChange={(value) => setFormData({ ...formData, category: value === "none" ? "" : value })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione uma categoria" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Selecione uma categoria</SelectItem>
-                          <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
-                          <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
-                          <SelectItem value="Gastronomia">Gastronomia</SelectItem>
-                          <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
-                          <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
-                          <SelectItem value="International">International</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="margensFarol">Margens Farol</Label>
-                      <Select
-                        value={formData.margensFarol || "none"}
-                        onValueChange={(value) => setFormData({ ...formData, margensFarol: value === "none" ? "" : value, margensFarolCustom: value !== "Outra" ? "" : formData.margensFarolCustom })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecione as margens" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="none">Selecione as margens</SelectItem>
-                          <SelectItem value="80/20 Flat">80 / 20 Flat</SelectItem>
-                          <SelectItem value="70/30 Flat">70 / 30 Flat</SelectItem>
-                          <SelectItem value="80/20 Passivo + 70/30 Ativo">80 / 20 Passivo + 70 / 30 Ativo</SelectItem>
-                          <SelectItem value="Outra">Outra</SelectItem>
-                        </SelectContent>
-                      </Select>
+                    {/* Categoria e Margens Farol lado a lado */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="category">Categoria</Label>
+                        <Select
+                          value={formData.category || "none"}
+                          onValueChange={(value) => setFormData({ ...formData, category: value === "none" ? "" : value })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione uma categoria" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Selecione uma categoria</SelectItem>
+                            <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
+                            <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
+                            <SelectItem value="Gastronomia">Gastronomia</SelectItem>
+                            <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
+                            <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
+                            <SelectItem value="International">International</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="margensFarol">Margens Farol</Label>
+                        <Select
+                          value={formData.margensFarol || "none"}
+                          onValueChange={(value) => setFormData({ ...formData, margensFarol: value === "none" ? "" : value, margensFarolCustom: value !== "Outra" ? "" : formData.margensFarolCustom })}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Selecione as margens" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="none">Selecione as margens</SelectItem>
+                            <SelectItem value="80/20 Flat">80 / 20 Flat</SelectItem>
+                            <SelectItem value="70/30 Flat">70 / 30 Flat</SelectItem>
+                            <SelectItem value="80/20 Passivo + 70/30 Ativo">80 / 20 Passivo + 70 / 30 Ativo</SelectItem>
+                            <SelectItem value="Outra">Outra</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                     {formData.margensFarol === "Outra" && (
                       <div className="space-y-2">
@@ -543,16 +546,7 @@ export default function Influenciadores() {
                         />
                       </div>
                     )}
-                    <div className="space-y-2">
-                      <Label htmlFor="notes">Observações</Label>
-                      <Textarea
-                        id="notes"
-                        value={formData.notes}
-                        onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                        placeholder="Notas adicionais..."
-                        rows={3}
-                      />
-                    </div>
+                    {/* Comercial e Agente Responsável lado a lado */}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="comercialResponsavel">Comercial responsável</Label>
@@ -592,6 +586,17 @@ export default function Influenciadores() {
                           </SelectContent>
                         </Select>
                       </div>
+                    </div>
+                    {/* Observações no final */}
+                    <div className="space-y-2">
+                      <Label htmlFor="notes">Observações</Label>
+                      <Textarea
+                        id="notes"
+                        value={formData.notes}
+                        onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                        placeholder="Notas adicionais..."
+                        rows={3}
+                      />
                     </div>
                   </div>
                   <DialogFooter>
@@ -993,43 +998,46 @@ export default function Influenciadores() {
                   />
                 </div>
               </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-category">Categoria</Label>
-                <Select
-                  value={formData.category || "none"}
-                  onValueChange={(value) => setFormData({ ...formData, category: value === "none" ? "" : value })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione uma categoria" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Selecione uma categoria</SelectItem>
-                    <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
-                    <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
-                    <SelectItem value="Gastronomia">Gastronomia</SelectItem>
-                    <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
-                    <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
-                    <SelectItem value="International">International</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-margensFarol">Margens Farol</Label>
-                <Select
-                  value={formData.margensFarol || "none"}
-                  onValueChange={(value) => setFormData({ ...formData, margensFarol: value === "none" ? "" : value, margensFarolCustom: value !== "Outra" ? "" : formData.margensFarolCustom })}
-                >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione as margens" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">Selecione as margens</SelectItem>
-                    <SelectItem value="80/20 Flat">80 / 20 Flat</SelectItem>
-                    <SelectItem value="70/30 Flat">70 / 30 Flat</SelectItem>
-                    <SelectItem value="80/20 Passivo + 70/30 Ativo">80 / 20 Passivo + 70 / 30 Ativo</SelectItem>
-                    <SelectItem value="Outra">Outra</SelectItem>
-                  </SelectContent>
-                </Select>
+              {/* Categoria e Margens Farol lado a lado */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-category">Categoria</Label>
+                  <Select
+                    value={formData.category || "none"}
+                    onValueChange={(value) => setFormData({ ...formData, category: value === "none" ? "" : value })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione uma categoria" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Selecione uma categoria</SelectItem>
+                      <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
+                      <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
+                      <SelectItem value="Gastronomia">Gastronomia</SelectItem>
+                      <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
+                      <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
+                      <SelectItem value="International">International</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-margensFarol">Margens Farol</Label>
+                  <Select
+                    value={formData.margensFarol || "none"}
+                    onValueChange={(value) => setFormData({ ...formData, margensFarol: value === "none" ? "" : value, margensFarolCustom: value !== "Outra" ? "" : formData.margensFarolCustom })}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Selecione as margens" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Selecione as margens</SelectItem>
+                      <SelectItem value="80/20 Flat">80 / 20 Flat</SelectItem>
+                      <SelectItem value="70/30 Flat">70 / 30 Flat</SelectItem>
+                      <SelectItem value="80/20 Passivo + 70/30 Ativo">80 / 20 Passivo + 70 / 30 Ativo</SelectItem>
+                      <SelectItem value="Outra">Outra</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
               {formData.margensFarol === "Outra" && (
                 <div className="space-y-2">
@@ -1042,15 +1050,7 @@ export default function Influenciadores() {
                   />
                 </div>
               )}
-              <div className="space-y-2">
-                <Label htmlFor="edit-notes">Observações</Label>
-                <Textarea
-                  id="edit-notes"
-                  value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                  rows={3}
-                />
-              </div>
+              {/* Comercial e Agente Responsável lado a lado */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-comercialResponsavel">Comercial responsável</Label>
@@ -1090,6 +1090,16 @@ export default function Influenciadores() {
                     </SelectContent>
                   </Select>
                 </div>
+              </div>
+              {/* Observações no final */}
+              <div className="space-y-2">
+                <Label htmlFor="edit-notes">Observações</Label>
+                <Textarea
+                  id="edit-notes"
+                  value={formData.notes}
+                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                  rows={3}
+                />
               </div>
             </div>
             <DialogFooter>
