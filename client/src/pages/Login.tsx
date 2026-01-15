@@ -235,7 +235,7 @@ export default function Login() {
 
             <Button
               type="submit"
-              className="w-full bg-primary hover:bg-primary/90 text-white font-medium"
+              className="w-full text-white font-medium"
               disabled={loginMutation.isPending}
             >
               {loginMutation.isPending ? (
