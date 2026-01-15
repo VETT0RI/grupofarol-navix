@@ -352,3 +352,10 @@
 
 ## Reordenação dos campos de redes sociais
 - [x] Alterar ordem: Instagram primeiro, TikTok segundo, YouTube terceiro
+
+
+## Ajuste no campo de email de propostas
+- [x] Adicionar domínio @i.grupofarol.com fixo no campo de email de propostas
+- [x] Colaborador deve digitar apenas o início do endereço (sem @)
+- [x] Proibir inclusão de @ no campo por parte do colaborador
+- [x] Deixar claro visualmente que o domínio será adicionado automaticamente

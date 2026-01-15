@@ -250,21 +250,39 @@ export default function Influenciadores() {
 
   const handleCreate = () => {
     if (!validateForm()) return;
-    createInfluencer.mutate(formData);
+    // Concatenar domínio ao email de propostas se preenchido
+    const dataToSubmit = {
+      ...formData,
+      inboundEmail: formData.inboundEmail ? `${formData.inboundEmail}@i.grupofarol.com` : ""
+    };
+    createInfluencer.mutate(dataToSubmit);
   };
 
   const handleUpdate = () => {
     if (!selectedInfluencer) return;
     if (!validateForm()) return;
-    updateInfluencer.mutate({ id: selectedInfluencer, ...formData });
+    // Concatenar domínio ao email de propostas se preenchido
+    const dataToSubmit = {
+      ...formData,
+      inboundEmail: formData.inboundEmail ? `${formData.inboundEmail}@i.grupofarol.com` : ""
+    };
+    updateInfluencer.mutate({ id: selectedInfluencer, ...dataToSubmit });
   };
 
   const handleEdit = (influencer: any) => {
     setSelectedInfluencer(influencer.id);
+    // Extrair apenas a parte antes do @i.grupofarol.com para edição
+    let inboundEmailPrefix = influencer.inboundEmail || "";
+    if (inboundEmailPrefix.includes("@i.grupofarol.com")) {
+      inboundEmailPrefix = inboundEmailPrefix.replace("@i.grupofarol.com", "");
+    } else if (inboundEmailPrefix.includes("@")) {
+      // Se for outro domínio, manter apenas a parte antes do @
+      inboundEmailPrefix = inboundEmailPrefix.split("@")[0];
+    }
     setFormData({
       name: influencer.name,
       email: influencer.email,
-      inboundEmail: influencer.inboundEmail || "",
+      inboundEmail: inboundEmailPrefix,
       instagramHandle: influencer.instagramHandle || "",
       youtubeChannel: influencer.youtubeChannel || "",
       tiktokHandle: influencer.tiktokHandle || "",
@@ -370,20 +388,27 @@ export default function Influenciadores() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="inboundEmail" className={fieldErrors.inboundEmail ? "text-red-500" : ""}>Email para receber propostas</Label>
-                      <Input
-                        id="inboundEmail"
-                        type="email"
-                        value={formData.inboundEmail}
-                        onChange={(e) => {
-                          setFormData({ ...formData, inboundEmail: e.target.value });
-                          clearFieldError('inboundEmail');
-                        }}
-                        placeholder="influenciador@i.grupofarol.com"
-                        className={`${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
-                      />
+                      <div className="flex">
+                        <Input
+                          id="inboundEmail"
+                          type="text"
+                          value={formData.inboundEmail}
+                          onChange={(e) => {
+                            // Remove @ se o usuário tentar digitar
+                            const value = e.target.value.replace(/@/g, '');
+                            setFormData({ ...formData, inboundEmail: value });
+                            clearFieldError('inboundEmail');
+                          }}
+                          placeholder="nome.influenciador"
+                          className={`rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
+                        />
+                        <div className="flex items-center px-3 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground">
+                          @i.grupofarol.com
+                        </div>
+                      </div>
                       {fieldErrors.inboundEmail && <p className="text-red-500 text-xs">{fieldErrors.inboundEmail}</p>}
                       <p className="text-xs text-muted-foreground">
-                        Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
+                        Digite apenas o início do email (sem @). O domínio @i.grupofarol.com será adicionado automaticamente.
                       </p>
                     </div>
                     {/* Instagram */}
@@ -874,20 +899,27 @@ export default function Influenciadores() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-inboundEmail" className={fieldErrors.inboundEmail ? "text-red-500" : ""}>Email para receber propostas</Label>
-                <Input
-                  id="edit-inboundEmail"
-                  type="email"
-                  value={formData.inboundEmail}
-                  onChange={(e) => {
-                    setFormData({ ...formData, inboundEmail: e.target.value });
-                    clearFieldError('inboundEmail');
-                  }}
-                  placeholder="influenciador@i.grupofarol.com"
-                  className={`${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
-                />
+                <div className="flex">
+                  <Input
+                    id="edit-inboundEmail"
+                    type="text"
+                    value={formData.inboundEmail}
+                    onChange={(e) => {
+                      // Remove @ se o usuário tentar digitar
+                      const value = e.target.value.replace(/@/g, '');
+                      setFormData({ ...formData, inboundEmail: value });
+                      clearFieldError('inboundEmail');
+                    }}
+                    placeholder="nome.influenciador"
+                    className={`rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
+                  />
+                  <div className="flex items-center px-3 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground">
+                    @i.grupofarol.com
+                  </div>
+                </div>
                 {fieldErrors.inboundEmail && <p className="text-red-500 text-xs">{fieldErrors.inboundEmail}</p>}
                 <p className="text-xs text-muted-foreground">
-                  Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
+                  Digite apenas o início do email (sem @). O domínio @i.grupofarol.com será adicionado automaticamente.
                 </p>
               </div>
               {/* Instagram */}
