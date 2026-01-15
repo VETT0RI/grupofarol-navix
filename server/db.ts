@@ -285,6 +285,8 @@ export async function getAllInfluencers() {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     inboundEmail: r.inboundEmail,
+    comercialResponsavelId: r.comercialResponsavelId,
+    agenteResponsavelId: r.agenteResponsavelId,
     comercialResponsavel: r.comercialResponsavelId ? usersMap[r.comercialResponsavelId] || null : null,
     agenteResponsavel: r.agenteResponsavelId ? usersMap[r.agenteResponsavelId] || null : null,
   }));
@@ -346,6 +348,8 @@ export async function getInfluencersByUserId(userId: number) {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     inboundEmail: r.inboundEmail,
+    comercialResponsavelId: r.comercialResponsavelId,
+    agenteResponsavelId: r.agenteResponsavelId,
     comercialResponsavel: r.comercialResponsavelId ? usersMap[r.comercialResponsavelId] || null : null,
     agenteResponsavel: r.agenteResponsavelId ? usersMap[r.agenteResponsavelId] || null : null,
   }));

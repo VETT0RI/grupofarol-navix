@@ -381,3 +381,8 @@
 
 ## Bug - Validação do campo de email de propostas
 - [x] Corrigir validação para aceitar apenas o nome do email (sem @) já que o domínio é adicionado automaticamente
+
+
+## Ajustes no formulário de influenciador
+- [x] Diminuir tamanho do campo de email de propostas (está muito grande visualmente)
+- [x] Corrigir preenchimento de comercial/agente responsável ao editar (não vem selecionado)
