@@ -365,3 +365,15 @@
 - [x] Exibir Margens Farol na tabela (coluna ou badge)
 - [x] Adicionar filtro por categoria (dropdown)
 - [x] Validação de email de propostas único (verificar duplicatas)
+
+
+## Melhorias no card de influenciador na tabela
+- [x] Adicionar tags coloridas de seguidores por rede social (Instagram rosa, YouTube vermelho, TikTok preto)
+- [x] Exibir comercial responsável e agente responsável no card
+- [x] Corrigir vinculação de comercial/agente responsável (não está funcionando)
+
+## Melhorias no card de proposta - Resposta no histórico
+- [x] Mover campo de resposta para dentro do histórico de mensagens (parte inferior)
+- [x] Adicionar botão de scroll rápido para ir direto ao campo de resposta
+- [x] Adicionar opção para escolher remetente: colaborador logado ou influenciador
+- [x] Implementar toast de 15 segundos com botões "Cancelar envio" e "Enviar agora"

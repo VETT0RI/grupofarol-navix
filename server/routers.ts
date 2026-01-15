@@ -915,7 +915,8 @@ const proposalRouter = router({
         fileUrl: z.string(),
         fileType: z.string(),
         fileSize: z.number()
-      })).optional()
+      })).optional(),
+      sendAsInfluencer: z.boolean().optional().default(true)
     }))
     .mutation(async ({ input, ctx }) => {
       const proposal = await db.getProposalById(input.proposalId);
@@ -944,15 +945,28 @@ const proposalRouter = router({
         ? `${lastEmail.references} ${lastEmail.messageId}` 
         : lastEmail?.messageId || undefined;
 
-      // Obter nome do influenciador
+      // Obter nome do influenciador e do usuário
       const influencer = await db.getInfluencerById(proposal.influencerId);
-      const fromName = influencer?.name || 'Equipe';
+      
+      // Determinar remetente baseado na escolha do usuário
+      let fromName: string;
+      let fromEmail: string;
+      
+      if (input.sendAsInfluencer) {
+        // Enviar como influenciador
+        fromName = influencer?.name || 'Equipe';
+        fromEmail = emailConfig.inboundEmail;
+      } else {
+        // Enviar como colaborador logado
+        fromName = ctx.user.name || 'Equipe';
+        fromEmail = emailConfig.inboundEmail; // Ainda usa o email do influenciador como remetente técnico
+      }
 
       // Adicionar à fila com delay de 15 segundos
       const queueId = await db.queueEmail({
         proposalId: input.proposalId,
         toEmail: proposal.senderEmail,
-        fromEmail: emailConfig.inboundEmail,
+        fromEmail: fromEmail,
         fromName: fromName,
         subject: input.subject,
         bodyText: input.bodyText,

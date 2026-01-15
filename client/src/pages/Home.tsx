@@ -58,7 +58,7 @@ import {
 } from "lucide-react";
 import { Lightbox } from "@/components/Lightbox";
 import { compressImage, isImage } from "@/lib/imageCompression";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { format, formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { toast } from "sonner";
@@ -124,6 +124,13 @@ export default function Home() {
   const [expandedEmailId, setExpandedEmailId] = useState<number | null>(null);
   const [emailNoteContent, setEmailNoteContent] = useState("");
   const [emailNoteEmailId, setEmailNoteEmailId] = useState<number | null>(null);
+  
+  // Estado para escolha de remetente (colaborador ou influenciador)
+  const [sendAsInfluencer, setSendAsInfluencer] = useState(false);
+  
+  // Ref para scroll até a área de resposta
+  const replyAreaRef = useRef<HTMLDivElement>(null);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
   
   // Estado para lista de usuários (para menções)
   const { data: allUsers } = trpc.user.list.useQuery();
@@ -371,7 +378,8 @@ export default function Home() {
       proposalId: selectedProposal,
       subject: threadSubject,
       bodyText: replyBody,
-      attachments: attachmentUrls.length > 0 ? attachmentUrls : undefined
+      attachments: attachmentUrls.length > 0 ? attachmentUrls : undefined,
+      sendAsInfluencer: sendAsInfluencer
     });
     
     // Attachments serão limpos após o envio real (no onSuccess do countdown)
@@ -762,10 +770,9 @@ export default function Home() {
 
                   {/* Tabs */}
                   <Tabs value={activeTab} onValueChange={setActiveTab}>
-                    <TabsList className="grid w-full grid-cols-4">
+                    <TabsList className="grid w-full grid-cols-3">
                       <TabsTrigger value="overview">Visão geral</TabsTrigger>
                       <TabsTrigger value="messages">Mensagens</TabsTrigger>
-                      <TabsTrigger value="reply">Responder</TabsTrigger>
                       <TabsTrigger value="history">Histórico</TabsTrigger>
                     </TabsList>
 
@@ -1170,14 +1177,27 @@ export default function Home() {
                                 Nenhum email no histórico
                               </p>
                             )}
+                            {/* Ref para scroll até o final */}
+                            <div ref={messagesEndRef} />
+                          </div>
+                          
+                          {/* Botão de scroll rápido para resposta */}
+                          <div className="sticky bottom-0 pt-2 bg-gradient-to-t from-card to-transparent">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="w-full gap-2"
+                              onClick={() => replyAreaRef.current?.scrollIntoView({ behavior: 'smooth' })}
+                            >
+                              <ChevronDown className="h-4 w-4" />
+                              Ir para resposta
+                            </Button>
                           </div>
                         </CardContent>
                       </Card>
-                    </TabsContent>
-
-                    {/* Reply Tab */}
-                    <TabsContent value="reply" className="mt-4">
-                      <Card>
+                      
+                      {/* Área de Resposta - Agora dentro da aba de mensagens */}
+                      <Card ref={replyAreaRef} className="mt-4 border-primary/30">
                         <CardHeader className="pb-3">
                           <CardTitle className="text-sm font-medium flex items-center gap-2">
                             <Send className="h-4 w-4" />
@@ -1185,6 +1205,36 @@ export default function Home() {
                           </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4">
+                          {/* Escolha de remetente */}
+                          <div className="space-y-2">
+                            <Label className="text-xs text-muted-foreground">Enviar como</Label>
+                            <div className="flex gap-2">
+                              <Button
+                                variant={!sendAsInfluencer ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setSendAsInfluencer(false)}
+                                className="flex-1 gap-2"
+                              >
+                                <User className="h-4 w-4" />
+                                Colaborador (você)
+                              </Button>
+                              <Button
+                                variant={sendAsInfluencer ? "default" : "outline"}
+                                size="sm"
+                                onClick={() => setSendAsInfluencer(true)}
+                                className="flex-1 gap-2"
+                              >
+                                <AtSign className="h-4 w-4" />
+                                Influenciador
+                              </Button>
+                            </div>
+                            <p className="text-xs text-muted-foreground">
+                              {sendAsInfluencer 
+                                ? `O email será enviado em nome do influenciador (${proposalDetails?.influencer?.inboundEmail || proposalDetails?.influencer?.email || 'email do influenciador'})` 
+                                : 'O email será enviado com seu email de colaborador'}
+                            </p>
+                          </div>
+                          
                           {/* Templates */}
                           {templates && templates.length > 0 && (
                             <div className="space-y-2">
@@ -1207,9 +1257,9 @@ export default function Home() {
                           )}
 
                           <div className="space-y-2">
-                            <Label htmlFor="reply-to">Para</Label>
+                            <Label htmlFor="reply-to-inline">Para</Label>
                             <Input
-                              id="reply-to"
+                              id="reply-to-inline"
                               value={proposalDetails.senderEmail}
                               disabled
                               className="bg-muted"
@@ -1217,9 +1267,9 @@ export default function Home() {
                           </div>
 
                           <div className="space-y-2">
-                            <Label htmlFor="reply-subject">Assunto</Label>
+                            <Label htmlFor="reply-subject-inline">Assunto</Label>
                             <Input
-                              id="reply-subject"
+                              id="reply-subject-inline"
                               value={proposalDetails.subject?.startsWith('Re:') ? proposalDetails.subject : `Re: ${proposalDetails.subject || ''}`}
                               disabled
                               className="bg-muted"
@@ -1228,13 +1278,13 @@ export default function Home() {
                           </div>
 
                           <div className="space-y-2">
-                            <Label htmlFor="reply-body">Mensagem</Label>
+                            <Label htmlFor="reply-body-inline">Mensagem</Label>
                             <Textarea
-                              id="reply-body"
+                              id="reply-body-inline"
                               value={replyBody}
                               onChange={(e) => setReplyBody(e.target.value)}
                               placeholder="Digite sua resposta..."
-                              rows={8}
+                              rows={6}
                             />
                           </div>
                           
@@ -1297,7 +1347,7 @@ export default function Home() {
                               <div className="flex items-center justify-center gap-2 pt-2 border-t border-muted">
                                 <input
                                   type="file"
-                                  id="attachment-input"
+                                  id="attachment-input-inline"
                                   multiple
                                   onChange={handleFileSelect}
                                   className="hidden"
@@ -1306,7 +1356,7 @@ export default function Home() {
                                   type="button"
                                   variant="outline"
                                   size="sm"
-                                  onClick={() => document.getElementById('attachment-input')?.click()}
+                                  onClick={() => document.getElementById('attachment-input-inline')?.click()}
                                 >
                                   <Paperclip className="h-4 w-4 mr-2" />
                                   Selecionar arquivos
@@ -1318,63 +1368,19 @@ export default function Home() {
                             </div>
                           </div>
 
-                          {pendingEmailQueue ? (
-                            // UI de countdown com opção de cancelar
-                            <div className="space-y-3">
-                              <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4">
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center gap-3">
-                                    <div className="relative">
-                                      <div className="w-12 h-12 rounded-full border-4 border-amber-500 flex items-center justify-center">
-                                        <span className="text-lg font-bold text-amber-500">
-                                          {pendingEmailQueue.secondsRemaining}
-                                        </span>
-                                      </div>
-                                      <div 
-                                        className="absolute inset-0 rounded-full border-4 border-amber-500/30"
-                                        style={{
-                                          clipPath: `polygon(50% 50%, 50% 0%, ${50 + 50 * Math.sin((pendingEmailQueue.secondsRemaining / 15) * 2 * Math.PI)}% ${50 - 50 * Math.cos((pendingEmailQueue.secondsRemaining / 15) * 2 * Math.PI)}%, 50% 50%)`
-                                        }}
-                                      />
-                                    </div>
-                                    <div>
-                                      <p className="font-medium text-amber-700 dark:text-amber-400">
-                                        Enviando em {pendingEmailQueue.secondsRemaining} segundos...
-                                      </p>
-                                      <p className="text-sm text-muted-foreground">
-                                        Clique em cancelar para desfazer
-                                      </p>
-                                    </div>
-                                  </div>
-                                  <Button
-                                    variant="destructive"
-                                    size="sm"
-                                    onClick={() => cancelQueuedEmail.mutate({ queueId: pendingEmailQueue.queueId })}
-                                    disabled={cancelQueuedEmail.isPending}
-                                  >
-                                    <X className="h-4 w-4 mr-1" />
-                                    {cancelQueuedEmail.isPending ? "Cancelando..." : "Cancelar"}
-                                  </Button>
-                                </div>
-                              </div>
-                            </div>
-                          ) : (
-                            // Botão normal de enviar
-                            <>
-                              <Button 
-                                onClick={handleSendReply}
-                                disabled={!replyBody.trim() || queueReply.isPending || isUploadingAttachments}
-                                className="w-full"
-                              >
-                                <Send className="h-4 w-4 mr-2" />
-                                {isUploadingAttachments ? "Enviando anexos..." : queueReply.isPending ? "Agendando..." : "Enviar resposta"}
-                              </Button>
+                          {/* Botão de enviar */}
+                          <Button 
+                            onClick={handleSendReply}
+                            disabled={!replyBody.trim() || queueReply.isPending || isUploadingAttachments}
+                            className="w-full"
+                          >
+                            <Send className="h-4 w-4 mr-2" />
+                            {isUploadingAttachments ? "Enviando anexos..." : queueReply.isPending ? "Agendando..." : "Enviar resposta"}
+                          </Button>
 
-                              <p className="text-xs text-muted-foreground text-center">
-                                O email será enviado após 15 segundos. Você poderá cancelar durante esse período.
-                              </p>
-                            </>
-                          )}
+                          <p className="text-xs text-muted-foreground text-center">
+                            Após clicar, você terá 15 segundos para cancelar o envio.
+                          </p>
                         </CardContent>
                       </Card>
                     </TabsContent>

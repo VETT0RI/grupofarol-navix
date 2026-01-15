@@ -240,31 +240,54 @@ export async function getAllInfluencers() {
   const db = await getDb();
   if (!db) return [];
 
-  const result = await db
-    .select({
-      id: influencers.id,
-      name: influencers.name,
-      email: influencers.email,
-      instagramHandle: influencers.instagramHandle,
-      youtubeChannel: influencers.youtubeChannel,
-      tiktokHandle: influencers.tiktokHandle,
-      followersInstagram: influencers.followersInstagram,
-      followersYoutube: influencers.followersYoutube,
-      followersTiktok: influencers.followersTiktok,
-      category: influencers.category,
-      margensFarol: influencers.margensFarol,
-      margensFarolCustom: influencers.margensFarolCustom,
-      notes: influencers.notes,
-      isActive: influencers.isActive,
-      createdAt: influencers.createdAt,
-      updatedAt: influencers.updatedAt,
-      inboundEmail: emailConfigurations.inboundEmail,
-    })
+  // Buscar todos os influenciadores
+  const influencerList = await db
+    .select()
     .from(influencers)
-    .leftJoin(emailConfigurations, eq(influencers.id, emailConfigurations.influencerId))
     .orderBy(desc(influencers.isActive), influencers.name);
   
-  return result;
+  // Coletar IDs de responsáveis
+  const comercialIds = influencerList
+    .filter(i => i.comercialResponsavelId)
+    .map(i => i.comercialResponsavelId as number);
+  const agenteIds = influencerList
+    .filter(i => i.agenteResponsavelId)
+    .map(i => i.agenteResponsavelId as number);
+  
+  const allUserIds = Array.from(new Set([...comercialIds, ...agenteIds]));
+  
+  // Buscar usuários responsáveis
+  let usersMap: Record<number, { id: number; name: string | null; email: string | null }> = {};
+  if (allUserIds.length > 0) {
+    const usersList = await db
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(users)
+      .where(inArray(users.id, allUserIds));
+    usersMap = Object.fromEntries(usersList.map(u => [u.id, u]));
+  }
+  
+  // Transformar resultado para incluir objetos de responsáveis
+  return influencerList.map(r => ({
+    id: r.id,
+    name: r.name,
+    email: r.email,
+    instagramHandle: r.instagramHandle,
+    youtubeChannel: r.youtubeChannel,
+    tiktokHandle: r.tiktokHandle,
+    followersInstagram: r.followersInstagram,
+    followersYoutube: r.followersYoutube,
+    followersTiktok: r.followersTiktok,
+    category: r.category,
+    margensFarol: r.margensFarol,
+    margensFarolCustom: r.margensFarolCustom,
+    notes: r.notes,
+    isActive: r.isActive,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+    inboundEmail: r.inboundEmail,
+    comercialResponsavel: r.comercialResponsavelId ? usersMap[r.comercialResponsavelId] || null : null,
+    agenteResponsavel: r.agenteResponsavelId ? usersMap[r.agenteResponsavelId] || null : null,
+  }));
 }
 
 export async function getInfluencersByUserId(userId: number) {
@@ -279,30 +302,53 @@ export async function getInfluencersByUserId(userId: number) {
   if (assignments.length === 0) return [];
 
   const influencerIds = assignments.map(a => a.influencerId);
-  return await db
-    .select({
-      id: influencers.id,
-      name: influencers.name,
-      email: influencers.email,
-      instagramHandle: influencers.instagramHandle,
-      youtubeChannel: influencers.youtubeChannel,
-      tiktokHandle: influencers.tiktokHandle,
-      followersInstagram: influencers.followersInstagram,
-      followersYoutube: influencers.followersYoutube,
-      followersTiktok: influencers.followersTiktok,
-      category: influencers.category,
-      margensFarol: influencers.margensFarol,
-      margensFarolCustom: influencers.margensFarolCustom,
-      notes: influencers.notes,
-      isActive: influencers.isActive,
-      createdAt: influencers.createdAt,
-      updatedAt: influencers.updatedAt,
-      inboundEmail: emailConfigurations.inboundEmail,
-    })
+  const influencerList = await db
+    .select()
     .from(influencers)
-    .leftJoin(emailConfigurations, eq(influencers.id, emailConfigurations.influencerId))
     .where(inArray(influencers.id, influencerIds))
     .orderBy(desc(influencers.isActive), influencers.name);
+  
+  // Coletar IDs de responsáveis
+  const comercialIds = influencerList
+    .filter(i => i.comercialResponsavelId)
+    .map(i => i.comercialResponsavelId as number);
+  const agenteIds = influencerList
+    .filter(i => i.agenteResponsavelId)
+    .map(i => i.agenteResponsavelId as number);
+  
+  const allUserIds = Array.from(new Set([...comercialIds, ...agenteIds]));
+  
+  // Buscar usuários responsáveis
+  let usersMap: Record<number, { id: number; name: string | null; email: string | null }> = {};
+  if (allUserIds.length > 0) {
+    const usersList = await db
+      .select({ id: users.id, name: users.name, email: users.email })
+      .from(users)
+      .where(inArray(users.id, allUserIds));
+    usersMap = Object.fromEntries(usersList.map(u => [u.id, u]));
+  }
+  
+  return influencerList.map(r => ({
+    id: r.id,
+    name: r.name,
+    email: r.email,
+    instagramHandle: r.instagramHandle,
+    youtubeChannel: r.youtubeChannel,
+    tiktokHandle: r.tiktokHandle,
+    followersInstagram: r.followersInstagram,
+    followersYoutube: r.followersYoutube,
+    followersTiktok: r.followersTiktok,
+    category: r.category,
+    margensFarol: r.margensFarol,
+    margensFarolCustom: r.margensFarolCustom,
+    notes: r.notes,
+    isActive: r.isActive,
+    createdAt: r.createdAt,
+    updatedAt: r.updatedAt,
+    inboundEmail: r.inboundEmail,
+    comercialResponsavel: r.comercialResponsavelId ? usersMap[r.comercialResponsavelId] || null : null,
+    agenteResponsavel: r.agenteResponsavelId ? usersMap[r.agenteResponsavelId] || null : null,
+  }));
 }
 
 export async function deleteInfluencer(id: number) {
