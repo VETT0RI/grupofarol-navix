@@ -417,3 +417,9 @@
 - [x] Criar adaptador para Autenticação (Local Auth) - server/_external/local-auth.ts
 - [x] Criar documentação para Email (Mailgun) - server/_external/mailgun-config.ts
 - [x] Criar guia de configuração e deploy (DEPLOY_GUIDE.md)
+
+## Exportação para GitHub e Deploy Externo
+- [ ] Gerar JWT_SECRET seguro
+- [ ] Criar arquivo ENV_VARS.md com todas as variáveis para Railway
+- [ ] Exportar projeto para GitHub (juliovettori-grupofarol/grupofarol-navix)
+- [ ] Documentar próximos passos para o usuário
