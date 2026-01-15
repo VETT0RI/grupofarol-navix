@@ -359,3 +359,9 @@
 - [x] Colaborador deve digitar apenas o início do endereço (sem @)
 - [x] Proibir inclusão de @ no campo por parte do colaborador
 - [x] Deixar claro visualmente que o domínio será adicionado automaticamente
+
+
+## Melhorias na listagem de influenciadores
+- [x] Exibir Margens Farol na tabela (coluna ou badge)
+- [x] Adicionar filtro por categoria (dropdown)
+- [x] Validação de email de propostas único (verificar duplicatas)

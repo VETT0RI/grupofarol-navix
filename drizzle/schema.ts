@@ -28,6 +28,7 @@ export const influencers = mysqlTable("influencers", {
   id: int("id").autoincrement().primaryKey(),
   name: varchar("name", { length: 255 }).notNull(),
   email: varchar("email", { length: 320 }).notNull().unique(), // Email público do influenciador
+  inboundEmail: varchar("inboundEmail", { length: 320 }).unique(), // Email para recebimento de propostas (@i.grupofarol.com)
   instagramHandle: varchar("instagramHandle", { length: 100 }),
   youtubeChannel: varchar("youtubeChannel", { length: 255 }),
   tiktokHandle: varchar("tiktokHandle", { length: 100 }),

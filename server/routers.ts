@@ -277,14 +277,18 @@ const influencerRouter = router({
       instagramHandle: z.string().optional(),
       youtubeChannel: z.string().optional(),
       tiktokHandle: z.string().optional(),
-      followers: z.number().optional(),
+      followersInstagram: z.number().nullable().optional(),
+      followersYoutube: z.number().nullable().optional(),
+      followersTiktok: z.number().nullable().optional(),
       category: z.string().optional(),
+      margensFarol: z.string().optional(),
+      margensFarolCustom: z.string().optional(),
       notes: z.string().optional(),
       comercialResponsavelId: z.number().nullable().optional(),
       agenteResponsavelId: z.number().nullable().optional(),
     }))
     .mutation(async ({ input }) => {
-      // Verificar se já existe um influenciador com este email
+      // Verificar se já existe um influenciador com este email pessoal
       const existingInfluencer = await db.getInfluencerByEmail(input.email);
       if (existingInfluencer) {
         throw new TRPCError({
@@ -293,17 +297,18 @@ const influencerRouter = router({
         });
       }
       
-      const { inboundEmail, ...influencerData } = input;
-      const id = await db.createInfluencer(influencerData);
-      
-      // Se foi fornecido um email de recebimento, criar a configuração automaticamente
-      if (inboundEmail) {
-        await db.createEmailConfiguration({
-          influencerId: id,
-          inboundEmail: inboundEmail,
-          isActive: true,
-        });
+      // Verificar se já existe um influenciador com este email de propostas
+      if (input.inboundEmail) {
+        const existingInbound = await db.getInfluencerByInboundEmail(input.inboundEmail);
+        if (existingInbound) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: `Já existe um influenciador cadastrado com o email de propostas ${input.inboundEmail}`
+          });
+        }
       }
+      
+      const id = await db.createInfluencer(input);
       
       return { id };
     }),
@@ -317,30 +322,32 @@ const influencerRouter = router({
       instagramHandle: z.string().optional(),
       youtubeChannel: z.string().optional(),
       tiktokHandle: z.string().optional(),
-      followers: z.number().optional(),
+      followersInstagram: z.number().nullable().optional(),
+      followersYoutube: z.number().nullable().optional(),
+      followersTiktok: z.number().nullable().optional(),
       category: z.string().optional(),
+      margensFarol: z.string().optional(),
+      margensFarolCustom: z.string().optional(),
       notes: z.string().optional(),
       isActive: z.boolean().optional(),
       comercialResponsavelId: z.number().nullable().optional(),
       agenteResponsavelId: z.number().nullable().optional(),
     }))
     .mutation(async ({ input }) => {
-      const { id, inboundEmail, ...data } = input;
-      await db.updateInfluencer(id, data);
+      const { id, ...data } = input;
       
-      // Atualizar ou criar configuração de email se fornecido
-      if (inboundEmail !== undefined) {
-        const existing = await db.getEmailConfigurationByInfluencer(id);
-        if (existing) {
-          await db.updateEmailConfiguration(id, { inboundEmail, isActive: true });
-        } else if (inboundEmail) {
-          await db.createEmailConfiguration({
-            influencerId: id,
-            inboundEmail: inboundEmail,
-            isActive: true,
+      // Verificar se já existe outro influenciador com este email de propostas
+      if (data.inboundEmail) {
+        const existingInbound = await db.getInfluencerByInboundEmail(data.inboundEmail, id);
+        if (existingInbound) {
+          throw new TRPCError({
+            code: 'CONFLICT',
+            message: `Já existe um influenciador cadastrado com o email de propostas ${data.inboundEmail}`
           });
         }
       }
+      
+      await db.updateInfluencer(id, data);
       
       return { success: true };
     }),
@@ -1370,7 +1377,7 @@ const webhookRouter = router({
       // Extrair email de destino
       const toEmail = input.to.split('<')[1]?.replace('>', '') || input.to;
       
-      // Encontrar influenciador pelo email de entrada
+      // Encontrar influenciador pelo email de entrada (busca direta na tabela influencers)
       const influencer = await db.getInfluencerByInboundEmail(toEmail);
       if (!influencer) {
         console.log("[Webhook] No influencer found for email:", toEmail);

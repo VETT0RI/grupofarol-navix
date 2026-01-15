@@ -68,6 +68,7 @@ export default function Influenciadores() {
   const [isAssignOpen, setIsAssignOpen] = useState(false);
   const [selectedInfluencer, setSelectedInfluencer] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   
   const [formData, setFormData] = useState({
     name: "",
@@ -309,11 +310,15 @@ export default function Influenciadores() {
     unassignInfluencer.mutate({ influencerId: selectedInfluencer, userId });
   };
 
-  const filteredInfluencers = influencers?.filter(inf => 
-    inf.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    inf.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    inf.instagramHandle?.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const filteredInfluencers = influencers?.filter(inf => {
+    const matchesSearch = inf.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inf.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      inf.instagramHandle?.toLowerCase().includes(searchTerm.toLowerCase());
+    
+    const matchesCategory = categoryFilter === "all" || inf.category === categoryFilter;
+    
+    return matchesSearch && matchesCategory;
+  });
 
   const formatFollowers = (count: number) => {
     if (count >= 1000000) return `${(count / 1000000).toFixed(1)}M`;
@@ -339,9 +344,23 @@ export default function Influenciadores() {
                 placeholder="Buscar influenciador..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 w-[250px]"
+                className="pl-9 w-[200px]"
               />
             </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filtrar categoria" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as categorias</SelectItem>
+                <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
+                <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
+                <SelectItem value="Gastronomia">Gastronomia</SelectItem>
+                <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
+                <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
+                <SelectItem value="International">International</SelectItem>
+              </SelectContent>
+            </Select>
             {isAdminOrDiretor && (
               <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogTrigger asChild>
@@ -656,13 +675,14 @@ export default function Influenciadores() {
                     <TableHead>Redes sociais</TableHead>
                     <TableHead>Seguidores</TableHead>
                     <TableHead>Categoria</TableHead>
+                    <TableHead>Margens</TableHead>
                     {isAdminOrDiretor && <TableHead className="text-right">Ações</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {filteredInfluencers?.length === 0 ? (
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                      <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                         Nenhum influenciador encontrado
                       </TableCell>
                     </TableRow>
@@ -780,6 +800,20 @@ export default function Influenciadores() {
                         <TableCell>
                           {influencer.category ? (
                             <Badge variant="outline">{influencer.category}</Badge>
+                          ) : (
+                            <span className="text-muted-foreground">-</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          {influencer.margensFarol ? (
+                            <Badge 
+                              variant="outline" 
+                              className="bg-blue-500/10 text-blue-600 border-blue-500/30"
+                            >
+                              {influencer.margensFarol === 'outra' && influencer.margensFarolCustom 
+                                ? influencer.margensFarolCustom 
+                                : influencer.margensFarol}
+                            </Badge>
                           ) : (
                             <span className="text-muted-foreground">-</span>
                           )}

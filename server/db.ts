@@ -220,6 +220,22 @@ export async function getInfluencerByEmail(email: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
+export async function getInfluencerByInboundEmail(inboundEmail: string, excludeId?: number) {
+  const db = await getDb();
+  if (!db) return undefined;
+
+  let query = db.select().from(influencers).where(eq(influencers.inboundEmail, inboundEmail));
+  
+  const result = await query.limit(1);
+  
+  // Se temos um ID para excluir (caso de edição), verificar se o resultado é o mesmo influenciador
+  if (result.length > 0 && excludeId && result[0].id === excludeId) {
+    return undefined; // O email pertence ao próprio influenciador sendo editado
+  }
+  
+  return result.length > 0 ? result[0] : undefined;
+}
+
 export async function getAllInfluencers() {
   const db = await getDb();
   if (!db) return [];
@@ -579,7 +595,7 @@ export async function getEmailConfigurationByInfluencer(influencerId: number) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-export async function getInfluencerByInboundEmail(inboundEmail: string) {
+export async function getInfluencerByEmailConfig(inboundEmail: string) {
   const db = await getDb();
   if (!db) return undefined;
 
