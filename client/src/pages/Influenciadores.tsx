@@ -415,7 +415,7 @@ export default function Influenciadores() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="inboundEmail" className={fieldErrors.inboundEmail ? "text-red-500" : ""}>Email para receber propostas</Label>
-                      <div className="flex max-w-md">
+                      <div className="flex w-full">
                         <Input
                           id="inboundEmail"
                           type="text"
@@ -427,9 +427,9 @@ export default function Influenciadores() {
                             clearFieldError('inboundEmail');
                           }}
                           placeholder="nome.influenciador"
-                          className={`rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
+                          className={`flex-1 rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                         />
-                        <div className="flex items-center px-3 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground whitespace-nowrap">
+                        <div className="flex items-center px-4 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground whitespace-nowrap shrink-0">
                           @i.grupofarol.com
                         </div>
                       </div>
@@ -971,7 +971,7 @@ export default function Influenciadores() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="edit-inboundEmail" className={fieldErrors.inboundEmail ? "text-red-500" : ""}>Email para receber propostas</Label>
-                <div className="flex max-w-md">
+                <div className="flex w-full">
                   <Input
                     id="edit-inboundEmail"
                     type="text"
@@ -983,9 +983,9 @@ export default function Influenciadores() {
                       clearFieldError('inboundEmail');
                     }}
                     placeholder="nome.influenciador"
-                    className={`rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
+                    className={`flex-1 rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                   />
-                  <div className="flex items-center px-3 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground whitespace-nowrap">
+                  <div className="flex items-center px-4 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground whitespace-nowrap shrink-0">
                     @i.grupofarol.com
                   </div>
                 </div>

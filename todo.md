@@ -386,3 +386,6 @@
 ## Ajustes no formulário de influenciador
 - [x] Diminuir tamanho do campo de email de propostas (está muito grande visualmente)
 - [x] Corrigir preenchimento de comercial/agente responsável ao editar (não vem selecionado)
+
+## Correção visual do campo de email de propostas
+- [x] Ajustar largura do campo de email de propostas para que o domínio @i.grupofarol.com não vaze para fora da caixa
