@@ -409,3 +409,11 @@
 ## Ajuste de UI - Ordem das redes sociais
 - [x] Reordenar redes sociais no card do influenciador: Instagram, TikTok, YouTube
 - [x] Ajustar ordem dos seguidores para seguir a mesma sequência
+
+## Migração para Deploy Externo (Railway + TiDB + S3 + OpenAI + NextAuth + Mailgun)
+- [x] Analisar dependências atuais do Manus no código
+- [x] Criar adaptador para LLM (OpenAI GPT-4o-mini) - server/_external/openai-llm.ts
+- [x] Criar adaptador para Storage (Amazon S3 externo) - server/_external/aws-s3-storage.ts
+- [x] Criar adaptador para Autenticação (Local Auth) - server/_external/local-auth.ts
+- [x] Criar documentação para Email (Mailgun) - server/_external/mailgun-config.ts
+- [x] Criar guia de configuração e deploy (DEPLOY_GUIDE.md)
