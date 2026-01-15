@@ -224,8 +224,16 @@ export default function Influenciadores() {
       errors.email = "Digite um email válido";
     }
     
-    if (formData.inboundEmail && !isValidEmail(formData.inboundEmail)) {
-      errors.inboundEmail = "Digite um email válido para receber propostas";
+    // Validação do email de propostas: aceita apenas o nome (sem @ e sem domínio)
+    // pois o domínio @i.grupofarol.com é adicionado automaticamente
+    if (formData.inboundEmail) {
+      // Verifica se contém caracteres inválidos para nome de email
+      const invalidChars = /[\s@<>()\[\]:;,"'\\]/;
+      if (invalidChars.test(formData.inboundEmail)) {
+        errors.inboundEmail = "Digite apenas o nome do email (sem @ ou espaços)";
+      } else if (formData.inboundEmail.length < 2) {
+        errors.inboundEmail = "O nome do email deve ter pelo menos 2 caracteres";
+      }
     }
     
     setFieldErrors(errors);

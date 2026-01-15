@@ -1,0 +1,22 @@
+{
+  "query": "SELECT 'influencers' as tabela, COUNT(*) as total FROM influencers UNION ALL SELECT 'proposals', COUNT(*) FROM proposals UNION ALL SELECT 'email_messages', COUNT(*) FROM email_messages;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute SELECT 'influencers' as tabela, COUNT(*) as total FROM influencers UNION ALL SELECT 'proposals', COUNT(*) FROM proposals UNION ALL SELECT 'email_messages', COUNT(*) FROM email_messages;",
+  "rows": [
+    {
+      "tabela": "proposals",
+      "total": "0"
+    },
+    {
+      "tabela": "influencers",
+      "total": "0"
+    },
+    {
+      "tabela": "email_messages",
+      "total": "0"
+    }
+  ],
+  "messages": [],
+  "stdout": "tabela\ttotal\nproposals\t0\ninfluencers\t0\nemail_messages\t0\n",
+  "stderr": "",
+  "execution_time_ms": 55
+}

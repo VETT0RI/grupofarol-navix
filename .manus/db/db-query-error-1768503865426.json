@@ -1,0 +1,8 @@
+{
+  "query": "DELETE FROM email_configs;",
+  "command": "mysql --batch --raw --column-names --default-character-set=utf8mb4 --host gateway02.us-east-1.prod.aws.tidbcloud.com --port 4000 --user 2Y199AzF8gHZao3.a8cd2f5c8dca --database 4sApMKUdqTzsx839g7FKu8 --execute DELETE FROM email_configs;",
+  "returncode": 1,
+  "logs": [
+    "ERROR 1146 (42S02) at line 1: Table '4sapmkudqtzsx839g7fku8.email_configs' doesn't exist"
+  ]
+}

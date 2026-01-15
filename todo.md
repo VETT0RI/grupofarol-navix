@@ -377,3 +377,7 @@
 - [x] Adicionar botão de scroll rápido para ir direto ao campo de resposta
 - [x] Adicionar opção para escolher remetente: colaborador logado ou influenciador
 - [x] Implementar toast de 15 segundos com botões "Cancelar envio" e "Enviar agora"
+
+
+## Bug - Validação do campo de email de propostas
+- [x] Corrigir validação para aceitar apenas o nome do email (sem @) já que o domínio é adicionado automaticamente
