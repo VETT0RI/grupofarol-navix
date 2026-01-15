@@ -318,3 +318,9 @@
 ## Correção de fluxo de login
 - [x] Redirecionar automaticamente para a home após login bem-sucedido
 - [x] Remover toast de "Login realizado" após login
+
+
+## Ajustes no formulário de criação de influenciador
+- [x] Renomear campo "Email" para "Email pessoal"
+- [x] Adicionar campo "Margens Farol" com opções: 80/20 Flat, 70/30 Flat, 80/20 Passivo + 70/30 Ativo, Outra (com campo texto)
+- [x] Transformar campo "Categoria" em select com opções: Criatividade/Humor/Outros, Esporte/Games, Gastronomia, Moda/Beleza/Luxo/LifeStyle, Páginas/Comunidades, International
