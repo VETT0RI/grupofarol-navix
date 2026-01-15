@@ -348,3 +348,7 @@
 
 ## Animação de gradiente nos botões de destaque
 - [x] Criar animação de gradiente suave nos botões principais alternando entre #E03258, #F37958, #94C0B2 e #18B3C6
+
+
+## Reordenação dos campos de redes sociais
+- [x] Alterar ordem: Instagram primeiro, TikTok segundo, YouTube terceiro

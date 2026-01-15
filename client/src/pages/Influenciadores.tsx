@@ -422,42 +422,6 @@ export default function Influenciadores() {
                         />
                       </div>
                     </div>
-                    {/* YouTube */}
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="youtube" className="flex items-center gap-1">
-                          <Youtube className="h-3 w-3" /> YouTube
-                        </Label>
-                        <Input
-                          id="youtube"
-                          value={formData.youtubeChannel}
-                          onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
-                          placeholder="Canal do YouTube"
-                        />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="followersYoutube">Inscritos</Label>
-                        <Input
-                          id="followersYoutube"
-                          type="text"
-                          inputMode="numeric"
-                          className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                          value={formData.followersYoutube ?? ""}
-                          onChange={(e) => {
-                            const val = e.target.value;
-                            if (val === "") {
-                              setFormData({ ...formData, followersYoutube: null });
-                            } else {
-                              const num = parseInt(val);
-                              if (!isNaN(num) && num >= 0) {
-                                setFormData({ ...formData, followersYoutube: num });
-                              }
-                            }
-                          }}
-                          placeholder="0"
-                        />
-                      </div>
-                    </div>
                     {/* TikTok */}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
@@ -487,6 +451,42 @@ export default function Influenciadores() {
                               const num = parseInt(val);
                               if (!isNaN(num) && num >= 0) {
                                 setFormData({ ...formData, followersTiktok: num });
+                              }
+                            }
+                          }}
+                          placeholder="0"
+                        />
+                      </div>
+                    </div>
+                    {/* YouTube */}
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="youtube" className="flex items-center gap-1">
+                          <Youtube className="h-3 w-3" /> YouTube
+                        </Label>
+                        <Input
+                          id="youtube"
+                          value={formData.youtubeChannel}
+                          onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
+                          placeholder="Canal do YouTube"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="followersYoutube">Inscritos</Label>
+                        <Input
+                          id="followersYoutube"
+                          type="text"
+                          inputMode="numeric"
+                          className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          value={formData.followersYoutube ?? ""}
+                          onChange={(e) => {
+                            const val = e.target.value;
+                            if (val === "") {
+                              setFormData({ ...formData, followersYoutube: null });
+                            } else {
+                              const num = parseInt(val);
+                              if (!isNaN(num) && num >= 0) {
+                                setFormData({ ...formData, followersYoutube: num });
                               }
                             }
                           }}
@@ -926,42 +926,6 @@ export default function Influenciadores() {
                   />
                 </div>
               </div>
-              {/* YouTube */}
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="edit-youtube" className="flex items-center gap-1">
-                    <Youtube className="h-3 w-3" /> YouTube
-                  </Label>
-                  <Input
-                    id="edit-youtube"
-                    value={formData.youtubeChannel}
-                    onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
-                    placeholder="Canal do YouTube"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-followersYoutube">Inscritos</Label>
-                  <Input
-                    id="edit-followersYoutube"
-                    type="text"
-                    inputMode="numeric"
-                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
-                    value={formData.followersYoutube ?? ""}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      if (val === "") {
-                        setFormData({ ...formData, followersYoutube: null });
-                      } else {
-                        const num = parseInt(val);
-                        if (!isNaN(num) && num >= 0) {
-                          setFormData({ ...formData, followersYoutube: num });
-                        }
-                      }
-                    }}
-                    placeholder="0"
-                  />
-                </div>
-              </div>
               {/* TikTok */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
@@ -991,6 +955,42 @@ export default function Influenciadores() {
                         const num = parseInt(val);
                         if (!isNaN(num) && num >= 0) {
                           setFormData({ ...formData, followersTiktok: num });
+                        }
+                      }
+                    }}
+                    placeholder="0"
+                  />
+                </div>
+              </div>
+              {/* YouTube */}
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-youtube" className="flex items-center gap-1">
+                    <Youtube className="h-3 w-3" /> YouTube
+                  </Label>
+                  <Input
+                    id="edit-youtube"
+                    value={formData.youtubeChannel}
+                    onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
+                    placeholder="Canal do YouTube"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-followersYoutube">Inscritos</Label>
+                  <Input
+                    id="edit-followersYoutube"
+                    type="text"
+                    inputMode="numeric"
+                    className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                    value={formData.followersYoutube ?? ""}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      if (val === "") {
+                        setFormData({ ...formData, followersYoutube: null });
+                      } else {
+                        const num = parseInt(val);
+                        if (!isNaN(num) && num >= 0) {
+                          setFormData({ ...formData, followersYoutube: num });
                         }
                       }
                     }}
