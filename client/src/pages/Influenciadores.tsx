@@ -870,17 +870,6 @@ export default function Influenciadores() {
                               <Button
                                 variant="ghost"
                                 size="sm"
-                                onClick={() => {
-                                  setSelectedInfluencer(influencer.id);
-                                  setIsAssignOpen(true);
-                                }}
-                                title="Atribuir colaborador"
-                              >
-                                <UserPlus className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="sm"
                                 onClick={() => toggleStatus.mutate({ id: influencer.id, isActive: !influencer.isActive })}
                                 title={influencer.isActive ? "Suspender" : "Ativar"}
                                 className={influencer.isActive ? "text-orange-500 hover:text-orange-600" : "text-green-500 hover:text-green-600"}
