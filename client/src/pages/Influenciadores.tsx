@@ -386,9 +386,12 @@ export default function Influenciadores() {
                         Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
                       </p>
                     </div>
+                    {/* Instagram */}
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="instagram">Instagram</Label>
+                        <Label htmlFor="instagram" className="flex items-center gap-1">
+                          <Instagram className="h-3 w-3" /> Instagram
+                        </Label>
                         <Input
                           id="instagram"
                           value={formData.instagramHandle}
@@ -397,29 +400,7 @@ export default function Influenciadores() {
                         />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="youtube">YouTube</Label>
-                        <Input
-                          id="youtube"
-                          value={formData.youtubeChannel}
-                          onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
-                          placeholder="Canal do YouTube"
-                        />
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="tiktok">TikTok</Label>
-                      <Input
-                        id="tiktok"
-                        value={formData.tiktokHandle}
-                        onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
-                        placeholder="@usuario"
-                      />
-                    </div>
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="followersInstagram" className="flex items-center gap-1">
-                          <Instagram className="h-3 w-3" /> Seguidores
-                        </Label>
+                        <Label htmlFor="followersInstagram">Seguidores</Label>
                         <Input
                           id="followersInstagram"
                           type="text"
@@ -440,10 +421,22 @@ export default function Influenciadores() {
                           placeholder="0"
                         />
                       </div>
+                    </div>
+                    {/* YouTube */}
+                    <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="followersYoutube" className="flex items-center gap-1">
-                          <Youtube className="h-3 w-3" /> Inscritos
+                        <Label htmlFor="youtube" className="flex items-center gap-1">
+                          <Youtube className="h-3 w-3" /> YouTube
                         </Label>
+                        <Input
+                          id="youtube"
+                          value={formData.youtubeChannel}
+                          onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
+                          placeholder="Canal do YouTube"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="followersYoutube">Inscritos</Label>
                         <Input
                           id="followersYoutube"
                           type="text"
@@ -464,10 +457,22 @@ export default function Influenciadores() {
                           placeholder="0"
                         />
                       </div>
+                    </div>
+                    {/* TikTok */}
+                    <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="followersTiktok" className="flex items-center gap-1">
-                          <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> Seguidores
+                        <Label htmlFor="tiktok" className="flex items-center gap-1">
+                          <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> TikTok
                         </Label>
+                        <Input
+                          id="tiktok"
+                          value={formData.tiktokHandle}
+                          onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
+                          placeholder="@usuario"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="followersTiktok">Seguidores</Label>
                         <Input
                           id="followersTiktok"
                           type="text"
@@ -880,37 +885,21 @@ export default function Influenciadores() {
                   Este é o email que será divulgado nas redes sociais do influenciador para receber propostas comerciais.
                 </p>
               </div>
+              {/* Instagram */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-instagram">Instagram</Label>
+                  <Label htmlFor="edit-instagram" className="flex items-center gap-1">
+                    <Instagram className="h-3 w-3" /> Instagram
+                  </Label>
                   <Input
                     id="edit-instagram"
                     value={formData.instagramHandle}
                     onChange={(e) => setFormData({ ...formData, instagramHandle: e.target.value })}
+                    placeholder="@usuario"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="edit-youtube">YouTube</Label>
-                  <Input
-                    id="edit-youtube"
-                    value={formData.youtubeChannel}
-                    onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
-                  />
-                </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="edit-tiktok">TikTok</Label>
-                <Input
-                  id="edit-tiktok"
-                  value={formData.tiktokHandle}
-                  onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="edit-followersInstagram" className="flex items-center gap-1">
-                    <Instagram className="h-3 w-3" /> Seguidores
-                  </Label>
+                  <Label htmlFor="edit-followersInstagram">Seguidores</Label>
                   <Input
                     id="edit-followersInstagram"
                     type="text"
@@ -931,10 +920,22 @@ export default function Influenciadores() {
                     placeholder="0"
                   />
                 </div>
+              </div>
+              {/* YouTube */}
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-followersYoutube" className="flex items-center gap-1">
-                    <Youtube className="h-3 w-3" /> Inscritos
+                  <Label htmlFor="edit-youtube" className="flex items-center gap-1">
+                    <Youtube className="h-3 w-3" /> YouTube
                   </Label>
+                  <Input
+                    id="edit-youtube"
+                    value={formData.youtubeChannel}
+                    onChange={(e) => setFormData({ ...formData, youtubeChannel: e.target.value })}
+                    placeholder="Canal do YouTube"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-followersYoutube">Inscritos</Label>
                   <Input
                     id="edit-followersYoutube"
                     type="text"
@@ -955,10 +956,22 @@ export default function Influenciadores() {
                     placeholder="0"
                   />
                 </div>
+              </div>
+              {/* TikTok */}
+              <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="edit-followersTiktok" className="flex items-center gap-1">
-                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> Seguidores
+                  <Label htmlFor="edit-tiktok" className="flex items-center gap-1">
+                    <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg> TikTok
                   </Label>
+                  <Input
+                    id="edit-tiktok"
+                    value={formData.tiktokHandle}
+                    onChange={(e) => setFormData({ ...formData, tiktokHandle: e.target.value })}
+                    placeholder="@usuario"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-followersTiktok">Seguidores</Label>
                   <Input
                     id="edit-followersTiktok"
                     type="text"

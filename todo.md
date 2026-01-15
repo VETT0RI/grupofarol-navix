@@ -334,3 +334,7 @@
 - [x] Não permitir números negativos nos campos de seguidores
 - [x] Ajustar tamanho do modal para não ficar muito grande
 - [x] Adicionar efeito de desfoque no fundo quando modal estiver aberto
+
+
+## Reorganização dos campos de redes sociais
+- [x] Colocar campo de seguidores ao lado do campo do @ de cada rede social (Instagram + Seguidores Instagram, TikTok + Seguidores TikTok, YouTube + Inscritos YouTube)
