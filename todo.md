@@ -402,3 +402,6 @@
 - [x] Ajustar página de Usuários para mobile (tabela responsiva)
 - [x] Ajustar página de Lixeira para mobile (grid responsivo)
 - [x] Ajustar página de Outros Emails para mobile (filtros responsivos)
+
+## Ajuste de UI - Botão de tema
+- [x] Mover botão de alternar tema para dentro do menu dropdown do usuário

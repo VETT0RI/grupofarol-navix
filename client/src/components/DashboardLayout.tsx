@@ -414,24 +414,6 @@ function DashboardLayoutContent({
           </SidebarContent>
 
           <SidebarFooter className="p-3 space-y-2">
-            {/* Theme Toggle */}
-            <button
-              onClick={toggleTheme}
-              className="flex items-center gap-3 rounded-lg px-3 py-2 hover:bg-accent/50 transition-colors w-full text-left group-data-[collapsible=icon]:justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              aria-label="Alternar tema"
-            >
-              {theme === 'dark' ? (
-                <Sun className="h-4 w-4 text-muted-foreground shrink-0" />
-              ) : (
-                <Moon className="h-4 w-4 text-muted-foreground shrink-0" />
-              )}
-              {!isCollapsed && (
-                <span className="text-sm text-muted-foreground">
-                  {theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
-                </span>
-              )}
-            </button>
-
             {/* User Menu */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -455,6 +437,17 @@ function DashboardLayoutContent({
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-48">
+                <DropdownMenuItem
+                  onClick={toggleTheme}
+                  className="cursor-pointer"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="mr-2 h-4 w-4" />
+                  ) : (
+                    <Moon className="mr-2 h-4 w-4" />
+                  )}
+                  <span>{theme === 'dark' ? 'Tema claro' : 'Tema escuro'}</span>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={logout}
                   className="cursor-pointer text-destructive focus:text-destructive"
