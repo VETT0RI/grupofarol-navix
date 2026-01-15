@@ -336,14 +336,15 @@ export default function Usuarios() {
                 ))}
               </div>
             ) : (
+              <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Usuário</TableHead>
-                    <TableHead>Permissão</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Último acesso</TableHead>
-                    {isAdmin && <TableHead className="text-right">Ações</TableHead>}
+                    <TableHead className="min-w-[200px]">Usuário</TableHead>
+                    <TableHead className="min-w-[160px]">Permissão</TableHead>
+                    <TableHead className="min-w-[100px] hidden sm:table-cell">Status</TableHead>
+                    <TableHead className="min-w-[120px] hidden md:table-cell">Último acesso</TableHead>
+                    {isAdmin && <TableHead className="text-right min-w-[100px]">Ações</TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -404,7 +405,7 @@ export default function Usuarios() {
                               </Badge>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="hidden sm:table-cell">
                             {isAdmin && !isCurrentUser ? (
                               <div className="flex items-center gap-2">
                                 <Switch
@@ -421,7 +422,7 @@ export default function Usuarios() {
                               </Badge>
                             )}
                           </TableCell>
-                          <TableCell>
+                          <TableCell className="hidden md:table-cell">
                             {u.lastSignedIn ? (
                               <div className="flex items-center gap-1 text-sm text-muted-foreground">
                                 <Calendar className="h-3 w-3" />
@@ -455,6 +456,7 @@ export default function Usuarios() {
                   )}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>

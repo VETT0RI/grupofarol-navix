@@ -338,51 +338,28 @@ export default function Influenciadores() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Influenciadores</h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Gerencie os influenciadores da sua agência
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar influenciador..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 w-[200px]"
-              />
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight">Influenciadores</h1>
+              <p className="text-muted-foreground text-sm mt-1 hidden sm:block">
+                Gerencie os influenciadores da sua agência
+              </p>
             </div>
-            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Filtrar categoria" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="all">Todas as categorias</SelectItem>
-                <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
-                <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
-                <SelectItem value="Gastronomia">Gastronomia</SelectItem>
-                <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
-                <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
-                <SelectItem value="International">International</SelectItem>
-              </SelectContent>
-            </Select>
             {isAdminOrDiretor && (
               <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
                 <DialogTrigger asChild>
-                  <Button onClick={resetForm}>
+                  <Button onClick={resetForm} className="w-full sm:w-auto">
                     <Plus className="h-4 w-4 mr-2" />
                     Novo influenciador
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+                <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
                   <DialogHeader>
                     <DialogTitle>Novo influenciador</DialogTitle>
                   </DialogHeader>
                   <div className="space-y-4 py-4">
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="name" className={fieldErrors.name ? "text-red-500" : ""}>Nome *</Label>
                         <Input
@@ -421,7 +398,6 @@ export default function Influenciadores() {
                           type="text"
                           value={formData.inboundEmail}
                           onChange={(e) => {
-                            // Remove @ se o usuário tentar digitar
                             const value = e.target.value.replace(/@/g, '');
                             setFormData({ ...formData, inboundEmail: value });
                             clearFieldError('inboundEmail');
@@ -429,7 +405,7 @@ export default function Influenciadores() {
                           placeholder="nome.influenciador"
                           className={`flex-1 rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                         />
-                        <div className="flex items-center px-4 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground whitespace-nowrap shrink-0">
+                        <div className="flex items-center px-3 sm:px-4 bg-muted border border-l-0 border-input rounded-r-md text-xs sm:text-sm text-muted-foreground whitespace-nowrap shrink-0">
                           @i.grupofarol.com
                         </div>
                       </div>
@@ -546,8 +522,8 @@ export default function Influenciadores() {
                         />
                       </div>
                     </div>
-                    {/* Categoria e Margens Farol lado a lado */}
-                    <div className="grid grid-cols-2 gap-4">
+                    {/* Categoria e Margens lado a lado */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="category">Categoria</Label>
                         <Select
@@ -572,34 +548,35 @@ export default function Influenciadores() {
                         <Label htmlFor="margensFarol">Margens Farol</Label>
                         <Select
                           value={formData.margensFarol || "none"}
-                          onValueChange={(value) => setFormData({ ...formData, margensFarol: value === "none" ? "" : value, margensFarolCustom: value !== "Outra" ? "" : formData.margensFarolCustom })}
+                          onValueChange={(value) => setFormData({ ...formData, margensFarol: value === "none" ? "" : value })}
                         >
                           <SelectTrigger>
                             <SelectValue placeholder="Selecione as margens" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value="none">Selecione as margens</SelectItem>
-                            <SelectItem value="80/20 Flat">80 / 20 Flat</SelectItem>
-                            <SelectItem value="70/30 Flat">70 / 30 Flat</SelectItem>
-                            <SelectItem value="80/20 Passivo + 70/30 Ativo">80 / 20 Passivo + 70 / 30 Ativo</SelectItem>
-                            <SelectItem value="Outra">Outra</SelectItem>
+                            <SelectItem value="80/20 Flat">80/20 Flat</SelectItem>
+                            <SelectItem value="80/20 Net">80/20 Net</SelectItem>
+                            <SelectItem value="70/30 Flat">70/30 Flat</SelectItem>
+                            <SelectItem value="70/30 Net">70/30 Net</SelectItem>
+                            <SelectItem value="Outro">Outro (especificar)</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                     </div>
-                    {formData.margensFarol === "Outra" && (
+                    {formData.margensFarol === "Outro" && (
                       <div className="space-y-2">
-                        <Label htmlFor="margensFarolCustom">Especifique as margens</Label>
+                        <Label htmlFor="margensFarolCustom">Especificar margens</Label>
                         <Input
                           id="margensFarolCustom"
                           value={formData.margensFarolCustom}
                           onChange={(e) => setFormData({ ...formData, margensFarolCustom: e.target.value })}
-                          placeholder="Descreva as margens personalizadas"
+                          placeholder="Ex: 60/40 Net"
                         />
                       </div>
                     )}
                     {/* Comercial e Agente Responsável lado a lado */}
-                    <div className="grid grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label htmlFor="comercialResponsavel">Comercial responsável</Label>
                         <Select
@@ -651,17 +628,43 @@ export default function Influenciadores() {
                       />
                     </div>
                   </div>
-                  <DialogFooter>
-                    <Button variant="outline" onClick={() => setIsCreateOpen(false)}>
+                  <DialogFooter className="flex-col sm:flex-row gap-2">
+                    <Button variant="outline" onClick={() => setIsCreateOpen(false)} className="w-full sm:w-auto">
                       Cancelar
                     </Button>
-                    <Button onClick={handleCreate} disabled={createInfluencer.isPending}>
+                    <Button onClick={handleCreate} disabled={createInfluencer.isPending} className="w-full sm:w-auto">
                       Criar influenciador
                     </Button>
                   </DialogFooter>
                 </DialogContent>
               </Dialog>
             )}
+          </div>
+          {/* Filtros */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative flex-1 sm:flex-initial">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+              <Input
+                placeholder="Buscar influenciador..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="pl-9 w-full sm:w-[200px]"
+              />
+            </div>
+            <Select value={categoryFilter} onValueChange={setCategoryFilter}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Filtrar categoria" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">Todas as categorias</SelectItem>
+                <SelectItem value="Criatividade/Humor/Outros">Criatividade/Humor/Outros</SelectItem>
+                <SelectItem value="Esporte/Games">Esporte/Games</SelectItem>
+                <SelectItem value="Gastronomia">Gastronomia</SelectItem>
+                <SelectItem value="Moda/Beleza/Luxo/LifeStyle">Moda/Beleza/Luxo/LifeStyle</SelectItem>
+                <SelectItem value="Páginas/Comunidades">Páginas/Comunidades</SelectItem>
+                <SelectItem value="International">International</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -675,20 +678,21 @@ export default function Influenciadores() {
                 ))}
               </div>
             ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Influenciador</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Redes sociais</TableHead>
-                    <TableHead>Seguidores</TableHead>
-                    <TableHead>Categoria</TableHead>
-                    <TableHead>Margens</TableHead>
-                    <TableHead>Comercial</TableHead>
-                    <TableHead>Agente</TableHead>
-                    {isAdminOrDiretor && <TableHead className="text-right">Ações</TableHead>}
-                  </TableRow>
-                </TableHeader>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="min-w-[200px]">Influenciador</TableHead>
+                      <TableHead className="min-w-[100px]">Status</TableHead>
+                      <TableHead className="min-w-[150px] hidden md:table-cell">Redes sociais</TableHead>
+                      <TableHead className="min-w-[120px] hidden lg:table-cell">Seguidores</TableHead>
+                      <TableHead className="min-w-[120px] hidden lg:table-cell">Categoria</TableHead>
+                      <TableHead className="min-w-[100px] hidden xl:table-cell">Margens</TableHead>
+                      <TableHead className="min-w-[120px] hidden xl:table-cell">Comercial</TableHead>
+                      <TableHead className="min-w-[120px] hidden xl:table-cell">Agente</TableHead>
+                      {isAdminOrDiretor && <TableHead className="text-right min-w-[100px]">Ações</TableHead>}
+                    </TableRow>
+                  </TableHeader>
                 <TableBody>
                   {filteredInfluencers?.length === 0 ? (
                     <TableRow>
@@ -728,7 +732,7 @@ export default function Influenciadores() {
                             </Badge>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden md:table-cell">
                           <div className="flex items-center gap-2 flex-wrap">
                             {influencer.instagramHandle && (
                               <a 
@@ -782,7 +786,7 @@ export default function Influenciadores() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden lg:table-cell">
                           <div className="flex flex-wrap gap-1">
                             {influencer.followersInstagram ? (
                               <Badge className="text-xs bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white border-0">
@@ -807,14 +811,14 @@ export default function Influenciadores() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden lg:table-cell">
                           {influencer.category ? (
                             <Badge variant="outline">{influencer.category}</Badge>
                           ) : (
                             <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden xl:table-cell">
                           {influencer.margensFarol ? (
                             <Badge 
                               variant="outline" 
@@ -828,7 +832,7 @@ export default function Influenciadores() {
                             <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden xl:table-cell">
                           {influencer.comercialResponsavel ? (
                             <div className="flex items-center gap-2">
                               <div className="h-6 w-6 rounded-full bg-blue-500/20 flex items-center justify-center">
@@ -842,7 +846,7 @@ export default function Influenciadores() {
                             <span className="text-muted-foreground">-</span>
                           )}
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="hidden xl:table-cell">
                           {influencer.agenteResponsavel ? (
                             <div className="flex items-center gap-2">
                               <div className="h-6 w-6 rounded-full bg-green-500/20 flex items-center justify-center">
@@ -918,18 +922,19 @@ export default function Influenciadores() {
                   )}
                 </TableBody>
               </Table>
+              </div>
             )}
           </CardContent>
         </Card>
 
         {/* Edit Dialog */}
         <Dialog open={isEditOpen} onOpenChange={setIsEditOpen}>
-          <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
             <DialogHeader>
               <DialogTitle>Editar influenciador</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-name" className={fieldErrors.name ? "text-red-500" : ""}>Nome *</Label>
                   <Input
@@ -974,7 +979,7 @@ export default function Influenciadores() {
                     placeholder="nome.influenciador"
                     className={`flex-1 rounded-r-none border-r-0 ${fieldErrors.inboundEmail ? 'border-red-500 focus-visible:ring-red-500' : ''} ${shakeFields.inboundEmail ? 'animate-shake' : ''}`}
                   />
-                  <div className="flex items-center px-4 bg-muted border border-l-0 border-input rounded-r-md text-sm text-muted-foreground whitespace-nowrap shrink-0">
+                  <div className="flex items-center px-3 sm:px-4 bg-muted border border-l-0 border-input rounded-r-md text-xs sm:text-sm text-muted-foreground whitespace-nowrap shrink-0">
                     @i.grupofarol.com
                   </div>
                 </div>
@@ -1092,7 +1097,7 @@ export default function Influenciadores() {
                 </div>
               </div>
               {/* Categoria e Margens Farol lado a lado */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-category">Categoria</Label>
                   <Select
@@ -1144,7 +1149,7 @@ export default function Influenciadores() {
                 </div>
               )}
               {/* Comercial e Agente Responsável lado a lado */}
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-comercialResponsavel">Comercial responsável</Label>
                   <Select
@@ -1195,11 +1200,11 @@ export default function Influenciadores() {
                 />
               </div>
             </div>
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setIsEditOpen(false)}>
+            <DialogFooter className="flex-col sm:flex-row gap-2">
+              <Button variant="outline" onClick={() => setIsEditOpen(false)} className="w-full sm:w-auto">
                 Cancelar
               </Button>
-              <Button onClick={handleUpdate} disabled={updateInfluencer.isPending}>
+              <Button onClick={handleUpdate} disabled={updateInfluencer.isPending} className="w-full sm:w-auto">
                 Salvar alterações
               </Button>
             </DialogFooter>

@@ -485,25 +485,42 @@ export default function Home() {
     <DashboardLayout>
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Propostas</h1>
-            <p className="text-muted-foreground text-sm mt-1">
-              Gerencie as propostas comerciais dos seus influenciadores
-            </p>
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-semibold tracking-tight">Propostas</h1>
+              <p className="text-muted-foreground text-sm mt-1 hidden sm:block">
+                Gerencie as propostas comerciais dos seus influenciadores
+              </p>
+            </div>
+            <Button 
+              variant="outline" 
+              size="icon" 
+              onClick={async () => {
+                setIsManualRefresh(true);
+                await refetch();
+                setTimeout(() => setIsManualRefresh(false), 500);
+                toast.success("Propostas atualizadas!");
+              }}
+              disabled={isFetching}
+              className="self-end sm:self-auto"
+            >
+              <RefreshCw className={`h-4 w-4 transition-transform ${isFetching || isManualRefresh ? 'animate-spin' : ''}`} />
+            </Button>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="relative">
+          {/* Filtros */}
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <div className="relative flex-1 sm:flex-initial">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Buscar por número (#000001)"
                 value={searchNumber}
                 onChange={(e) => setSearchNumber(e.target.value)}
-                className="pl-9 w-[180px]"
+                className="pl-9 w-full sm:w-[180px]"
               />
             </div>
             <Select value={filterInfluencer} onValueChange={setFilterInfluencer}>
-              <SelectTrigger className="w-[200px]">
+              <SelectTrigger className="w-full sm:w-[200px]">
                 <Filter className="h-4 w-4 mr-2" />
                 <SelectValue placeholder="Filtrar por influenciador" />
               </SelectTrigger>
@@ -516,28 +533,14 @@ export default function Home() {
                 ))}
               </SelectContent>
             </Select>
-            <Button 
-              variant="outline" 
-              size="icon" 
-              onClick={async () => {
-                setIsManualRefresh(true);
-                await refetch();
-                // Manter o estado de refresh por pelo menos 500ms para feedback visual
-                setTimeout(() => setIsManualRefresh(false), 500);
-                toast.success("Propostas atualizadas!");
-              }}
-              disabled={isFetching}
-            >
-              <RefreshCw className={`h-4 w-4 transition-transform ${isFetching || isManualRefresh ? 'animate-spin' : ''}`} />
-            </Button>
           </div>
         </div>
 
         {/* Kanban Board */}
         {isLoading ? (
-          <div className="grid grid-cols-6 gap-4">
+          <div className="flex gap-4 overflow-x-auto pb-4">
             {KANBAN_COLUMNS.map(status => (
-              <div key={status} className="space-y-3">
+              <div key={status} className="space-y-3 min-w-[280px] sm:min-w-[300px]">
                 <Skeleton className="h-8 w-full" />
                 <Skeleton className="h-32 w-full" />
                 <Skeleton className="h-32 w-full" />
@@ -560,7 +563,7 @@ export default function Home() {
               {KANBAN_COLUMNS.map(status => (
                 <div 
                   key={status} 
-                  className="w-[300px] shrink-0"
+                  className="w-[280px] sm:w-[300px] shrink-0"
                   onDragOver={(e) => {
                     e.preventDefault();
                     e.currentTarget.classList.add('bg-muted/50');

@@ -242,7 +242,7 @@ export default function Templates() {
                   <DialogTitle>Novo template</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="name">Nome do template *</Label>
                       <Input
@@ -319,7 +319,7 @@ export default function Templates() {
 
         {/* Templates Grid */}
         {isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map(i => (
               <Skeleton key={i} className="h-48" />
             ))}
@@ -335,7 +335,7 @@ export default function Templates() {
             </CardContent>
           </Card>
         ) : (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {templates?.map(template => (
               <Card key={template.id} className="flex flex-col">
                 <CardHeader className="pb-3">
@@ -416,7 +416,7 @@ export default function Templates() {
               <DialogTitle>Editar template</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="edit-name">Nome do template *</Label>
                   <Input

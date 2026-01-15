@@ -392,3 +392,13 @@
 
 ## Remoção de botão desnecessário
 - [x] Remover botão "Atribuir colaborador" do card de influenciadores
+
+## Responsividade Mobile
+- [x] Ajustar sidebar/menu para mobile (menu hambúrguer) - já existia
+- [x] Ajustar página de Influenciadores para mobile (tabela responsiva, header, formulários)
+- [x] Ajustar página de Propostas/Kanban para mobile (filtros, colunas)
+- [x] Ajustar modais e formulários para mobile (grids responsivos)
+- [x] Ajustar página de Templates para mobile (grid responsivo)
+- [x] Ajustar página de Usuários para mobile (tabela responsiva)
+- [x] Ajustar página de Lixeira para mobile (grid responsivo)
+- [x] Ajustar página de Outros Emails para mobile (filtros responsivos)

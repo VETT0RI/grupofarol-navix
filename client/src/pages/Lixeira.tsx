@@ -180,7 +180,7 @@ export default function Lixeira() {
 
         {/* Email List */}
         {isLoading ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
               <Card key={i} className="animate-pulse">
                 <CardContent className="p-4">
@@ -191,7 +191,7 @@ export default function Lixeira() {
             ))}
           </div>
         ) : filteredEmails && filteredEmails.length > 0 ? (
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
             {filteredEmails.map((email) => {
               const daysLeft = getDaysUntilDeletion(email.deletedAt);
               return (
