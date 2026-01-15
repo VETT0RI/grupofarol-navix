@@ -734,6 +734,7 @@ export default function Influenciadores() {
                         </TableCell>
                         <TableCell className="hidden md:table-cell">
                           <div className="flex items-center gap-2 flex-wrap">
+                            {/* Instagram */}
                             {influencer.instagramHandle && (
                               <a 
                                 href={`https://instagram.com/${influencer.instagramHandle.replace('@', '')}`}
@@ -750,22 +751,7 @@ export default function Influenciadores() {
                                 </Badge>
                               </a>
                             )}
-                            {influencer.youtubeChannel && (
-                              <a 
-                                href={`https://youtube.com/${influencer.youtubeChannel.startsWith('@') ? influencer.youtubeChannel : '@' + influencer.youtubeChannel}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="no-underline"
-                              >
-                                <Badge 
-                                  variant="outline" 
-                                  className="gap-1 cursor-pointer transition-all hover:scale-105 bg-red-600 text-white border-0 hover:bg-red-700"
-                                >
-                                  <Youtube className="h-3 w-3" />
-                                  {influencer.youtubeChannel}
-                                </Badge>
-                              </a>
-                            )}
+                            {/* TikTok */}
                             {influencer.tiktokHandle && (
                               <a 
                                 href={`https://tiktok.com/${influencer.tiktokHandle.startsWith('@') ? influencer.tiktokHandle : '@' + influencer.tiktokHandle}`}
@@ -784,26 +770,46 @@ export default function Influenciadores() {
                                 </Badge>
                               </a>
                             )}
+                            {/* YouTube */}
+                            {influencer.youtubeChannel && (
+                              <a 
+                                href={`https://youtube.com/${influencer.youtubeChannel.startsWith('@') ? influencer.youtubeChannel : '@' + influencer.youtubeChannel}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="no-underline"
+                              >
+                                <Badge 
+                                  variant="outline" 
+                                  className="gap-1 cursor-pointer transition-all hover:scale-105 bg-red-600 text-white border-0 hover:bg-red-700"
+                                >
+                                  <Youtube className="h-3 w-3" />
+                                  {influencer.youtubeChannel}
+                                </Badge>
+                              </a>
+                            )}
                           </div>
                         </TableCell>
                         <TableCell className="hidden lg:table-cell">
                           <div className="flex flex-wrap gap-1">
+                            {/* Instagram */}
                             {influencer.followersInstagram ? (
                               <Badge className="text-xs bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white border-0">
                                 <Instagram className="h-3 w-3 mr-1" />
                                 {formatFollowers(influencer.followersInstagram)}
                               </Badge>
                             ) : null}
-                            {influencer.followersYoutube ? (
-                              <Badge className="text-xs bg-red-600 text-white border-0">
-                                <Youtube className="h-3 w-3 mr-1" />
-                                {formatFollowers(influencer.followersYoutube)}
-                              </Badge>
-                            ) : null}
+                            {/* TikTok */}
                             {influencer.followersTiktok ? (
                               <Badge className="text-xs bg-black text-white border-0 dark:bg-white dark:text-black">
                                 <svg className="h-3 w-3 mr-1" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>
                                 {formatFollowers(influencer.followersTiktok)}
+                              </Badge>
+                            ) : null}
+                            {/* YouTube */}
+                            {influencer.followersYoutube ? (
+                              <Badge className="text-xs bg-red-600 text-white border-0">
+                                <Youtube className="h-3 w-3 mr-1" />
+                                {formatFollowers(influencer.followersYoutube)}
                               </Badge>
                             ) : null}
                             {!influencer.followersInstagram && !influencer.followersYoutube && !influencer.followersTiktok && (

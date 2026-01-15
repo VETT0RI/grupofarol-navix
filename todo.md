@@ -405,3 +405,7 @@
 
 ## Ajuste de UI - Botão de tema
 - [x] Mover botão de alternar tema para dentro do menu dropdown do usuário
+
+## Ajuste de UI - Ordem das redes sociais
+- [x] Reordenar redes sociais no card do influenciador: Instagram, TikTok, YouTube
+- [x] Ajustar ordem dos seguidores para seguir a mesma sequência
